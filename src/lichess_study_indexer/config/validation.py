@@ -1,9 +1,14 @@
+"""
+Validation helper functions used throughout the project.
+
+These functions provide reusable validation primitives for
+checking types, strings, lists, dictionaries, keys, and
+schema structures. Validators use these helpers to enforce
+project schema contracts and report consistent error messages.
+"""
+
 from pathlib import Path
 from typing import Any
-
-# ------------------------------------------------------------
-# String validators
-# ------------------------------------------------------------
 
 
 def validate_type(
@@ -61,17 +66,17 @@ def validate_string_list(
         validate_string(value, f"{description}[{index}]", path)
 
 
-#Need?
 def validate_list_type(
         the_list: list[Any],
         item_type: Any,
-        description: str,        
+        description: str,
         path: Path,
 ) -> None:
     for index, value in enumerate(the_list):
         validate_type(value, item_type, f"{description}[{index}]" , path)
 
 
+# pylint: disable=too-many-arguments, too-many-positional-arguments
 def validate_list_of_objects(
     items: list[dict[str, Any]],
     required_keys: set[str],
@@ -80,6 +85,12 @@ def validate_list_of_objects(
     description: str,
     path: Path,
 ) -> None:
+    """
+    Validate a list of objects against a common structure.
+
+    Each item must be a dictionary containing the required keys,
+    optional keys, and value types specified by the schema.
+    """
     for index, item in enumerate(items):
         validate_type(
             item,
@@ -113,6 +124,7 @@ def validate_top_level_key(
     return data
 
 
+# pylint: disable=too-many-arguments, too-many-positional-arguments
 def validate_keys(
     data: dict[str, Any],
     required_keys: set[str],

@@ -18,6 +18,11 @@ lichess_study_indexer = [
     "config_templates/*.json",
 ]
 
+[tool.pylint.messages_control]
+disable = [
+    "missing-function-docstring",
+]
+
 [project.scripts]
 initialize_workspace = "lichess_study_indexer.build.initialize_workspace:main"
 validate_auth = "lichess_study_indexer.build.validate_auth:main"

@@ -51,7 +51,7 @@ from lichess_study_indexer.config.paths import (
 # In the GitHub tree we have __file__ equal to
 # .../GitHub/lichess-study-indexer/src/lichess_study_indexer/config/workspace.py
 # PROJECT_ROOT = .../GitHub/lichess-study-indexer/
-# 
+#
 # In the install tree we have __file__ equal to
 # ..../Lib/site-packages/lichess_study_indexer/config/workspace.py
 # PROJECT_ROOT = .../Lib
@@ -95,7 +95,7 @@ def create_workspace_dirs() -> None:
         print("Workspace directories created.")
     except OSError as exc:
         print(f"ERROR: Could not create directory: {exc}")
-        raise SystemExit(1)
+        raise SystemExit(1) from exc
 
 
 def initialize_auth_file() -> None:

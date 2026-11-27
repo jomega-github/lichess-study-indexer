@@ -1,3 +1,9 @@
+"""
+study_info_concepts schema definitions.
+
+Contains the authoritative schema used to validate study_info_concepts.json.
+"""
+
 class StudyInfoConceptsSchema:
     """
     Schema for study_info_concepts.json.

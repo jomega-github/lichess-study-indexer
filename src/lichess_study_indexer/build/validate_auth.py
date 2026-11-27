@@ -1,4 +1,21 @@
 #!/usr/bin/env python3
+
+"""
+Validate auth.json.
+
+This script validates the structure and contents of auth.json.
+
+Validation includes:
+
+- Schema validation against AuthSchema.
+- Username format validation.
+- API token format validation.
+- Verification that the configured Lichess username exists.
+- Verification that the configured API token is valid.
+
+The validator exits with a non-zero status if any check fails.
+"""
+
 from pathlib import Path
 from typing import Any
 

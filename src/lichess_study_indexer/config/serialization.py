@@ -33,7 +33,7 @@ def read_json(path: Path) -> Any:
             f"Malformed JSON in workspace file: {path}\n"
             f"Line {e.lineno}, column {e.colno}\n"
             "Fix the file and rerun the appropriate validator."
-        )
+        ) from e
 
 
 def write_json(path: Path, data: Any) -> None:

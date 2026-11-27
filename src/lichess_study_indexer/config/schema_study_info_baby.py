@@ -1,3 +1,9 @@
+"""
+study_info_baby schema definitions.
+
+Contains the authoritative schema used to validate study_info_baby.json.
+"""
+
 class StudyInfoBabySchema:
     """
     Schema for study_info_baby.json.

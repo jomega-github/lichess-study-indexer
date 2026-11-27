@@ -29,7 +29,6 @@ from lichess_study_indexer.config.serialization import (
     read_ndjson,
     write_ndjson,
     read_text,
-    write_text,
 )
 
 from lichess_study_indexer.config.paths import (
@@ -41,21 +40,16 @@ from lichess_study_indexer.config.paths import (
     USER_OUTPUT_DIRNAME,
     USER_DOWNLOADS_DIRNAME,
     AUTH_FILENAME,
-    AUTH_TEMPLATE_PATH,
     INDENTATION_FILENAME,
     INDENTATION_PATH,
-    INDENTATION_TEMPLATE_PATH,
     DEAD_STUDIES_FILENAME,
     DEAD_STUDIES_PATH,
-    DEAD_STUDIES_TEMPLATE_PATH,
     ODDS_GAME_FENS_FILENAME,
     ODDS_GAME_FENS_PATH,
     CONCEPTS_FILENAME,
     CONCEPTS_PATH,
-    CONCEPTS_TEMPLATE_PATH,
     PLAYER_IDENTITY_FILENAME,
     PLAYER_IDENTITY_PATH,
-    PLAYER_IDENTITY_TEMPLATE_PATH,
     OWNED_STUDIES_LIST_FILENAME,
     OWNED_PUBLIC_STUDIES_LIST_FILENAME,
     OWNED_STUDIES_PGN_FILENAME,
@@ -115,42 +109,42 @@ def load_json(path: Path) -> Any:
             f"Malformed JSON in {path}\n"
             f"Line {e.lineno}, column {e.colno}\n"
             "Run the appropriate validator after you fix this file."
-        )
+        ) from e
 
 
 def config_path(dirname: str) -> Path:
     working_dir = discover_working_directory(Path.cwd())
-    return working_dir / USER_CONFIG_DIRNAME / dirname  
+    return working_dir / USER_CONFIG_DIRNAME / dirname
 
 
 def input_path(dirname: str) -> Path:
     working_dir = discover_working_directory(Path.cwd())
-    return working_dir / USER_INPUT_DIRNAME / dirname  
+    return working_dir / USER_INPUT_DIRNAME / dirname
 
 
 def ir_path(dirname: str) -> Path:
     working_dir = discover_working_directory(Path.cwd())
-    return working_dir / USER_IR_DIRNAME / dirname  
+    return working_dir / USER_IR_DIRNAME / dirname
 
 
 def logs_path(dirname: str) -> Path:
     working_dir = discover_working_directory(Path.cwd())
-    return working_dir / USER_LOGS_DIRNAME / dirname  
+    return working_dir / USER_LOGS_DIRNAME / dirname
 
 
 def metrics_path(dirname: str) -> Path:
     working_dir = discover_working_directory(Path.cwd())
-    return working_dir / USER_METRICS_DIRNAME / dirname  
+    return working_dir / USER_METRICS_DIRNAME / dirname
 
 
 def output_path(dirname: str) -> Path:
     working_dir = discover_working_directory(Path.cwd())
-    return working_dir / USER_OUTPUT_DIRNAME / dirname  
+    return working_dir / USER_OUTPUT_DIRNAME / dirname
 
 
 def downloads_path(dirname: str) -> Path:
     working_dir = discover_working_directory(Path.cwd())
-    return working_dir / USER_DOWNLOADS_DIRNAME / dirname  
+    return working_dir / USER_DOWNLOADS_DIRNAME / dirname
 
 
 # ---------------------------------------------------------------------------
@@ -164,7 +158,7 @@ def output_dir_path() -> Path:
 
 def downloads_dir_path() -> Path:
     return downloads_path("")
-    
+
 
 # -----------------------------------------------------------------------
 # Paths with fallbacks to the GitHub versions
@@ -219,7 +213,7 @@ def study_classification_path() -> Path:
 
 
 def auth_path() -> Path:
-    return config_path(AUTH_FILENAME) 
+    return config_path(AUTH_FILENAME)
 
 
 def studies_list_path() -> Path:
@@ -322,10 +316,10 @@ def load_indentation() -> dict[str, Any]:
 def load_indentation_path(path: Path) -> dict[str, Any]:
     if path.exists():
         return read_json(path)
-    indentation_path = indentation_path()
+    indentation_file = indentation_path()
     print(f"{path} not found.\n"
-          f"Using {indentation_path}.")
-    return read_json(indentation_path)
+          f"Using {indentation_file}.")
+    return read_json(indentation_file)
 
 
 def load_dead_studies() -> dict[str, Any]:
@@ -353,10 +347,10 @@ def load_concepts() -> dict[str, Any]:
 def load_concepts_path(path: Path) -> dict[str, Any]:
     if path.exists():
         return read_json(path)
-    concept_path = concepts_path()
+    concepts_file = concepts_path()
     print(f"{path} not found.\n"
-          f"Using {concepts_path}.")
-    return read_json(concepts_path)
+          f"Using {concepts_file}.")
+    return read_json(concepts_file)
 
 
 def load_player_identity() -> dict[str, Any]:

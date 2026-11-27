@@ -1,3 +1,9 @@
+"""
+lichess_openings schema definitions.
+
+Contains the authoritative schema used to validate lichess_openings.json.
+"""
+
 class LichessOpeningsSchema:
     """
     Schema for lichess_openings.json.

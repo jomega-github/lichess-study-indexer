@@ -1,3 +1,10 @@
+"""
+owned_public_studies_list schema definitions.
+
+Contains the authoritative schema used to validate
+owned_public_studies_list.ndjson.
+"""
+
 class OwnedPublicStudiesListSchema:
     """
     Schema for owned_public_studies_list.ndjson.

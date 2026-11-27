@@ -49,7 +49,7 @@ class AuthSchema:
         REQUIRED_KEYS =  {
             USERNAME,
             API_TOKEN,
-        }            
+        }
 
         # Optional keys (none)
         OPTIONAL_KEYS = set()

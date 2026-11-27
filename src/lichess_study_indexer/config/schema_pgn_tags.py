@@ -1,6 +1,12 @@
+"""
+PGN tags that the references project interprets.
+
+Notes:
+- All other PGN tags must be treated as opaque and copied verbatim.
+- This schema intentionally does NOT attempt to define a global PGN standard.
+- This schema only defines tags that the pipeline interprets.
 # ---------------------------------------------------------------------------
-# PGN tags that the pipeline interprets
-# ---------------------------------------------------------------------------
+"""
 
 # Standard PGN tags (original spec + widely used extensions)
 PGN_TAG_SETUP = "SetUp"
@@ -35,10 +41,3 @@ PGN_INTERPRETED_TAGS = {
     PGN_TAG_CHAPTER_NAME,
     PGN_TAG_STUDY_NAME,
 }
-
-# ---------------------------------------------------------------------------
-# Notes:
-# - All other PGN tags must be treated as opaque and copied verbatim.
-# - This schema intentionally does NOT attempt to define a global PGN standard.
-# - This schema only defines tags that the pipeline interprets.
-# ---------------------------------------------------------------------------

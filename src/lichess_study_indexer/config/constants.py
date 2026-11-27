@@ -39,7 +39,7 @@ import re
 
 # Study id
 STUDY_ID_LENGTH = 8
-# Regex for validating study IDs 
+# Regex for validating study IDs
 STUDY_ID_REGEX = re.compile(rf"^[A-Za-z0-9]{{{STUDY_ID_LENGTH}}}$")
 
 # Request strings.

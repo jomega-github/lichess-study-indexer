@@ -1,3 +1,9 @@
+"""
+study_info schema definitions.
+
+Contains the authoritative schema used to validate study_info.json.
+"""
+
 class StudyInfoSchema:
     """
     Schema for study_info.json.

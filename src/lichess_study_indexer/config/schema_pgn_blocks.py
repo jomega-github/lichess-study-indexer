@@ -1,3 +1,9 @@
+"""
+pgn_blocks schema definitions.
+
+Contains the authoritative schema used to validate pgn_blocks.json.
+"""
+
 class PgnBlocksSchema:
     """
     Schema for pgn_blocks.json.
