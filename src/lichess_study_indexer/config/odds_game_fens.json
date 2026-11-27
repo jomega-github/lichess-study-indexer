@@ -1,0 +1,13 @@
+{
+  "odds_game_fens": [
+    "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/R1BQKBNR w KQkq - 0 1",
+    "rnbqkbnr/pppppppp/8/8/P7/8/1PPPPPPP/1NBQKBNR w KQkq - 0 1",
+    "nbqkbnr/pppppppp/p7/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+    "nbqkbnr/pppp1ppp/p7/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+    "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/R2QKBNR w KQkq - 0 1",
+    "rnbqkbnr/pppppppp/p7/8/8/8/PPPPPPPP/2BQKBNR w KQkq - 0 1",
+    "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/1NBQKBN1 w KQkq - 0 1",
+    "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNB1KBNR w KQkq - 0 1",
+    "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/4KBNR w KQkq - 0 1"
+  ]
+}

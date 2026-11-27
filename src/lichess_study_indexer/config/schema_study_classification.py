@@ -1,0 +1,112 @@
+"""
+study_classification schema definitions.
+
+Contains the authoritative schema used to validate study_classification.json.
+"""
+
+class StudyClassificationSchema:
+    """
+    Schema for study_classification.json.
+
+    Structure:
+
+        {
+            "book_titles": [str],
+            "instructional_prefixes": [str],
+            "opening_prefixes": [str],
+            "opening_regexes": [str],
+            "study_rules": {
+                "wip_markers": [str],
+                "clone_prefix": str,
+                "study_type_labels": {
+                    "book": str,
+                    "opening": str,
+                    "instructional": str,
+                    "other": str
+                }
+            }
+        }
+
+    Invariants:
+        - top-level keys must exist.
+        - no optional keys.
+        - no extra keys.
+        - all strings must be non empty.
+        - all strings must not contain leading or trailing whitespace.
+        - no empty lists.
+    """
+
+    # ------------------------------------------------------------
+    # Top-level keys
+    # ------------------------------------------------------------
+    class TopLevel:
+        BOOK_TITLES = "book_titles"
+        INSTRUCTIONAL_PREFIXES = "instructional_prefixes"
+        OPENING_PREFIXES = "opening_prefixes"
+        OPENING_REGEXES = "opening_regexes"
+        STUDY_RULES = "study_rules"
+
+        REQUIRED_KEYS = {
+            BOOK_TITLES,
+            INSTRUCTIONAL_PREFIXES,
+            OPENING_PREFIXES,
+            OPENING_REGEXES,
+            STUDY_RULES,
+        }
+
+        OPTIONAL_KEYS = set()
+
+        KEY_TYPES = {
+            BOOK_TITLES: list,
+            INSTRUCTIONAL_PREFIXES: list,
+            OPENING_PREFIXES: list,
+            OPENING_REGEXES: list,
+            STUDY_RULES: dict,
+        }
+
+    # ------------------------------------------------------------
+    # study_rules sub-object
+    # ------------------------------------------------------------
+    class Rules:
+        WIP_MARKERS = "wip_markers"
+        CLONE_PREFIX = "clone_prefix"
+        STUDY_TYPE_LABELS = "study_type_labels"
+
+        REQUIRED_KEYS = {
+            WIP_MARKERS,
+            CLONE_PREFIX,
+            STUDY_TYPE_LABELS,
+        }
+
+        OPTIONAL_KEYS = set()
+
+        KEY_TYPES = {
+            WIP_MARKERS: list,
+            CLONE_PREFIX: str,
+            STUDY_TYPE_LABELS: dict,
+        }
+
+    # ------------------------------------------------------------
+    # study_type_labels sub-object
+    # ------------------------------------------------------------
+    class Labels:
+        BOOK = "book"
+        OPENING = "opening"
+        INSTRUCTIONAL = "instructional"
+        OTHER = "other"
+
+        REQUIRED_KEYS = {
+            BOOK,
+            OPENING,
+            INSTRUCTIONAL,
+            OTHER,
+        }
+
+        OPTIONAL_KEYS = set()
+
+        KEY_TYPES = {
+            BOOK: str,
+            OPENING: str,
+            INSTRUCTIONAL: str,
+            OTHER: str,
+        }

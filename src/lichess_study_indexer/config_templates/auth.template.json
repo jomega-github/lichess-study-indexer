@@ -1,0 +1,6 @@
+{
+    "auth": {
+	"username": "YOUR_LICHESS_USERNAME",
+	"api_token": "YOUR_LICHESS_API_TOKEN"
+    }
+}

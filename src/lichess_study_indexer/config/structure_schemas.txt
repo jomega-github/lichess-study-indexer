@@ -1,0 +1,800 @@
+Structure Scehmas Documentation
+Date Created: 10/25/2026
+Last Modified: 11/7/2026
+-----
+File name: config/auth.py
+  There is no package fallback!
+Validator: validate_auth.py
+Purpose: Define Lichess user name an API token for read access to studies.
+Constraints:
+  Must be valid UTF-8 JSON.
+Relationship to study indexer:
+  Allows scripts to discover public and private studies owned by the user
+  and to read any studies the user has access to.
+The top level is a Dict[str, Type[Any]] with exactly two keys.
+Required keys:
+  username: str
+    The Lichess user name.
+  api_token: str
+    An API token for read access to studies.
+Token format:
+  Must start with 'lip_'
+  Must be 20 or 40 alphanumeric characters after the prefix.
+
+-----
+
+File name: config/indentation.json
+  There is a package fallback.
+Validator: validate_indentation.py
+Purpose: Controls indentation behavior for concept index rendering.
+Constraints:
+  Must be valid UTF-8 JSON.
+  Must have top-level key "indentation". No other top-level keys are parsed.
+Relationship to study indexer:
+  Used by scripts that compute indentation for nested output.
+Top-level key: indentation
+Inner object-name: Indentation
+Top-level key type: Indentation
+Required keys:
+  indent_char: str
+  indent_space_after: int
+  levels: Dict[str,int]  
+Key invariants
+  indent_char: must be a single character ASCII character
+  indent_space_after: must be a non-negative int - usually 0 or 1
+  levels: must contain keys "0" through "10" and values are non-decreasing
+          non-negative int. These are indentation widths in characters.
+
+Inner object type:
+class Indentation:
+    indent_char: str
+    indent_space_after: int
+    levels: Dict[str,int]
+
+Outer wrapper type:
+class IndentationFile:
+  indentation: Indentation
+
+-----
+
+File name: config/dead_studies.json
+  There is a package fallback.
+Validator: validate_dead_studies.py
+Purpose: Identify any studies that cannot be read from Lichess despite having
+access. Such studies are essentially "dead".
+Constraints:
+  Must be valid UTF-8 JSON.
+  Must have top-level key "dead_studies". No other top-level keys are parsed.
+Relationship to study indexer:
+  Used by scripts to remove dead studies from study lists.
+Top-level key: dead_studies
+  Value type: List[str]
+  A list of dead sudy ids.
+  Study ids must have exactly 8 alha-numeric characters.
+Required keys: None.
+Key invariants: None.
+
+Example:
+{
+    "dead_studies": []
+}
+
+-----
+
+File name: config/odds_game_fens.json
+  There is a package fallback.
+Validator: validate_odds_game_fens.py
+Purpose: List FEN strings corresponding to odds-game starting positions.
+Constraints:
+  Must be valid UTF-8 JSON.
+  Must have top-level key "odds_game_fens". No other top-level keys are parsed.
+Relationship to study indexer:
+  Used by scripts to classify chapter_type key of chapters.
+Top-level key: odds_game_fens
+  Value type: List[str]
+  A non-empty list of FEN strings.
+  FENs must have 8 ranks separated by '/', White to move ('w'),
+  castling rights: '-' or 'K', 'Q', 'k', 'q' in any combination,
+  and must end with '- 0 1'.
+  Full verification of FENs is not done.
+Required keys: None.
+Key invariants: None.
+
+Example:
+{
+  "odds_game_fens": [
+    "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/R1BQKBNR w KQkq - 0 1",
+    "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/R1BQKBNR w KQkq - 0 1",
+    "rnbqkbnr/pppppppp/8/8/P7/8/1PPPPPPP/1NBQKBNR w KQkq - 0 1",
+    "nbqkbnr/pppppppp/p7/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+    "nbqkbnr/pppp1ppp/p7/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+    "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/R2QKBNR w KQkq - 0 1",
+    "rnbqkbnr/pppppppp/p7/8/8/8/PPPPPPPP/2BQKBNR w KQkq - 0 1",
+    "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/1NBQKBN1 w KQkq - 0 1",
+    "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNB1KBNR w KQkq - 0 1",
+    "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/4KBNR w KQkq - 0 1"
+  ]
+}
+
+-----
+
+File name: config/concepts.json
+  There is a package fallback.
+Validator: validate_concepts.py
+Purpose: Define the list of chess concepts used by the study indexer,
+including their names, types, groups, definitions, alias hit lables and aliases.
+Constraints:
+  Must be valid UTF-8 JSON.
+  Must have top-level key "concepts".
+  No other top-level keys are parsed.
+  "concepts" must be a list.
+  Each item must be a dictionary.
+Relationship to study indexer:
+  Used by scripts to:
+    match aliases in chapter comments
+    classify concepts
+    generate concept index output
+    compute alias hits
+    validate concept names
+Top-level key: concepts
+  Value type: List[Concept]  
+  A list of concept objects.
+
+Inner object: Concept
+Each concept object must contail all required keys:
+  Required keys: 
+    name: str
+    type: str
+    group: str
+    alias_hit_label: str
+    definition: str
+    aliases: List[str]
+There are no optional keys.
+Key invariants:
+  name: Must be a non-empty string.
+  Must be unique across all concepts.
+  Must start with a capital letter.
+
+  type: Must be a string.
+  Must be "normal" or "grouped".
+  An example of type "grouped" is "Named Checkmate Pattern".
+
+  group: Must be a string.
+  Must be "none" or the name of a concept whose type is "grouped".
+  This allows grouping of like concepts under a concept of type "grouped".
+  Example: "Anastasia's Mate" is of type "normal", group Named Checkmate
+  Pattern".
+
+  alias_hit_label:Must be a string.
+  Used by indexer to label alias hits (e.g., "Named Mate").
+
+  definition: Must be a non-empty string.
+  Human-readable description of the concept.
+
+  aliases: Must be a non-empty list of non empty strings.
+  Aliases must not collide with concept names (case-insensitive).
+  Aliases must not map to multiple concepts after normalization.
+  If the concept is "grouped", none of its aliases may equal any concept name.
+  All aliases must be lowercase.
+
+Duplicate concept names are forbidden.
+
+Example
+
+{
+  "concepts": [
+    {
+      "name": "Accumulate Small Advantages",
+      "type": "normal",
+      "group": "None",
+      "alias_hit_label": "Found",
+      "definition": "Instead of chasing a single big win, you build up minor but meaningful edges that, over time, create a decisive edge.",
+      "aliases": [
+        "accumulate small advantages",
+        "accumulated advantages",
+        "accumulated force",
+        "accumulated power",
+        "accumulation of attacking power",
+        "accumulation of force",
+        "accumulation of power",
+        "accumulation of tempi",
+        "small advantage",
+        "small advantages"
+      ]
+    }
+  ]
+}
+
+-----
+
+File name: config/player_identity.json
+  There is a package fallback.
+Validator: validate_player_identity.py
+Purpose: Defines player names and variants to normalize player names in the
+player index.
+Constraints:
+  Must be valid UTF-8 JSON.
+  Must have top-level key "names".
+  No other top-level keys are parsed.
+  "names" must be a dictionary.
+  Each item must be a dictionary of type PlayerIdentity.
+Relationship to study indexer: Used to verify player names.
+Top-level key: names
+   Value type: Dict[str,PlayerIdentity]
+Inner object: PlayerIdentity
+The top level dictionary must contain these keys:
+  canonical_full: Dict[str,str]
+    The key is the full canonical name, while the value is the full name
+    with any first name appearing first.
+    Example: "Agassiz, Jean Louis Rodolphe": "Jean Louis Rodolphe Agassiz"
+  variants: Dict[str,str]
+    These are variants of the person's name mapped to the canonical_full name.  
+    Example:
+	    "C. B. van den Berg": "Van den Berg, Carel Benjamin"
+	    "Carel van den Berg": "Van den Berg, Carel Benjamin"
+  amateurs: List[str]
+    These are amateurs' names.
+  ignore: List[str]
+    Theare are names to be ignored.
+Key invariants:
+  A canonical_full name with a middle initial must have a period.
+  All variants must point to a canonical_full name.
+  A warning is issued if a variant has a bare surname shared by
+  multiple canonical_full names.
+
+-----
+
+File name: input/owned_studies_list.ndjson
+  This file is created by fetch_owned_studies_list.py.
+Purpose: Defines all the users owned study information as returned by
+         the Lichess API.
+This file is obtained from
+  input/owned_studies_list.ndjson
+or if not there, then that file is created by the request
+  https://lichess.org/api/study/by/{username}
+  headers = {
+      "Authorization": f"Bearer {api_token}",
+      "Accept": "application/x-ndjson",
+  }
+File format: NDJSON (one JSON object per line)
+  Each line is a JSON object with keys:
+  id - str
+  name - str
+  createdAt - int (Unix ms timestamp)
+  updatedAt - int (Unix ms timestamp)
+
+No visibility key
+
+id is a study id.
+name is the Lichess study name.
+
+-----
+
+File name: input/owned_studies.pgn
+  This file is created by fetch_owned_studies_pgn.py.
+Purpose:
+This file is obtained from
+  input/owned_studies.ndjson
+or if not there, then that file is created by the request
+  https://lichess.org/api/study/by/{username}/export.pgn"
+  headers = {
+      "Authorization": f"Bearer {api_token}",
+      "Accept": "application/x-chess-pgn",
+  }
+File format:
+The file consists of pgn blocks, each of which has:
+    pgn_tags: List[str]                # Raw PGN tag lines, in order
+    comment: str                       # Collapsed + cleaned comment text
+    has_moves: bool                    # True if movetext contains moves
+    is_annotated_chapter: bool         # True if comment is non-empty after cleaning
+    chapter_type: str                  # "game", "game_fragment", "odds_game", variant name, or "no_moves"
+    mainline_normalized: str           # Normalized SAN mainline (no comments, no variations)
+    mainline_hash: str | None          # SHA1 hash of identity string, or None if no moves
+
+-----
+
+File name: input/owned_public_studies_list.ndjson
+  This file is created by fetch_owned_public_studies_list.py.
+Purpose: Defines all the users owned PUBLIC study information as returned by
+         the Lichess API.
+This file is obtained from
+  input/owned_public_studies_list.ndjson
+or if not there, then that file is created by the request
+  https://lichess.org/api/study/by/{username}
+Note: The api_token is NOT used. That is why we get the public ones.
+File format: NDJSON (one JSON object per line)
+  Each line is a JSON object with keys:
+  id - str
+  name - str
+  createdAt - int (Unix ms timestamp)
+  updatedAt - int (Unix ms timestamp)
+
+No visibility key
+
+id is a study id.
+name is the Lichess study name.
+
+-----
+
+File name: config/studies_list.json
+  There is no package fallback, however the validate script will
+  create this file if it is missing by using the user's studies.
+Validator: validate_sudies_list.py
+Purpose: Defines the study ids the user wants indexed.
+Constraints:
+  Must be valid UTF-8 JSON.
+  Must contain the top-level key "studies".
+  No other top-level keys are parsed.
+  "studies" must be a list.
+  The list must not be empty.
+  Each item must be a string of exactly 8 alphanumeric characters.
+  Duplicate study ids are not allowed.
+Relationship to study indexer:
+   Used to decide which studies the indexer processes.
+   This file is user-controlled and overrides automatic discovery.
+Top-level key: studies
+   Value type: List[str]
+
+-----
+
+File name: config/collections.json
+  There is no package fallback, however the validate code will create
+  this file from studies_list.json if it is missing.
+Validator: validate_collections.py
+Purpose: Defines named collections of study IDs used by the indexer.
+Collections allow grouping, ordering, and categorizing studies for processing.
+Constraints:
+  Must be valid UTF-8 JSON.
+  Must have top-level key "collections".
+  No other top-level keys are parsed.
+  "collections" must be a list.
+  Each item must be a dictionary.
+Relationship to study indexer:
+  Used by scripts to optionally sort or group studies by collection membership.
+Top-level key: collections
+   Value type: List[Collection]
+   A list of collection objects.
+
+Inner object: Collection
+Each collection object must contail all required keys:
+  Required keys:
+    collection_name: str : Unique name of the collection.
+    type: str : Category of the collection.
+    study_ids: List[str] : List of study IDs ordered by the user.
+  Optional keys:  
+    comment: string or null: Optional annotation.
+Key invariants:
+    collection_name: Must be a non-empty string.
+    Must be unique across all collections.
+    Must start with a capital letter.
+
+    type: Must be one of "collection", "course", "future", "not a
+    course", "none".
+
+    study_ids: list of strings, which are from STUDY_INFO_BABY_FILE.
+    No duplicates within a single collection.
+    Order is meaningfull to the user.
+
+    comment: string or null. Optional annotation.
+
+Cross-file constraints
+  These rules relate collections.json to study_info_baby.json:
+  Every study in study_info_baby.json must appear in at least one collection.
+  Every study ID listed in any collection must exist in study_info_baby.json.
+
+  This ensures full coverage and prevents typos or stale IDs.
+
+-----
+
+File name: input/all_studies.pgn
+  This file is created by create_study_info_baby.py
+Purpose:
+  The file all_studies.pgn is a PGN file consisting of study/chapter
+  blocks of all the studies mentioned in
+  input/owned_studies_list.ndjson.
+Constraints:
+File format:
+  The format is the same as input/owned_studies.pgn
+Relationship to study indexer:
+  input/all_studies.pgn is parsed by the indexer for study/chapter
+  information.
+
+-----
+
+File name: ir/study_info_baby.json.
+  This file is created by create_study_info_baby.py
+Purpose:
+  It provides the indexer with essential metadata about each study
+  referenced in config/studies_list.json.
+  This file acts as the bridge between:
+    * the raw PGN fetcher,
+    * the study indexer,
+    * downstream glossary, TOC, and metrics builders.
+File format:
+  Must be valid UTF-8 JSON.
+  Must have top-level key "studies". No other top-level keys are parsed.
+  The value of "studies" must be a list.
+  Each list item must be a study metadata object following the schema below.
+Top-level key: studies
+Required keys:
+  id: str         The 8-character Lichess study ID.
+  owner: str      User name of the study owner or "unknown".
+  name: str       The study name from owned_studies_list or from a metadata
+                  get.
+  createdAt: int  (Unix ms timestamp) from owned_studies_list or from a metadata
+                  get.
+  updatedAt: int  (Unix ms timestamp) from owned_studies_list or from a metadata
+                  get.
+  visibility      Public or PRIVATE determined by PGN probing.
+Key invariants:
+General
+  * All required keys must be present.
+  * No additional keys are allowed.
+  * All values must match the types listed above.
+
+id
+  * Must be a non-empty string.
+  * Must match the Lichess study ID format: 8 alphanumeric characters.
+
+owner
+  * Must be a non-empty string.
+  * For owned studies, must match the authenticated username.
+  * For unowned studies, must be "unknown", if not known.
+
+name
+  * Must be a string (may be empty).
+  * The study name from owned_studies_list or from a metadata get.
+  * If the tag is missing or malformed, the name may be "".
+
+createdAt and updatedAt
+  Must be either:
+    * null, or
+    * an integer representing a Unix timestamp in milliseconds.
+
+visibility
+  * Must be either "PUBLIC" or "PRIVATE".
+  * Determined by probing:
+    * Public PGN endpoint -> "PUBLIC"
+    * Auth PGN endpoint -> "PRIVATE"
+
+  * "NO_ACCESS" and "UNKNOWN" are not written to this file; such studies are
+    skipped.
+
+Relationship to study indexer:
+It contains only the minimal information required for the indexer to
+understand what studies exist and how they should be classified.
+study_info_baby.json provides the indexer with:
+  * the list of studies to index
+  * their visibility
+  * their names
+  * their owners
+
+The indexer uses this file to:
+  * build the study index
+  * generate TOC entries
+  * generate glossary entries
+  * generate concept metrics
+  * determine which PGN blocks belong to which study
+
+This file is the authoritative source for study metadata during indexing.
+
+-----
+
+File name: ir/pgn_blocks.json
+Producer: parse_pgn_blocks.py
+Purpose:  
+  Represents the parsed PGN blocks extracted from input/all_studies.pgn.
+  Each block corresponds to one Lichess chapter (one PGN tag section +
+  movetext + comments).
+  This file is used by downstream scripts for chapter classification,
+  indexing, metrics, and mainline identity hashing.
+Top-level structure:
+  json
+  {
+    "pgn_blocks": [ PgnBlock, PgnBlock, ... ]
+  }
+Top-level key: pgn_blocks
+  Value must be a list of PGN block objects.
+  No other top-level keys are allowed.
+
+PGN Block Object:
+  Each block represents one chapter extracted from the PGN file.
+
+Required keys:
+  pgn_tags: List[str]
+    Raw PGN tag lines for the chapter. Each line must begin with [ and end
+    with ]. Order preserved exactly as in the PGN.
+  comment: str
+    Collapsed chapter comment extracted from {...}
+    sections. Termination-only comments are removed. Whitespace
+    normalized. May be empty.
+  has_moves: bool
+    True if the chapter contains any SAN moves outside comments and variations.
+    False if no moves are present.
+  is_annotated_chapter: bool
+    True if the cleaned comment is non-empty. False otherwise.
+  chapter_type: str
+    Classification of the chapter based on tags and movetext. Possible
+    values include "no_moves", "game", "game_fragment", "odds_game", or a
+    Lichess variant name (e.g., "Atomic").
+  mainline_normalized: str
+    Normalized SAN mainline with comments, variations, NAGs, glyphs, move
+    numbers, and result tokens removed. May be empty.
+  mainline_hash: str or null
+    SHA-1 hex digest of the identity string (`White Black Site Date
+    mainline_normalized). If mainline_normalized` is empty, this key is
+    null.
+
+Key invariants:
+  pgn_tags
+    Must be a list of non-empty strings.
+    Each string must begin with [ and end with ].
+    Order must match the PGN file exactly.
+    No parsing or normalization is performed here.
+
+  comment
+    Must be a string (may be empty).
+    Must not contain raw {...} comment blocks.
+    Must not contain termination-only comments.
+    Must have normalized whitespace (single spaces).
+
+  has_moves
+    Must be boolean.
+    True if any SAN tokens appear outside comments and variations.
+    False if movetext is empty or contains only result tokens.
+
+  is_annotated_chapter
+    Must be boolean.
+    True if comment is non-empty after cleaning.
+    False otherwise.
+
+  chapter_type
+    Must be a non-empty string.
+    Allowed values are determined by parse_pgn_blocks.py:
+      "no_moves"
+      "game"
+      "game_fragment"
+      "odds_game"
+      Any Lichess variant name (e.g., "Chess960", "Atomic")
+
+  mainline_normalized
+    Must be a string (may be empty).
+    Must not contain:
+    comments
+    variations
+    NAGs
+    SAN glyphs
+    move numbers
+    result tokens
+    Whitespace must be normalized.
+
+  mainline_hash
+    Must be either:
+      a non-empty hex digest string, or null
+      Null only when mainline_normalized is empty.
+
+Cross-file relationships:
+  pgn_blocks.json is independent of other IR files.
+  No cross-file constraints exist.
+   Downstream scripts may use:
+     mainline_hash for identity matching
+     chapter_type for classification
+     is_annotated_chapter for TOC grouping
+     pgn_tags for metadata extraction
+  But no other file depends on this one for validation.
+
+Generation rules:
+  parse_pgn_blocks.py must:
+    Read input/all_studies.pgn as UTF-8 text.
+    Split into PGN blocks using tag-line boundaries.
+    Extract:
+      tag lines
+      movetext
+      comments
+    Normalize:
+      comments
+      mainline SAN
+  Compute mainline_hash (or null).
+  Write ir/pgn_blocks.json with the exact schema above.
+
+Example (illustrative only)
+json
+{
+  "pgn_blocks": [
+    {
+      "pgn_tags": [
+        "[Event \"?\"]",
+        "[Site \"Lichess\"]",
+        "[White \"PlayerA\"]",
+        "[Black \"PlayerB\"]"
+      ],
+      "comment": "Ruy Lopez",
+      "has_moves": true,
+      "is_annotated_chapter": true,
+      "chapter_type": "game",
+      "mainline_normalized": "e4 e5 Nf3 Nc6 Bb5",
+      "mainline_hash": "a1b2c3d4e5f6..."
+    }
+  ]
+}
+
+-----
+
+File name: ir/study_info.json
+Producer: create_study_info.py
+Inputs:
+ * ir/study_info_baby.json
+ * ir/pgn_blocks.json
+Purpose:  
+  Provides the fully enriched, chapter-level metadata for every study.
+  This is the canonical IR used by downstream scripts (TOC builder,
+  index builder, metrics builder).
+Top-level structure:
+  json
+  [
+    StudyInfo,
+    StudyInfo,
+    ...
+  ]
+  * The file is a list, not an object.
+  * Each item is a dictionary describing one study.
+  * Order of studies matches the order in ir/study_info_baby.json, while
+    chapter order mathces the order in ir/pgn_blocks.json.
+
+StudyInfo object:
+Each study object contains:
+
+Keys inherited from study_info_baby.json:
+
+Key		 Type	Description
+id		 str	Lichess study ID (8-character alphanumeric).
+name		 str	Study name.
+owner		 str	Study owner.
+createdAt	 int	Unix timestamp (ms) when the study was created.
+updatedAt	 int	Unix timestamp (ms) when the study was last updated.
+visibility	 str	"PUBLIC" or "PRIVATE".
+
+
+Keys computed by create_study_info.py:
+Key			Type	Description
+is_annotated_study	bool	True if any chapter in the study has
+				is_annotated_chapter = true.
+is_wip_study		bool	True if the first chapter contains [...WIP...]
+study_type		str	Classification of the study
+				"book", "opening", "instructional", "other"
+is_clone_study		bool	 True if the study is a clone of another study
+				 (detected via study name starts with "clone:")
+chapters		List[ChapterInfo] List of chapter dictionaries
+
+
+ChapterInfo object:
+Each chapter dictionary is built from:
+  * PGN tag fields
+  * PGN block metadata
+  * chapter numbering
+  * block index
+
+The builder script sets exactly these fields.
+
+Tag fields (from PGN):
+These fields appear only if present in the PGN tag section:
+
+Field	Type	Description
+Event	str	PGN Event tag.
+Date	str	PGN Date tag.
+White	str	PGN White tag.
+Black	str	PGN Black tag.
+Result	str	PGN Result tag.
+Annotator	str	PGN Annotator tag.
+Variant	str	PGN Variant tag.
+ECO	str	PGN ECO tag.
+Opening	str	PGN Opening tag.
+StudyName	str	Study name
+ChapterName	str	Chapter name
+ChapterURL	str	Full URL: https://lichess.org/study/{study_id}/{chapter_id}
+FEN	str	PGN FEN tag (if present).
+SetUp	str	PGN SetUp tag (if present).
+
+Pipeline keys:
+Key	Type	Description
+Chapter_number	int	1-based chapter index within the study.
+pgn_block_index	int	Index into pgn_blocks.json.
+
+Keys inherited from pgn_blocks.json:
+Key  		 	Type	Description
+comment			str	Cleaned chapter comment.
+has_moves		bool	True if chapter contains SAN moves.
+is_annotated_chapter	bool	True if comment is non-empty.
+chapter_type		str	"game", "game_fragment", "no_moves",
+				"odds_game", or variant name.
+mainline_normalized	str	Normalized SAN mainline.
+mainline_hash		str or null	SHA-1 digest or null if no moves.
+
+Key invariants
+Study-level invariants
+  visibility must be "PUBLIC" or "PRIVATE".
+  id must match a study in study_info_baby.json.
+  chapters may be empty (if no PGN blocks matched).
+  is_annotated_study = any(ch["is_annotated_chapter"]).
+  is_wip_study checks only the first chapter's comment.
+  study_type is determined by name prefixes and regexes.
+  is_clone_study is true if name starts with "clone:".
+
+Chapter-level invariants
+  Chapter_number must be >=1 increments per study.
+  pgn_block_index is the index in pgn_blocks.json.
+  mainline_hash may be null only if mainline_normalized is empty.
+  Tag fields are copied exactly.
+
+Cross-file relationships
+  With study_info_baby.json:
+    Every study in study_info_baby.json must appear in study_info.json.
+    All study-level keys (id, name, timestamps, visibility) match exactly.
+
+With pgn_blocks.json:
+  Every chapter in every study must map to exactly one PGN block.
+  pgn_block_index must be valid.
+  All PGN-derived fields must match the corresponding block.
+
+Generation rules
+  create_study_info.py must:
+  Load study_info_baby.json.
+  Load pgn_blocks.json.
+  Group PGN blocks by study ID.
+  Construct chapter objects with tag fields + PGN metadata.
+  Compute study-level flags (is_annotated_study, is_wip_study, etc.).
+  Write the final list to ir/study_info.json.
+
+Example (illustrative only)
+json
+[
+  {
+    "id": "NHyuBHth",
+    "name": "Positional Chess Handbook: 61-120",
+    "createdAt": 1626541631650,
+    "updatedAt": 1791139914794,
+    "visibility": "PUBLIC",
+    "is_annotated_study": true,
+    "is_wip_study": false,
+    "study_type": "book",
+    "is_clone_study": false,
+    "chapters": [
+      {
+        "Event": "Giochi del Ramat-Gan",
+        "Date": "1979.??.??",
+        "White": "Avner, Uri",
+        "Black": "Gelfer, Israel",
+        "Result": "0-1",
+        "Annotator": "p. 41 n. 66",
+        "Variant": "From Position",
+        "ECO": "?",
+        "Opening": "?",
+        "StudyName": "Positional Chess Handbook: 61-120",
+        "ChapterName": "Avner, Uri - Gelfer, Israel",
+        "ChapterURL": "https://lichess.org/study/NHyuBHth/zc8LDDm3",
+        "FEN": "4r3/r4kpp/p7/1p1pRP2/3Pn2B/P5P1/6P1/2R3K1 b - - 0 1",
+        "SetUp": "1",
+        "Chapter_number": 1,
+        "pgn_block_index": 485,
+        "comment": "Diagram 66. [Last Modified: 7/17/2021]",
+        "has_moves": true,
+        "is_annotated_chapter": true,
+        "chapter_type": "game_fragment",
+        "mainline_normalized": "Rxe5 dxe5 g5 fxg6+ hxg6 Bd8 Ke6 Bb6 Rf7 Bc7 d4 Re1 Kd5 Ba5 Kxe5 Bd2 Kd5",
+        "mainline_hash": "d40fbec38eb084170f75abbb17e1facacabdac02"
+      }
+    ]
+  }
+]
+
+-----
+
+[TODO]
+File name: ir/study_info_concepts.json
+Producer: create_study_info_concepts.py
+
+-----
+
+[TODO]
+File name: ir/concept_stats.json
+Producer: create_concept_stats.py

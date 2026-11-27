@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lichess-study-indexer"
+version = "0.1.0"
+description = "Tools for indexing, validating, and processing Lichess studies."
+authors = [
+    { name = "Joe", email = "jomegaemail-github@yahoo.com" }
+]
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = []
+
+[tool.setuptools.package-data]
+lichess_study_indexer = [
+    "config_templates/*.json",
+]
+
+[project.scripts]
+initialize_workspace = "lichess_study_indexer.build.initialize_workspace:main"
+validate_auth = "lichess_study_indexer.build.validate_auth:main"
+validate_indentation = "lichess_study_indexer.build.validate_indentation:main"
+validate_dead_studies = "lichess_study_indexer.build.validate_dead_studies:main"
+validate_concepts = "lichess_study_indexer.build.validate_concepts:main"
+validate_odds_game_fens = "lichess_study_indexer.build.validate_odds_game_fens:main"
+validate_player_identity = "lichess_study_indexer.build.validate_player_identity:main"
+validate_study_classification = "lichess_study_indexer.build.validate_study_classification:main"
+fetch_owned_studies_list = "lichess_study_indexer.build.fetch_owned_studies_list:main"
+fetch_owned_studies_pgn = "lichess_study_indexer.build.tools.fetch_owned_studies_pgn:main"
+fetch_owned_public_studies_list = "lichess_study_indexer.build.fetch_owned_public_studies_list:main"
+validate_studies_list = "lichess_study_indexer.build.validate_studies_list:main"
+create_study_info_baby = "lichess_study_indexer.build.create_study_info_baby:main"
+validate_collections = "lichess_study_indexer.build.validate_collections:main"
+write_glossary = "lichess_study_indexer.build.write_glossary:main"
+write_toc = "lichess_study_indexer.build.write_toc:main"
+create_pgn_blocks = "lichess_study_indexer.build.create_pgn_blocks:main"
+create_study_info = "lichess_study_indexer.build.create_study_info:main"
+create_study_info_concepts = "lichess_study_indexer.build.create_study_info_concepts:main"
+#create_concept_stats = "lichess_study_indexer.build.create_concept_stats:main"
+#write_concept_metrics = "lichess_study_indexer.build.create_concept_metrics:main"
+write_concept_index = "lichess_study_indexer.build.write_concept_index:main"
+write_study_metrics = "lichess_study_indexer.build.write_study_metrics:main"
+fetch_lichess_openings_tsv = "lichess_study_indexer.build.fetch_lichess_openings_tsv:main"
+create_lichess_openings = "lichess_study_indexer.build.create_lichess_openings:main"
+create_opening_epd_map = "lichess_study_indexer.build.create_opening_epd_map:main"
+opening_classifier_epd = "lichess_study_indexer.build.opening_classifier_epd:main"
+write_player_index = "lichess_study_indexer.build.write_player_index:main"
+print_study_summary = "lichess_study_indexer.build.print_study_summary:main"
+build_verify = "lichess_study_indexer.build.build_verify:main"

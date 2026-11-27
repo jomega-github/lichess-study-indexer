@@ -1,0 +1,4 @@
+#!/usr/bin/env python3
+from lichess_study_indexer.build.create_opening_epd_map import main
+
+if __name__ == "__main__":

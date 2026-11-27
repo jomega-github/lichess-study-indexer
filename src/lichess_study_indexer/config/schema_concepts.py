@@ -1,0 +1,103 @@
+"""
+concepts schema definitions.
+
+Contains the authoritative schema used to validate concepts.json.
+"""
+
+
+class ConceptsSchema:
+    """
+    Schema for concepts.json.
+
+    Structure:
+
+        {
+            "concepts": [
+                {
+                    "name",
+                    "type",
+                    "group",
+                    "alias_hit_label",
+                    "definition",
+                    "aliases"
+                }
+                ...
+            ]
+        }
+
+    Invariants:
+        - top-level key must exist.
+        - the keys in the concepts object are required.
+        - all string values must not contain leading or trailing whitespace.
+        - all string values must be non empty.
+        - the type value must be one of ConceptSchema.Types.ALLOWED.
+        - the group value must be the name of a grouped concept or
+          ConceptsSchema.GroupSentinel.NONE.
+        - aliases must be a non empty list of strings.
+        - each alias can belong to only one concept.
+        - a concept name cannot appear (case-insensitive) as an alias.
+        - grouped concept aliases cannot be the same as another concept name.
+        - the sentinel value for group = "None".
+        - the canonical concept name must start with a capital letter.
+    """
+
+    # ------------------------------------------------------------
+    # Top-level key
+    # ------------------------------------------------------------
+    class TopLevel:
+        KEY = "concepts"
+        VALUE_TYPE = list
+
+    # ------------------------------------------------------------
+    # Struct
+    # ------------------------------------------------------------
+    class Struct:
+        NAME = "name"                  # canonical concept name
+        TYPE = "type"                  # "normal" or "grouped"
+        GROUP = "group"                # "None" or grouped concept name
+        ALIAS_HIT_LABEL = "alias_hit_label"  # label used in output
+        DEFINITION = "definition"      # concept definition
+        ALIASES = "aliases"            # alias variants
+
+        # Default alias hit label
+        DEFAULT_ALIAS_HIT_LABEL = "Found"
+
+        # Required keys
+        REQUIRED_KEYS = {
+            NAME,
+            TYPE,
+            GROUP,
+            ALIAS_HIT_LABEL,
+            DEFINITION,
+            ALIASES,
+        }
+
+        # Optional keys (none)
+        OPTIONAL_KEYS = set()
+
+        # Expected Python types
+        KEY_TYPES = {
+            NAME: str,
+            TYPE: str,
+            GROUP: str,
+            ALIAS_HIT_LABEL: str,
+            DEFINITION: str,
+            ALIASES: list,
+        }
+
+        # Per-item type for aliases
+        ALIAS_ITEM_TYPE = str
+
+    # ------------------------------------------------------------
+    # Allowed concept types
+    # ------------------------------------------------------------
+    class Types:
+        NORMAL = "normal"
+        GROUPED = "grouped"
+        ALLOWED = {NORMAL, GROUPED}
+
+    # ------------------------------------------------------------
+    # Sentinel for group = "None"
+    # ------------------------------------------------------------
+    class GroupSentinel:
+        NONE = "None"

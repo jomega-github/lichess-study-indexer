@@ -1,0 +1,11 @@
+{
+    "collections": [
+	{
+	    "collection_name": "My Studies",
+	    "type": "collection",
+	    "study_ids": [
+		"xxxxxxxx"
+	    ]
+	},
+    ]
+}
