@@ -107,7 +107,7 @@ def load_alias_map_single(concepts_root: dict[str, Any]) -> dict[str, str]:
 def build_alias_regex(alias_map_single: dict[str, str]) -> re.Pattern:
     path = concepts_path()
     if not alias_map_single:
-        raise RuntimeError(f"In {path, nNo alias variants found.")
+        raise RuntimeError(f"In {path}, no alias variants found.")
 
     # Prefer a match against a longer alias.
     aliases = sorted(
