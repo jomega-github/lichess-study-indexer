@@ -33,6 +33,7 @@ from lichess_study_indexer.config.constants import (
     HTTP_STATUS_OK,
     STUDY_ID_LENGTH,
     STUDY_ID_REGEX,
+    REQUEST_TIMEOUT_SECONDS,
 )
 
 
@@ -114,7 +115,11 @@ def fetch_owned_studies_list(
         HTTP_HEADER_ACCEPT: HTTP_ACCEPT_NDJSON,
     }
 
-    resp = requests.get(endpoint, headers=headers)
+    resp = requests.get(
+        endpoint,
+        headers=headers,
+        timeout=REQUEST_TIMEOUT_SECONDS,
+    )
     owned_studies_list: list[dict[str, Any]] = []
 
     if resp.status_code == HTTP_STATUS_OK:

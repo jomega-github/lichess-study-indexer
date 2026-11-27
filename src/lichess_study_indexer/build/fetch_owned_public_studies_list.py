@@ -9,10 +9,6 @@ from lichess_study_indexer.config.workspace import (
     check_cwd,
 )
 
-from lichess_study_indexer.config.serialization import (
-    read_ndjson,
-)
-
 from lichess_study_indexer.config.repositories import (
     load_auth,
     owned_public_studies_list_path,
@@ -35,6 +31,7 @@ from lichess_study_indexer.config.constants import (
     HTTP_STATUS_OK,
     STUDY_ID_LENGTH,
     STUDY_ID_REGEX,
+    REQUEST_TIMEOUT_SECONDS,
 )
 
 
@@ -112,7 +109,8 @@ def fetch_owned_public_studies_list(
 
     resp = requests.get(
         endpoint,
-        headers={HTTP_HEADER_ACCEPT: HTTP_ACCEPT_NDJSON}
+        headers={HTTP_HEADER_ACCEPT: HTTP_ACCEPT_NDJSON},
+        timeout=REQUEST_TIMEOUT_SECONDS,
     )
 
     public_studies_list: list[dict[str, Any]] = []

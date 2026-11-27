@@ -52,6 +52,7 @@ from lichess_study_indexer.config.constants import (
     PGN_RATE_LIMIT_BACKOFF_SECONDS,
     PGN_EXCEPTION_BACKOFF_SECONDS,
     PGN_MAX_ATTEMPTS,
+    REQUEST_TIMEOUT_SECONDS,
 )
 
 # ------------------------------------------------------------
@@ -70,7 +71,7 @@ def fetch_study_metadata(
 
     for attempt in range(PGN_MAX_ATTEMPTS):
         try:
-            resp = requests.get(url, headers=headers)
+            resp = requests.get(url, headers=headers, timeout=REQUEST_TIMEOUT_SECONDS)
 
             # Retry on rate limit
             if resp.status_code == HTTP_STATUS_TOO_MANY_REQUESTS:
@@ -111,7 +112,7 @@ def fetch_pgn_public(study_id: str) -> tuple[str, int]:
 
     for attempt in range(PGN_MAX_ATTEMPTS):
         try:
-            resp = requests.get(url, headers=headers)
+            resp = requests.get(url, headers=headers, timeout=REQUEST_TIMEOUT_SECONDS)
 
             # Retry on rate limit
             if resp.status_code == HTTP_STATUS_TOO_MANY_REQUESTS:
@@ -155,7 +156,7 @@ def fetch_pgn_auth(study_id: str, api_token: str) -> tuple[str, int]:
 
     for attempt in range(PGN_MAX_ATTEMPTS):
         try:
-            resp = requests.get(url, headers=headers)
+            resp = requests.get(url, headers=headers, timeout=REQUEST_TIMEOUT_SECONDS)
 
             # Retry on rate limit
             if resp.status_code == HTTP_STATUS_TOO_MANY_REQUESTS:
@@ -310,8 +311,6 @@ def build_outputs() -> None:
 
     # Write outputs
     write_study_info_baby({StudyInfoBabySchema.TopLevel.KEY: merged})
-#    with study_info_baby_file.open("w", encoding="utf-8") as f:
-#        json.dump({StudyInfoBabySchema.TopLevel.KEY: merged}, f, indent=2)
 
     with all_studies_pgn_file.open("w", encoding="utf-8") as f:
         for block in pgn_output:
