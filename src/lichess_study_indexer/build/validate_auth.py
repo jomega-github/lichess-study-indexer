@@ -27,6 +27,7 @@ from lichess_study_indexer.config.constants import (
     HTTP_STATUS_OK,
     HTTP_STATUS_NOT_FOUND,
     HTTP_STATUS_UNAUTHORIZED,
+    REQUEST_TIMEOUT_SECONDS,
 )
 
 from lichess_study_indexer.config.validation import (
@@ -104,6 +105,7 @@ def validate_username_exists(username: str) -> None:
         headers={
             HTTP_HEADER_ACCEPT: HTTP_ACCEPT_JSON,
         },
+        timeout=REQUEST_TIMEOUT_SECONDS,
     )
 
     if resp.status_code == HTTP_STATUS_NOT_FOUND:
@@ -135,6 +137,7 @@ def validate_token_works(token: str) -> None:
     resp = requests.get(
         LICHESS_ACCOUNT_ENDPOINT,
         headers=headers,
+        timeout=REQUEST_TIMEOUT_SECONDS,
     )
 
     if resp.status_code == HTTP_STATUS_UNAUTHORIZED:
@@ -175,7 +178,7 @@ def main() -> None:
 
     except Exception as exc:
         print(f"Error: {exc}")
-        raise SystemExit(1)
+        raise SystemExit(1) # pylint: disable=raise-missing-from
 
 
 if __name__ == "__main__":

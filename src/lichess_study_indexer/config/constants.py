@@ -51,6 +51,7 @@ HTTP_HEADER_ACCEPT = "Accept"
 HTTP_HEADER_AUTHORIZATION = "Authorization"
 HTTP_HEADER_CONTENT_TYPE = "Content-Type"
 HTTP_HEADER_USER_AGENT = "User-Agent"
+REQUEST_TIMEOUT_SECONDS = 30
 
 # API endpoints
 LICHESS_USER_ENDPOINT = "https://lichess.org/api/user/"
