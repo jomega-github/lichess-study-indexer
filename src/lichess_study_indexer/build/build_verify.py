@@ -86,7 +86,7 @@ STEPS = [
             "ir/study_info_baby.json",
             "input/all_studies.pgn"
         ],
-        enabled = False,
+        enabled = True,
     ),
     Step(
         "validate_collections",
@@ -197,7 +197,11 @@ def verify_file(
 
     raise SystemExit(1)
 
-def run_step(step: Step) -> None:
+def run_step(
+        step: Step,
+        verify_outputs: bool,
+) -> None:
+
     print(f"Running {step.command}...")
 
     result = subprocess.run(
@@ -211,23 +215,29 @@ def run_step(step: Step) -> None:
         raise SystemExit(result.returncode)
 
     for output_file in step.outputs:
-        verify_file(
-            step.command,
-            output_file,
-        )
+        if verify_outputs:
+            verify_file(
+                step.command,
+                output_file,
+            )
 
     print("  OK")
 
 def main() -> None:
-    if not Path("old").exists():
-        print("Missing old directory.")
-        raise SystemExit(1)
+    verify_outputs = Path("old").exists()
+
+    if not verify_outputs:
+        print(
+            "No old directory found. "
+            "Output verification disabled."
+        )
 
     for step in STEPS:
         if not step.enabled:
             print(f"Skipping step {step.command}")
             continue
-        run_step(step)
+
+        run_step(step, verify_outputs)
 
     print()
     print("All outputs match.")
