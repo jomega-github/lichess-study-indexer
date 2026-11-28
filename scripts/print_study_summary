@@ -1,4 +1,0 @@
-#!/usr/bin/env python3
-from lichess_study_indexer.print_study_summary import main
-
-if __name__ == "__main__":

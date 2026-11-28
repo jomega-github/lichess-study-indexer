@@ -1,5 +1,0 @@
-#!/usr/bin/env python3
-from lichess_study_indexer.build.validate_odds_game_fens import main
-
-if __name__ == "__main__":
-    main()
