@@ -1,10 +1,23 @@
 #!/usr/bin/env python3
-import json
+
+"""
+Create study_info_baby.json and all_studies.pgn from Lichess studies.
+
+This module loads the configured study list, determines
+study visibility and accessibility, downloads study
+metadata and PGN content, and produces the study_info_baby
+intermediate representation together with a combined PGN
+file containing all accessible studies.
+
+Owned studies use locally cached metadata. Unowned studies
+are probed to determine whether they are public, private,
+or inaccessible before metadata and PGN are retrieved.
+"""
+
 import time
 from typing import Any, Optional
-
 import requests
-from pathlib import Path
+from requests.exceptions import RequestException
 
 from lichess_study_indexer.config.workspace import (
     check_cwd,
@@ -55,9 +68,7 @@ from lichess_study_indexer.config.constants import (
     REQUEST_TIMEOUT_SECONDS,
 )
 
-# ------------------------------------------------------------
-# Fetch study metadata (JSON)
-# ------------------------------------------------------------
+
 def fetch_study_metadata(
         study_id: str, api_token: str
 )-> tuple[dict[str, Any], int]:
@@ -69,7 +80,7 @@ def fetch_study_metadata(
 
     printed_bang = False
 
-    for attempt in range(PGN_MAX_ATTEMPTS):
+    for _ in range(PGN_MAX_ATTEMPTS):
         try:
             resp = requests.get(url, headers=headers, timeout=REQUEST_TIMEOUT_SECONDS)
 
@@ -88,7 +99,7 @@ def fetch_study_metadata(
 
             return resp.json(), resp.status_code
 
-        except Exception:
+        except RequestException:
             # Network hiccup, timeout, connection reset, etc.
             print("!", end="")
             printed_bang = True
@@ -101,16 +112,13 @@ def fetch_study_metadata(
     return {}, -1
 
 
-# ------------------------------------------------------------
-# Fetch PGN (public)
-# ------------------------------------------------------------
 def fetch_pgn_public(study_id: str) -> tuple[str, int]:
     url = f"{LICHESS_STUDIES_ENDPOINT}{study_id}.pgn"
     headers = {HTTP_HEADER_ACCEPT: HTTP_ACCEPT_PGN}
 
     printed_bang = False
 
-    for attempt in range(PGN_MAX_ATTEMPTS):
+    for _ in range(PGN_MAX_ATTEMPTS):
         try:
             resp = requests.get(url, headers=headers, timeout=REQUEST_TIMEOUT_SECONDS)
 
@@ -129,7 +137,7 @@ def fetch_pgn_public(study_id: str) -> tuple[str, int]:
 
             return resp.text, resp.status_code
 
-        except Exception:
+        except RequestException:
             # Network hiccup, timeout, connection reset, etc.
             print("!", end="")
             printed_bang = True
@@ -142,9 +150,6 @@ def fetch_pgn_public(study_id: str) -> tuple[str, int]:
     return "", -1
 
 
-# ------------------------------------------------------------
-# Fetch PGN (auth)
-# ------------------------------------------------------------
 def fetch_pgn_auth(study_id: str, api_token: str) -> tuple[str, int]:
     url = f"{LICHESS_STUDIES_ENDPOINT}{study_id}.pgn"
     headers = {
@@ -154,7 +159,7 @@ def fetch_pgn_auth(study_id: str, api_token: str) -> tuple[str, int]:
 
     printed_bang = False
 
-    for attempt in range(PGN_MAX_ATTEMPTS):
+    for _ in range(PGN_MAX_ATTEMPTS):
         try:
             resp = requests.get(url, headers=headers, timeout=REQUEST_TIMEOUT_SECONDS)
 
@@ -173,23 +178,22 @@ def fetch_pgn_auth(study_id: str, api_token: str) -> tuple[str, int]:
 
             return resp.text, resp.status_code
 
-        except Exception:
+        except RequestException:
+            # Network hiccup, timeout, connection reset, etc.
             print("!", end="")
             printed_bang = True
             time.sleep(PGN_EXCEPTION_BACKOFF_SECONDS)
 
+    # All retries failed
     if printed_bang:
         print()
 
-    # All retries failed
     return "", -1
 
 
-# ------------------------------------------------------------
-# Classify unowned study
-# ------------------------------------------------------------
 def classify_unowned(
-        study_id: str, api_token: str
+        study_id: str,
+        api_token: str,
 ) -> tuple[str, Optional[str]]:
     public_pgn, public_status = fetch_pgn_public(study_id)
 
@@ -207,9 +211,93 @@ def classify_unowned(
     return "UNKNOWN", None
 
 
-# ------------------------------------------------------------
-# Main builder
-# ------------------------------------------------------------
+def process_owned_study(
+    sid: str,
+    api_token: str,
+    public_ids: set[str],
+    owned_meta: dict[str, dict[str,Any]],
+    username: str,
+) -> tuple[dict[str, Any], str]:
+    visibility = (
+        StudyInfoBabySchema.Visibility.PUBLIC
+        if sid in public_ids
+        else StudyInfoBabySchema.Visibility.PRIVATE
+    )
+    print(f"  {visibility} owned")
+
+    meta = owned_meta[sid]
+
+    pgn_text, status = fetch_pgn_auth(sid, api_token)
+    if status != HTTP_STATUS_OK:
+        raise RuntimeError(
+            f"Owned study {sid} returned unexpected PGN status {status}"
+        )
+
+    study_entry = {
+        StudyInfoBabySchema.Struct.ID: sid,
+        StudyInfoBabySchema.Struct.OWNER: username,
+        StudyInfoBabySchema.Struct.NAME: meta[
+            OwnedStudiesListSchema.Struct.NAME],
+        StudyInfoBabySchema.Struct.CREATED_AT: meta[
+            OwnedStudiesListSchema.Struct.CREATED_AT],
+        StudyInfoBabySchema.Struct.UPDATED_AT: meta[
+            OwnedStudiesListSchema.Struct.UPDATED_AT],
+        StudyInfoBabySchema.Struct.VISIBILITY: visibility,
+    }
+
+    return study_entry, pgn_text
+
+
+def process_unowned_study(
+    sid: str,
+    api_token: str,
+) -> tuple[Optional[dict[str, Any]], Optional[str]]:
+    print("  UNOWNED -> probing PUBLIC/PRIVATE/NO_ACCESS")
+
+    visibility, pgn_text = classify_unowned(
+        sid,
+        api_token,
+    )
+
+    print(f"  {visibility} unowned")
+
+    if visibility not in (
+        StudyInfoBabySchema.Visibility.PUBLIC,
+        StudyInfoBabySchema.Visibility.PRIVATE,
+    ):
+        print(
+            f"  WARNING: Study {sid} visibility={visibility}, skipping."
+        )
+        return None, None
+
+    meta, meta_status = fetch_study_metadata(
+        sid,
+        api_token,
+    )
+
+    if meta_status != HTTP_STATUS_OK:
+        print(
+            f"  WARNING: Metadata for unowned study {sid}"
+            f" returned status {meta_status}"
+        )
+        return None, None
+
+    study_entry = {
+        StudyInfoBabySchema.Struct.ID: sid,
+        StudyInfoBabySchema.Struct.OWNER: "unknown",
+        StudyInfoBabySchema.Struct.NAME: meta[
+            OwnedStudiesListSchema.Struct.NAME],
+        StudyInfoBabySchema.Struct.CREATED_AT: meta[
+            OwnedStudiesListSchema.Struct.CREATED_AT],
+        StudyInfoBabySchema.Struct.UPDATED_AT: meta[
+            OwnedStudiesListSchema.Struct.UPDATED_AT],
+        StudyInfoBabySchema.Struct.VISIBILITY: visibility,
+    }
+
+    return study_entry, pgn_text or ""
+
+
+# pylint: disable=too-many-locals
 def build_outputs() -> None:
     # Resolve paths using helpers
     study_info_baby_file = study_info_baby_path()
@@ -244,70 +332,22 @@ def build_outputs() -> None:
 
         # Owned studies
         if sid in owned_ids:
-            visibility = (
-                StudyInfoBabySchema.Visibility.PUBLIC
-                if sid in public_ids
-                else StudyInfoBabySchema.Visibility.PRIVATE
+            study_entry, pgn_text = process_owned_study(
+                sid,
+                api_token,
+                public_ids,
+                owned_meta,
+                username,
             )
-            print(f"  {visibility} owned")
-
-            meta = owned_meta[sid]
-
-            pgn_text, status = fetch_pgn_auth(sid, api_token)
-            if status != HTTP_STATUS_OK:
-                raise RuntimeError(
-                    f"Owned study {sid} returned unexpected PGN status {status}"
-                )
-
-            merged.append(
-                {
-                    StudyInfoBabySchema.Struct.ID: sid,
-                    StudyInfoBabySchema.Struct.OWNER: username,
-                    StudyInfoBabySchema.Struct.NAME: meta[
-                        OwnedStudiesListSchema.Struct.NAME],
-                    StudyInfoBabySchema.Struct.CREATED_AT: meta[
-                        OwnedStudiesListSchema.Struct.CREATED_AT],
-                    StudyInfoBabySchema.Struct.UPDATED_AT: meta[
-                        OwnedStudiesListSchema.Struct.UPDATED_AT],
-                    StudyInfoBabySchema.Struct.VISIBILITY: visibility,
-                }
-            )
+            merged.append(study_entry)
             pgn_output.append(pgn_text)
             continue
 
-        # Unowned studies
-        print("  UNOWNED -> probing PUBLIC/PRIVATE/NO_ACCESS")
-        visibility, pgn_text = classify_unowned(sid, api_token)
-        print(f"  {visibility} unowned")
-
-        if visibility in (
-            StudyInfoBabySchema.Visibility.PUBLIC,
-            StudyInfoBabySchema.Visibility.PRIVATE,
-        ):
-            meta, meta_status = fetch_study_metadata(sid, api_token)
-            if meta_status != HTTP_STATUS_OK:
-                print(
-                    f"  WARNING: Metadata for unowned study {sid} returned status {meta_status}"
-                )
-                continue
-
-            merged.append(
-                {
-                    StudyInfoBabySchema.Struct.ID: sid,
-                    StudyInfoBabySchema.Struct.OWNER: "unknown",
-                    StudyInfoBabySchema.Struct.NAME: meta[
-                        OwnedStudiesListSchema.Struct.NAME],
-                    StudyInfoBabySchema.Struct.CREATED_AT: meta[
-                        OwnedStudiesListSchema.Struct.CREATED_AT],
-                    StudyInfoBabySchema.Struct.UPDATED_AT: meta[
-                        OwnedStudiesListSchema.Struct.UPDATED_AT],
-                    StudyInfoBabySchema.Struct.VISIBILITY: visibility,
-                }
-            )
-            pgn_output.append(pgn_text or "")
-            continue
-
-        print(f"  WARNING: Study {sid} visibility={visibility}, skipping.")
+        # Unowned study
+        study_entry, pgn_text = process_unowned_study(sid, api_token)
+        if study_entry is not None:
+            merged.append(study_entry)
+            pgn_output.append(pgn_text)
 
     # Write outputs
     write_study_info_baby({StudyInfoBabySchema.TopLevel.KEY: merged})
@@ -319,9 +359,6 @@ def build_outputs() -> None:
     print(f"Wrote {study_info_baby_file} and {all_studies_pgn_file}")
 
 
-# ------------------------------------------------------------
-# Main
-# ------------------------------------------------------------
 def main() -> None:
     try:
         check_cwd()
