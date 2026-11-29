@@ -1,6 +1,17 @@
 #!/usr/bin/env python3
-import chess
+
+"""
+Create a mapping from EPD positions to opening names.
+
+The generated file converts opening move sequences from the
+Lichess openings database into chess positions and maps each
+resulting EPD to its corresponding opening name.
+
+This mapping is used for position-based opening classification.
+"""
+
 from typing import Any
+import chess
 
 from lichess_study_indexer.config.workspace import (
     check_cwd,
@@ -73,7 +84,7 @@ def main():
 
     except Exception as exc:
         print(f"Error: {exc}")
-        raise SystemExit(1)
+        raise SystemExit(1) # pylint: disable=raise-missing-from
 
 
 if __name__ == "__main__":

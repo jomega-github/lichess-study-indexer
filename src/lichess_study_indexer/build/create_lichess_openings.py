@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
-import json
+
+"""
+Convert the Lichess openings TSV file into JSON.
+
+The generated file groups openings by ECO code and opening
+name, normalizes SAN move sequences, and stores the results
+in the format defined by LichessOpeningsSchema.
+"""
+
 import re
-from pathlib import Path
 
 from lichess_study_indexer.config.workspace import (
     check_cwd,
-)
-
-from lichess_study_indexer.config.serialization import (
-    write_json,
 )
 
 from lichess_study_indexer.config.repositories import (
@@ -22,6 +25,7 @@ from lichess_study_indexer.config.schema_lichess_openings import (
 
 
 MOVE_NUMBER_RE = re.compile(r"\b\d+\.")
+
 
 def normalize_san_moves(text: str) -> str:
     # Remove move numbers like "1.", "2.", "15."
@@ -87,7 +91,7 @@ def main():
         convert_tsv_to_json()
     except Exception as exc:
         print(f"Error: {exc}")
-        raise SystemExit(1)
+        raise SystemExit(1) # pylint: disable=raise-missing-from
 
 
 if __name__ == "__main__":
