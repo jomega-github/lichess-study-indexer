@@ -1,20 +1,16 @@
 #!/usr/bin/env python3
+
+"""
+Create study_info.json from study metadata and parsed PGN blocks.
+
+This module combines study metadata, chapter information,
+study classification rules, and PGN-derived analysis to
+build the canonical study information intermediate
+representation.
+"""
+
 import re
 from typing import Any
-
-DEBUG_DUMP = False
-
-# Global classification variables (populated in main)
-PREFIXES: list[str] = []
-BOOK_TITLES: list[str] = []
-INSTRUCTIONAL_PREFIXES: list[str] = []
-OPENING_PREFIXES: list[str] = []
-STUDY_CLASSIFICATION: dict[str, Any] = {}
-STUDY_RULES: dict[str, Any] = {}
-STUDY_TYPE_LABELS: dict[str, str] = {}
-WIP_MARKERS: list[str] = []
-CLONE_PREFIX: str = ""
-USERNAME: str = ""
 
 from lichess_study_indexer.config.workspace import (
     check_cwd,
@@ -53,15 +49,20 @@ from lichess_study_indexer.config.schema_study_classification import (
     StudyClassificationSchema
 )
 
+
+DEBUG_DUMP = False
+
+
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
 
 def dbg(*args):
     if DEBUG_DUMP:
         try:
             print(*args)
-        except Exception:
+        except Exception: # pylint: disable=broad-exception-caught
             # Fallback for Windows console
             safe = [ascii(a) for a in args]
             print(*safe)
@@ -86,77 +87,109 @@ def extract_study_id_from_url(url: str) -> str:
     return parts[2]
 
 
-def normalize_name(name: str) -> str:
+def normalize_name(
+        name: str,
+        clone_prefix: str,
+        username: str,
+) -> str:
     name = name.strip()
 
-    if name.lower().startswith(CLONE_PREFIX.lower()):
-        remainder = name[len(CLONE_PREFIX):]
+    if name.lower().startswith(clone_prefix.lower()):
+        remainder = name[len(clone_prefix):]
         return remainder.lstrip(": ").strip()
 
-    if name.startswith(USERNAME):
-        remainder = name[len(USERNAME):]
+    if name.startswith(username):
+        remainder = name[len(username):]
         return remainder.lstrip(": ").strip()
 
     return name
 
 
-def is_instructional_study(name: str) -> bool:
-    name = normalize_name(name).lower()
-    for prefix in INSTRUCTIONAL_PREFIXES:
-        if name.startswith(prefix.lower()):
+def is_instructional_study(
+        normalized_name: str,
+        instructional_prefixes: list[str],
+) -> bool:
+    for prefix in instructional_prefixes:
+        if normalized_name.startswith(prefix.lower()):
             return True
     return False
 
 
-def is_opening_study(name: str) -> bool:
-    name = normalize_name(name).lower()
-
-    for prefix in OPENING_PREFIXES:
-        if name.startswith(prefix.lower()):
+def is_opening_study(
+        normalized_name: str,
+        opening_prefixes: list[str],
+        opening_regexes: list[str],
+) -> bool:
+    for prefix in opening_prefixes:
+        if normalized_name.startswith(prefix.lower()):
             return True
 
-    regexes = STUDY_CLASSIFICATION[StudyClassificationSchema.TopLevel.OPENING_REGEXES]
-    for pattern in regexes:
-        if re.match(pattern, name, flags=re.IGNORECASE):
+    for pattern in opening_regexes:
+        if re.match(pattern, normalized_name, flags=re.IGNORECASE):
             return True
 
     return False
 
 
-def is_book_study(name: str) -> bool:
-    name = normalize_name(name).lower()
-    for title in BOOK_TITLES:
-        if name.startswith(title.lower()):
+def is_book_study(
+        normalized_name: str,
+        book_titles: list[str],
+) -> bool:
+    for title in book_titles:
+        if normalized_name.startswith(title.lower()):
             return True
     return False
 
 
-def determine_study_type(study_entry: dict[str, Any]) -> str:
-    name = study_entry[StudyInfoBabySchema.Struct.NAME]
-    labels = STUDY_TYPE_LABELS
+def determine_study_type(
+        normalized_name: str,
+        study_classification: dict[str, Any],
+) -> str:
+    instructional_prefixes = (
+        study_classification[StudyClassificationSchema.TopLevel.INSTRUCTIONAL_PREFIXES]
+    )
+    opening_prefixes = (
+        study_classification[StudyClassificationSchema.TopLevel.OPENING_PREFIXES]
+    )
+    opening_regexes = (
+        study_classification[StudyClassificationSchema.TopLevel.OPENING_REGEXES]
+    )
+    book_titles = (
+        study_classification[StudyClassificationSchema.TopLevel.BOOK_TITLES]
+    )
+    study_rules = study_classification[StudyClassificationSchema.TopLevel.STUDY_RULES]
+    study_type_labels = study_rules[StudyClassificationSchema.Rules.STUDY_TYPE_LABELS]
 
-    if is_book_study(name):
+    labels = study_type_labels
+
+    if is_book_study(normalized_name, book_titles):
         return labels[StudyClassificationSchema.Labels.BOOK]
-    if is_opening_study(name):
+    if is_opening_study(normalized_name, opening_prefixes, opening_regexes):
         return labels[StudyClassificationSchema.Labels.OPENING]
-    if is_instructional_study(name):
+    if is_instructional_study(normalized_name, instructional_prefixes):
         return labels[StudyClassificationSchema.Labels.INSTRUCTIONAL]
     return labels[StudyClassificationSchema.Labels.OTHER]
 
 
-def is_clone_study(name: str) -> bool:
-    return name.strip().lower().startswith(CLONE_PREFIX.lower())
+def is_clone_study(
+        name: str,
+        clone_prefix: str,
+) -> bool:
+    return name.strip().lower().startswith(clone_prefix.lower())
 
 
-def is_wip_study(chapters: list[dict[str, Any]]) -> bool:
+def is_wip_study(
+        chapters: list[dict[str, Any]],
+        wip_markers: list[str],
+) -> bool:
     if not chapters:
         return False
     first_comment = chapters[0][StudyInfoSchema.ChapterStruct.COMMENT]
     if not isinstance(first_comment, str):
         return False
 
-    # Look for WIP_MARKERS anywhere in the first chapter comment inside []
-    for marker in WIP_MARKERS:
+    # Look for wip_markers anywhere in the first chapter comment inside []
+    for marker in wip_markers:
         result = bool(re.search(fr"\[.*?{marker}.*?\]", first_comment,
                       flags=re.IGNORECASE))
         if result:
@@ -165,19 +198,10 @@ def is_wip_study(chapters: list[dict[str, Any]]) -> bool:
     return False
 
 
-# ---------------------------------------------------------------------------
-# Builder
-# ---------------------------------------------------------------------------
-
-def expand_study_info(
+def build_chapters_by_study(
     pgn_blocks: list[dict[str, Any]],
-    study_info_baby_root: dict[str, Any],
-) -> list[dict[str, Any]]:
-
-    study_info_baby = study_info_baby_root[StudyInfoBabySchema.TopLevel.KEY]
-
+) -> dict[str, list[dict[str, Any]]]:
     chapters_by_study: dict[str, list[dict[str, Any]]] = {}
-
     current_study_id = None
     chapter_counter = 0
 
@@ -213,20 +237,53 @@ def expand_study_info(
         chapter_dict[StudyInfoSchema.ChapterStruct.PGN_BLOCK_INDEX] = idx
 
         # Copy keys from pgn_blocks
-        chapter_dict[StudyInfoSchema.ChapterStruct.COMMENT] = block[PgnBlocksSchema.Struct.COMMENT]
-        chapter_dict[StudyInfoSchema.ChapterStruct.HAS_MOVES] = block[PgnBlocksSchema.Struct.HAS_MOVES]
-        chapter_dict[StudyInfoSchema.ChapterStruct.IS_ANNOTATED_CHAPTER] = block[PgnBlocksSchema.Struct.IS_ANNOTATED_CHAPTER]
-        chapter_dict[StudyInfoSchema.ChapterStruct.CHAPTER_TYPE] = block[PgnBlocksSchema.Struct.CHAPTER_TYPE]
-        chapter_dict[StudyInfoSchema.ChapterStruct.MAINLINE_NORMALIZED] = block[PgnBlocksSchema.Struct.MAINLINE_NORMALIZED]
-        chapter_dict[StudyInfoSchema.ChapterStruct.MAINLINE_HASH] = block[PgnBlocksSchema.Struct.MAINLINE_HASH]
+        chapter_dict[StudyInfoSchema.ChapterStruct.COMMENT] = (
+            block[PgnBlocksSchema.Struct.COMMENT]
+        )
+        chapter_dict[StudyInfoSchema.ChapterStruct.HAS_MOVES] = (
+            block[PgnBlocksSchema.Struct.HAS_MOVES]
+        )
+        chapter_dict[StudyInfoSchema.ChapterStruct.IS_ANNOTATED_CHAPTER] = (
+            block[PgnBlocksSchema.Struct.IS_ANNOTATED_CHAPTER]
+        )
+        chapter_dict[StudyInfoSchema.ChapterStruct.CHAPTER_TYPE] = (
+            block[PgnBlocksSchema.Struct.CHAPTER_TYPE]
+        )
+        chapter_dict[StudyInfoSchema.ChapterStruct.MAINLINE_NORMALIZED] = (
+            block[PgnBlocksSchema.Struct.MAINLINE_NORMALIZED]
+        )
+        chapter_dict[StudyInfoSchema.ChapterStruct.MAINLINE_HASH] = (
+            block[PgnBlocksSchema.Struct.MAINLINE_HASH]
+        )
 
         chapters_by_study.setdefault(study_id, []).append(chapter_dict)
 
+    return chapters_by_study
+
+
+def expand_study_info(
+        study_info_baby: list[dict[str, Any]],
+        chapters_by_study: dict[str, list[dict[str, Any]]],
+) -> list[dict[str, Any]]:
+    # Load username.
+    auth_root = load_auth()
+    username = auth_root[AuthSchema.TopLevel.KEY][AuthSchema.Struct.USERNAME]
+
+    # Load classification config.
+    study_classification = load_study_classification()
+
+    # Get clone_prefix for both normalize_name and is_clone_study.
+    study_rules = study_classification[StudyClassificationSchema.TopLevel.STUDY_RULES]
+    clone_prefix = study_rules[StudyClassificationSchema.Rules.CLONE_PREFIX]
+
+    # The returned expanded study_info.
     expanded: list[dict[str, Any]] = []
 
     for baby in study_info_baby:
-        study_id = baby[StudyInfoBabySchema.Struct.ID]
-        chapters = chapters_by_study.get(study_id, [])
+        chapters = chapters_by_study.get(
+            baby[StudyInfoBabySchema.Struct.ID],
+            []
+        )
 
         annotated_study = any(
             ch[StudyInfoSchema.ChapterStruct.IS_ANNOTATED_CHAPTER]
@@ -236,6 +293,12 @@ def expand_study_info(
         dbg("\nEvaluating study:", baby[StudyInfoBabySchema.Struct.ID],
             ascii(baby[StudyInfoBabySchema.Struct.NAME]))
 
+        normalized_name = normalize_name(
+            baby[StudyInfoBabySchema.Struct.NAME],
+            clone_prefix,
+            username,
+        ).lower()
+
         study_entry = {
             StudyInfoSchema.Struct.ID: baby[StudyInfoBabySchema.Struct.ID],
             StudyInfoSchema.Struct.NAME: baby[StudyInfoBabySchema.Struct.NAME],
@@ -244,10 +307,17 @@ def expand_study_info(
             StudyInfoSchema.Struct.UPDATED_AT: baby[StudyInfoBabySchema.Struct.UPDATED_AT],
             StudyInfoSchema.Struct.VISIBILITY: baby[StudyInfoBabySchema.Struct.VISIBILITY],
             StudyInfoSchema.Struct.IS_ANNOTATED_STUDY: annotated_study,
-            StudyInfoSchema.Struct.IS_WIP_STUDY: is_wip_study(chapters),
-            StudyInfoSchema.Struct.STUDY_TYPE: determine_study_type(baby),
+            StudyInfoSchema.Struct.IS_WIP_STUDY: is_wip_study(
+                chapters,
+                study_rules[StudyClassificationSchema.Rules.WIP_MARKERS],
+            ),
+            StudyInfoSchema.Struct.STUDY_TYPE: determine_study_type(
+                normalized_name,
+                study_classification,
+            ),
             StudyInfoSchema.Struct.IS_CLONE_STUDY: is_clone_study(
-                baby[StudyInfoBabySchema.Struct.NAME]
+                baby[StudyInfoBabySchema.Struct.NAME],
+                clone_prefix,
             ),
             StudyInfoSchema.Struct.CHAPTERS: chapters,
         }
@@ -261,52 +331,42 @@ def expand_study_info(
 # Main
 # ---------------------------------------------------------------------------
 
+
 def main() -> None:
-    global PREFIXES, BOOK_TITLES, INSTRUCTIONAL_PREFIXES, OPENING_PREFIXES
-    global STUDY_CLASSIFICATION, STUDY_RULES, STUDY_TYPE_LABELS
-    global WIP_MARKERS, CLONE_PREFIX, USERNAME
     try:
         check_cwd()
 
-        # Load username
-        auth_root = load_auth()
-        auth = auth_root[AuthSchema.TopLevel.KEY]
-        username = auth[AuthSchema.Struct.USERNAME]
-        USERNAME = username
-
-        # Load classification config
-        STUDY_CLASSIFICATION = load_study_classification()
-
-        BOOK_TITLES = STUDY_CLASSIFICATION[StudyClassificationSchema.TopLevel.BOOK_TITLES]
-        INSTRUCTIONAL_PREFIXES = STUDY_CLASSIFICATION[StudyClassificationSchema.TopLevel.INSTRUCTIONAL_PREFIXES]
-        OPENING_PREFIXES = STUDY_CLASSIFICATION[StudyClassificationSchema.TopLevel.OPENING_PREFIXES]
-
-        # Load study rules
-        STUDY_RULES = STUDY_CLASSIFICATION[StudyClassificationSchema.TopLevel.STUDY_RULES]
-        WIP_MARKERS = STUDY_RULES[StudyClassificationSchema.Rules.WIP_MARKERS]
-        CLONE_PREFIX = STUDY_RULES[StudyClassificationSchema.Rules.CLONE_PREFIX]
-        STUDY_TYPE_LABELS = STUDY_RULES[StudyClassificationSchema.Rules.STUDY_TYPE_LABELS]
-
-        # Prefixes used for normalize_name()
-        PREFIXES = [CLONE_PREFIX, username]
-
-        # Load IR
+        # Load pgn_blocks.
         pgn_blocks_root = load_pgn_blocks()
         pgn_blocks = pgn_blocks_root[PgnBlocksSchema.TopLevel.KEY]
 
-        study_info_baby_root = load_study_info_baby()
+        # Build the chapters by study.
+        chapters_by_study = build_chapters_by_study(
+            pgn_blocks,
+        )
 
-        expanded = expand_study_info(pgn_blocks, study_info_baby_root)
-        root = {
+        # Load the study_info_baby.
+        study_info_baby_root = load_study_info_baby()
+        study_info_baby = study_info_baby_root[StudyInfoBabySchema.TopLevel.KEY]
+
+        # Expand study_info_baby_root with the information from
+        # chapters_by_study.
+        expanded = expand_study_info(
+            study_info_baby,
+            chapters_by_study,
+        )
+
+        # Create the new study info.
+        study_info_root = {
             StudyInfoSchema.TopLevel.KEY: expanded
         }
 
-        write_study_info(root)
+        write_study_info(study_info_root)
         print(f"Wrote {study_info_path()}")
 
     except Exception as exc:
         print(f"Error: {exc}")
-        raise SystemExit(1)
+        raise SystemExit(1) # pylint: disable=raise-missing-from
 
 
 if __name__ == "__main__":

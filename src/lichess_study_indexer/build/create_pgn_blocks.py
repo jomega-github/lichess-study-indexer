@@ -86,7 +86,7 @@ def dbg(*args):
     if DEBUG_DUMP:
         try:
             print(*args)
-        except Exception:  # pylint: disable=broad-exception-caught
+        except Exception: # pylint: disable=broad-exception-caught
             # Fallback for Windows console
             safe = [ascii(a) for a in args]
             print(*safe)
