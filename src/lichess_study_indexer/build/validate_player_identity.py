@@ -1,4 +1,21 @@
 #!/usr/bin/env python3
+
+"""
+Validate player_identity.json.
+
+Reads:
+    - player_identity.json
+
+This module validates the player identity and normalization
+rules used by the indexing pipeline. Validation includes
+schema structure, canonical player records, variant-to-
+canonical mappings, amateur player lists, ignored names,
+and ambiguity checks designed to prevent incorrect player
+identification.
+
+Validation failures are fatal.
+"""
+
 from pathlib import Path
 from typing import Any
 
@@ -95,20 +112,20 @@ def validate_types(names: dict[str, Any], path: Path) -> None:
                 k,
                 PlayerIdentitySchema.Struct.VARIANT_KEY_TYPE,
         ):
-           raise TypeError(
-               f"In {path}, all '{PlayerIdentitySchema.Struct.VARIANTS}' keys "
-               f"must be of type "
-               f"{PlayerIdentitySchema.Struct.VARIANT_KEY_TYPE.__name__}."
+            raise TypeError(
+                f"In {path}, all '{PlayerIdentitySchema.Struct.VARIANTS}' "
+                "keys must be of type "
+                f"{PlayerIdentitySchema.Struct.VARIANT_KEY_TYPE.__name__}."
             )
 
         if not isinstance(
                 v,
                 PlayerIdentitySchema.Struct.VARIANT_VALUE_TYPE,
         ):
-           raise TypeError(
-               f"In {path}, all '{PlayerIdentitySchema.Struct.VARIANTS}' "
-               f"values must be of type "
-               f"{PlayerIdentitySchema.Struct.VARIANT_VALUE_TYPE.__name__}."
+            raise TypeError(
+                f"In {path}, all '{PlayerIdentitySchema.Struct.VARIANTS}' "
+                f"values must be of type "
+                f"{PlayerIdentitySchema.Struct.VARIANT_VALUE_TYPE.__name__}."
             )
 
         validate_string(
@@ -141,9 +158,55 @@ def validate_types(names: dict[str, Any], path: Path) -> None:
     )
 
 
+def validate_no_middle_initial_without_period(
+        canonical_keys: set[str],
+) -> list[str]:
+    warnings: list[str] = []
+    for key in canonical_keys:
+        parts = key.split(",", 1)
+        if len(parts) == 2:
+            given = parts[1].strip()
+            tokens = given.split()
+            if len(tokens) >= 2:
+                middle = tokens[1]
+                if len(middle) == 1 and middle.isalpha():
+                    warnings.append(
+                        f"Canonical name '{key}' has middle initial "
+                        "without period."
+                    )
+    return warnings
+
+
+def validate_variant_target_is_canonical(
+        variant_name: str,
+        canonical_target: str,
+        canonical_keys: set[str],
+) -> list[str]:
+    errors: list[str] = []
+    if canonical_target not in canonical_keys:
+        errors.append(
+            f"Variant '{variant_name}' points to non-canonical "
+            f"'{canonical_target}'."
+        )
+    return errors
+
+
+def validate_no_ambiguous_surname_mappings(
+        variant_name: str,
+        surname_map: dict[str, list[str]],
+) -> list[str]:
+    warnings: list[str] = []
+    variant_surname = variant_name.strip()
+    if variant_surname in surname_map and len(surname_map[variant_surname]) > 1:
+        warnings.append(
+            f"Variant '{variant_name}' maps bare surname '{variant_surname}' "
+            f"but multiple canonical players share that surname: "
+            f"{surname_map[variant_surname]}"
+        )
+    return warnings
+
 def validate_identity_invariants(
         names: dict[str, Any],
-        path: Path,
 ) -> list[str]:
     canonical: dict[str, str] = names[PlayerIdentitySchema.Struct.CANONICAL_FULL]
     variants: dict[str, str] = names[PlayerIdentitySchema.Struct.VARIANTS]
@@ -159,37 +222,27 @@ def validate_identity_invariants(
         surname = key.split(",", 1)[0].strip()
         surname_map.setdefault(surname, []).append(key)
 
-    # middle initial without period
-    for key in canonical_keys:
-        parts = key.split(",", 1)
-        if len(parts) == 2:
-            given = parts[1].strip()
-            tokens = given.split()
-            if len(tokens) >= 2:
-                middle = tokens[1]
-                if len(middle) == 1 and middle.isalpha():
-                    warnings.append(
-                        f"Canonical name '{key}' has middle initial without period."
-                    )
+    # No middle initial without period.
+    warnings.extend(validate_no_middle_initial_without_period(canonical_keys))
 
-    # variant targets
+    # Variant target checks.
     for variant_name, canonical_target in variants.items():
-        if canonical_target not in canonical_keys:
-            errors.append(
-                f"Variant '{variant_name}' points to non-canonical '{canonical_target}'."
-            )
+        errors.extend(validate_variant_target_is_canonical(
+            variant_name,
+            canonical_target,
+            canonical_keys,
+        ))
 
-        # Bare surname variant
+        # Skip bare surname variant.
         if "," in variant_name:
             continue
 
-        variant_surname = variant_name.strip()
-        if variant_surname in surname_map and len(surname_map[variant_surname]) > 1:
-            warnings.append(
-                f"Variant '{variant_name}' maps bare surname '{variant_surname}' "
-                f"but multiple canonical players share that surname: "
-                f"{surname_map[variant_surname]}"
-            )
+        # Validate that there are no bare surname mappings if
+        # multiple canonical players share that surname.
+        warnings.extend(validate_no_ambiguous_surname_mappings(
+            variant_name,
+            surname_map,
+        ))
 
     return errors + warnings
 
@@ -203,7 +256,7 @@ def main() -> None:
         player_identity = validate_structure(root, path)
         validate_types(player_identity, path)
 
-        messages = validate_identity_invariants(player_identity, path)
+        messages = validate_identity_invariants(player_identity)
 
         if messages:
             print("Player identity issues:")
@@ -215,7 +268,7 @@ def main() -> None:
 
     except Exception as exc:
         print(f"Error: {exc}")
-        raise SystemExit(1)
+        raise SystemExit(1) # pylint: disable=raise-missing-from
 
 
 if __name__ == "__main__":
