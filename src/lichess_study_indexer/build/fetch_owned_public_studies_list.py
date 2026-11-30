@@ -1,6 +1,17 @@
 #!/usr/bin/env python3
+
+"""
+Create owned_public_studies_list.ndjson from the user's
+public Lichess studies.
+
+This module fetches public study metadata for the configured
+user, validates the returned records against the schema, and
+writes a cached NDJSON file used by later pipeline stages.
+If the cache file already exists, it is loaded instead of
+fetching fresh data.
+"""
+
 import json
-from pathlib import Path
 from typing import Any
 
 import requests
@@ -38,6 +49,8 @@ from lichess_study_indexer.config.constants import (
 # ------------------------------------------------------------
 # Study record validation
 # ------------------------------------------------------------
+
+
 def validate_study_record(record: dict[str, Any]) -> None:
     if not isinstance(record, dict):
         raise TypeError(
@@ -88,6 +101,8 @@ def validate_study_record(record: dict[str, Any]) -> None:
 # ------------------------------------------------------------
 # Fetch public studies list
 # ------------------------------------------------------------
+
+
 def fetch_owned_public_studies_list(
     username: str,
 ) -> list[dict[str, Any]]:
@@ -138,6 +153,8 @@ def fetch_owned_public_studies_list(
 # ------------------------------------------------------------
 # Main
 # ------------------------------------------------------------
+
+
 def main() -> None:
     try:
         check_cwd()
@@ -151,7 +168,7 @@ def main() -> None:
 
     except Exception as exc:
         print(f"Error: {exc}")
-        raise SystemExit(1)
+        raise SystemExit(1) # pylint: disable=raise-missing-from
 
 
 if __name__ == "__main__":

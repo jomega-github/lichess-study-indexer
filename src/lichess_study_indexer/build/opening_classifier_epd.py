@@ -1,7 +1,24 @@
 #!/usr/bin/env python3
-import json
-import chess
+
+"""
+Support EPD-based opening classification.
+
+Reads:
+    - opening_epd_map.json
+
+This module provides functions for replaying SAN move
+sequences and matching resulting positions against the
+opening EPD map. It is used by the indexing pipeline to
+determine opening names from game move sequences.
+The algorithm used is equivalent to what the Lichess
+opening explorer uses.
+
+A standalone test driver is included for development and
+verification of opening classification behavior.
+"""
+
 from typing import Optional
+import chess
 
 from lichess_study_indexer.config.repositories import (
     load_opening_epd_map,
@@ -23,8 +40,6 @@ def assert_legal_sequence(
             break
     return board
 
-
-from typing import Optional
 
 def classify_opening_epd(
     mainline_san: str,
@@ -57,7 +72,8 @@ def classify_opening_epd(
             board.push_san(san)
         except ValueError as e:
             if chapter_url:
-                print(f"Illegal SAN '{san}' at ply {ply} in chapter {chapter_url}: {e}")
+                print(f"Illegal SAN '{san}' at ply {ply} in chapter "
+                      f"{chapter_url}: {e}")
             else:
                 print(f"Illegal SAN '{san}' at ply {ply}: {e}")
             break
@@ -79,14 +95,18 @@ def main():
         # Standard opening, clean SAN
         {
             "lichess_name": "C41 Philidor Defense",
-            "san": "e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4 Nf6 Qb3 Qe7 Nc3 c6 Bg5 b5 Nxb5 cxb5 Bxb5 Nbd7 O-O-O Rd8 Rxd7 Rxd7 Rd1 Qe6 Bxd7+ Nxd7 Qb8+ Nxb8 Rd8",
+            "san": "e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4 Nf6 Qb3 Qe7 "
+                   "Nc3 c6 Bg5 b5 Nxb5 cxb5 Bxb5 Nbd7 O-O-O Rd8 Rxd7 Rxd7 "
+                   "Rd1 Qe6 Bxd7+ Nxd7 Qb8+ Nxb8 Rd8",
             "fen": None
         },
 
         # Odds game
         {
             "lichess_name": None,
-            "san": "e4 d5 e5 d4 f4 c5 Bc4 Nc6 Nf3 Bg4 Bxf7 Kxf7 Ng5 Ke8 Qxg4 Nh6 Qh3 Qd7 Qb3 Na5 e6 Qc6 Qh3 Rd8 O-O g6 f5 Bg7 fxg6 Rd5 Nf7 Nxf7 gxf7 Kf8 d3 h6 Bd2 b6 Qg3 Nb7 Rae1",
+            "san": "e4 d5 e5 d4 f4 c5 Bc4 Nc6 Nf3 Bg4 Bxf7 Kxf7 Ng5 Ke8 Qxg4 "
+                   "Nh6 Qh3 Qd7 Qb3 Na5 e6 Qc6 Qh3 Rd8 O-O g6 f5 Bg7 fxg6 Rd5 "
+                   "Nf7 Nxf7 gxf7 Kf8 d3 h6 Bd2 b6 Qg3 Nb7 Rae1",
             "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/R1BQKBNR w KQkq - 0 1"
         },
 
@@ -128,10 +148,13 @@ def main():
         },
 
 
-        # A29 English Opening: King's English Variation, Four Knights Variation, Fianchetto Line, Delayed .. Nc6
+        # A29 English Opening: King's English Variation,
+        # Four Knights Variation, Fianchetto Line, Delayed .. Nc6
         # long name
         {
-            "lichess_name": "A29 English Opening: King's English Variation, Four Knights Variation, Fianchetto Line, Delayed .. Nc6",
+            "lichess_name": "A29 English Opening: King's English Variation, "
+                            "Four Knights Variation, Fianchetto Line, "
+                            "Delayed .. Nc6",
             "san": "c4 e5 Nc3 Nf6 g3 Bb4 Bg2 O-O Nf3 Re8 O-O e4 Nd4 Nc6",
             "fen": None
         },
@@ -140,16 +163,18 @@ def main():
         # C41 Philidor Defense
         {
             "lichess_name": "C41 Philidor Defense",
-            "san": "e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4 Nf6 Qb3 Qe7 Nc3 c6 Bg5 b5 Nxb5 cxb5 Bxb5 Nbd7 O-O-O Rd8 Rxd7 Rxd7 Rd1 Qe6 Bxd7+ Nxd7 Qb8+ Nxb8 Rd8",
+            "san": "e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4 Nf6 Qb3 Qe7 "
+                   "Nc3 c6 Bg5 b5 Nxb5 cxb5 Bxb5 Nbd7 O-O-O Rd8 Rxd7 Rxd7 Rd1 "
+                   "Qe6 Bxd7+ Nxd7 Qb8+ Nxb8 Rd8",
             "fen": None
         },
 
         # D04 Queen's Pawn Game: Colle System
         # This prints as matched at ply 5. This is correct!
-        # If you play these moves in a browser with the Opening explorer on, then
-        # the display will change to say this opening after 3.e3 which is ply 5.
-        # It will continue to display that while continuing to play the sequence,
-        # but none of those EPDs match anything in the DB.
+        # If you play these moves in a browser with the Opening explorer on,
+        # then the display will change to say this opening after 3.e3 which is
+        # ply 5. It will continue to display that while continuing to play the
+        # sequence, but none of those EPDs match anything in the DB.
         {
             "lichess_name": "D04 Queen's Pawn Game: Colle System",
             "san": "d4 d5 Nf3 Nf6 e3 Nbd7 Bd3 e6 c3",
@@ -159,16 +184,16 @@ def main():
         # D02 Queen's Pawn Game: Symmetrical Variation
         # This is the same EPD as above, after all ply are played.
         # This prints as matched at ply 4. This is correct!
-        # If you play these moves in a browser with the Opening explorer on, then
-        # the display will change to say this opening after 2...d5 which is ply 4.
-        # It will continue to display that while continuing to play the sequence,
-        # but none of those EPDs match anything in the DB.
+        # If you play these moves in a browser with the Opening explorer on,
+        # then the display will change to say this opening after 2...d5 which
+        # is ply 4. It will continue to display that while continuing to play
+        # the sequence, but none of those EPDs match anything in the DB.
         #
         # The confusion comes from pressing 5.c3 in the above sequence
         # and seeing D04 Queen's Pawn Game: Colle System, while pressing
         # 5.Bd3 in the following sequence and seeing
         # D02 Queen's Pawn Game: Symmetrical Variation.
-        # 
+        #
         # Same position, but different opening names!
         # So in the following sequence you cannot get "Colle" to appear.
         # Yet you might think that at move 5.Bd3, you have the Colle.
@@ -184,30 +209,41 @@ def main():
         # A Queen Knight odds game
         {
             "lichess_name": None,
-            "san": "e4 d5 e5 d4 f4 c5 Bc4 Nc6 Nf3 Bg4 Bxf7 Kxf7 Ng5 Ke8 Qxg4 Nh6 Qh3 Qd7 Qb3 Na5 e6 Qc6 Qh3 Rd8 O-O g6 f5 Bg7 fxg6 Rd5 Nf7 Nxf7 gxf7 Kf8 d3 h6 Bd2 b6 Qg3 Nb7 Rae1",
-            "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/R1BQKBNR w KQkq - 0 1"  # odds game
+            "san": "e4 d5 e5 d4 f4 c5 Bc4 Nc6 Nf3 Bg4 Bxf7 Kxf7 Ng5 Ke8 Qxg4 "
+                   "Nh6 Qh3 Qd7 Qb3 Na5 e6 Qc6 Qh3 Rd8 O-O g6 f5 Bg7 fxg6 Rd5 "
+                   "Nf7 Nxf7 gxf7 Kf8 d3 h6 Bd2 b6 Qg3 Nb7 Rae1",
+            "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/R1BQKBNR w KQkq - 0 1"
         },
 
         # A Queen Knight odds game
         {
             "lichess_name": None,
-            "san": "e4 d5 e5 d4 f4 c5 Bc4 Nc6 Nf3 Bg4 Bxf7 Kxf7 Ng5 Ke8 Qxg4 Nh6 Qh3 Qd7 Qb3 Na5 e6 Qc6 Qh3 Rd8 O-O g6 f5 Bg7 fxg6 Rd5 Nf7 Nxf7 gxf7 Kf8 d3 h6 Bd2 b6 Qg3 Nb7 Rae1 Nd8 Re4 Rd6 Rg4 Nxe6 Rxg7 Nxg7 Bxh6 Rhxh6 Qxg7 Kxg7 f8=Q Kg6 Qf7 Kg5 Qf5 Kh4 g3",
-            "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/R1BQKBNR w KQkq - 0 1"  # odds game
+            "san": "e4 d5 e5 d4 f4 c5 Bc4 Nc6 Nf3 Bg4 Bxf7 Kxf7 Ng5 Ke8 Qxg4 "
+                   "Nh6 Qh3 Qd7 Qb3 Na5 e6 Qc6 Qh3 Rd8 O-O g6 f5 Bg7 fxg6 Rd5 "
+                   "Nf7 Nxf7 gxf7 Kf8 d3 h6 Bd2 b6 Qg3 Nb7 Rae1 Nd8 Re4 Rd6 "
+                   "Rg4 Nxe6 Rxg7 Nxg7 Bxh6 Rhxh6 Qxg7 Kxg7 f8=Q Kg6 Qf7 Kg5 "
+                   "Qf5 Kh4 g3",
+            "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/R1BQKBNR w KQkq - 0 1"
         },
 
         # A Queen Knight odds game
         # With +,=,#. These are san notations; not a glyph.
         {
             "lichess_name": None,
-            "san": "e4 d5 e5 d4 f4 c5 Bc4 Nc6 Nf3 Bg4 Bxf7+ Kxf7 Ng5+ Ke8 Qxg4 Nh6 Qh3 Qd7 Qb3 Na5 e6 Qc6 Qh3 Rd8 O-O g6 f5 Bg7 fxg6 Rd5 Nf7 Nxf7 gxf7+ Kf8 d3 h6 Bd2 b6 Qg3 Nb7 Rae1 Nd8 Re4 Rd6 Rg4 Nxe6 Rxg7 Nxg7 Bxh6 Rhxh6 Qxg7+ Kxg7 f8=Q+ Kg6 Qf7+ Kg5 Qf5+ Kh4 g3#",
-            "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/R1BQKBNR w KQkq - 0 1"  # odds game
+            "san": "e4 d5 e5 d4 f4 c5 Bc4 Nc6 Nf3 Bg4 Bxf7+ Kxf7 Ng5+ Ke8 "
+                   "Qxg4 Nh6 Qh3 Qd7 Qb3 Na5 e6 Qc6 Qh3 Rd8 O-O g6 f5 Bg7 "
+                   "fxg6 Rd5 Nf7 Nxf7 gxf7+ Kf8 d3 h6 Bd2 b6 Qg3 Nb7 Rae1 "
+                   "Nd8 Re4 Rd6 Rg4 Nxe6 Rxg7 Nxg7 Bxh6 Rhxh6 Qxg7+ Kxg7 "
+                   "f8=Q+ Kg6 Qf7+ Kg5 Qf5+ Kh4 g3#",
+            "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/R1BQKBNR w KQkq - 0 1"
         },
 
         # Testing utf-8.
         # In the .json file we have
         # Queen's Pawn Game: Colle System, Gr\u00fcnfeld Formation
         {
-            "lichess_name": "D04 Queen's Pawn Game: Colle System, Gr\u00fcnfeld Formation",
+            "lichess_name": "D04 Queen's Pawn Game: Colle System, "
+                            "Gr\u00fcnfeld Formation",
             "san": "d4 d5 Nf3 Nf6 e3 g6 Bd3 Bg7",
             "fen": None
         },
@@ -236,7 +272,8 @@ def main():
         print(f"  Matched at ply: {ply}\n")
 
         if expected != opening:
-            print("  WARNING: mismatch between expected and classifier result!")
+            print("  WARNING: mismatch between expected and "
+                  "classifier result!")
         else:
             number_passed +=1
 
@@ -244,6 +281,7 @@ def main():
     print(f"Number of tests: {idx}")
     print(f"Number of passed tests: {number_passed}")
     print(f"Number of failed tests: {failed}")
+
 
 if __name__ == "__main__":
     main()

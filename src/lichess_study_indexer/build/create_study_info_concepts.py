@@ -1,4 +1,17 @@
 #!/usr/bin/env python3
+
+"""
+Create study_info_concepts.json from study information,
+PGN comments, and concept definitions.
+
+This module builds normalized concept alias mappings,
+matches concept aliases against chapter comment text,
+and records alias hits within each chapter. The resulting
+study_info_concepts intermediate representation extends
+study_info with concept-reference information derived from
+PGN comments.
+"""
+
 import re
 from typing import Any
 
@@ -36,6 +49,7 @@ from lichess_study_indexer.config.schema_study_info_concepts import (
 # Normalization
 # ---------------------------------------------------------------------------
 
+
 def normalize_text(s: str) -> str:
     s = s.lower()
     s = s.replace("\u00a0", " ")
@@ -51,6 +65,7 @@ def normalize_text(s: str) -> str:
 # ---------------------------------------------------------------------------
 # Alias variant generation
 # ---------------------------------------------------------------------------
+
 
 def generate_alias_variants(alias: str) -> set[str]:
     variants: set[str] = set()
@@ -76,6 +91,7 @@ def generate_alias_variants(alias: str) -> set[str]:
 # ---------------------------------------------------------------------------
 # Load concepts -> alias_map_single
 # ---------------------------------------------------------------------------
+
 
 def load_alias_map_single(concepts_root: dict[str, Any]) -> dict[str, str]:
     entries = concepts_root[ConceptsSchema.TopLevel.KEY]
@@ -104,6 +120,7 @@ def load_alias_map_single(concepts_root: dict[str, Any]) -> dict[str, str]:
 # Build alias regex
 # ---------------------------------------------------------------------------
 
+
 def build_alias_regex(alias_map_single: dict[str, str]) -> re.Pattern:
     path = concepts_path()
     if not alias_map_single:
@@ -124,6 +141,7 @@ def build_alias_regex(alias_map_single: dict[str, str]) -> re.Pattern:
 # ---------------------------------------------------------------------------
 # Enrichment
 # ---------------------------------------------------------------------------
+
 
 def enrich_study_info(
     study_info: list[dict[str, Any]],
@@ -176,6 +194,7 @@ def enrich_study_info(
 # Main
 # ---------------------------------------------------------------------------
 
+
 def main() -> None:
     try:
         check_cwd()
@@ -196,13 +215,12 @@ def main() -> None:
             StudyInfoConceptsSchema.TopLevel.KEY: enriched
         }
 
-
         write_study_info_concepts(output_root)
         print(f"Wrote {study_info_concepts_path()}")
 
     except Exception as exc:
         print(f"Error: {exc}")
-        raise SystemExit(1)
+        raise SystemExit(1) # pylint: disable=raise-missing-from
 
 
 if __name__ == "__main__":

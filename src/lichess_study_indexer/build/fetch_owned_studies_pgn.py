@@ -1,15 +1,26 @@
 #!/usr/bin/env python3
-import json
+
+"""
+Creates owned_studies.pgn.
+
+Reads:
+    - auth.json
+    - owned_studies_list.json
+
+Writes:
+    - owned_studies.pgn
+
+If a cached owned_studies.pgn file already exists, it is reused.
+Otherwise the module downloads all studies owned by the configured
+user from Lichess, prints progress information, and writes the
+combined PGN export to the workspace cache.
+"""
+
 import time
-import requests
 from pathlib import Path
-from typing import Any
+import requests
 
 from lichess_study_indexer.config.workspace import (
-    check_cwd,
-)
-
-from lichess_study_indexer.config.json_utils import (
     check_cwd,
 )
 
@@ -34,12 +45,10 @@ from lichess_study_indexer.config.constants import (
     STUDIES_PER_SECOND,
     TOTAL_DOWNLOAD_TIME_ALL_STUDIES,
     ELAPSED_TIME_THRESHOLD,
+    REQUEST_TIMEOUT_SECONDS,
 )
 
 
-# ------------------------------------------------------------
-# Utility
-# ------------------------------------------------------------
 def format_time(seconds: float) -> str:
     seconds = int(seconds)
     m, s = divmod(seconds, 60)
@@ -49,9 +58,6 @@ def format_time(seconds: float) -> str:
     return f"{m:02d}:{s:02d}"
 
 
-# ------------------------------------------------------------
-# Estimate total time based on number of studies
-# ------------------------------------------------------------
 def estimate_total_seconds(owned_studies_list_file: Path) -> float:
     """
     Estimate total download time based on number of studies
@@ -72,9 +78,7 @@ def estimate_total_seconds(owned_studies_list_file: Path) -> float:
     return estimated_seconds
 
 
-# ------------------------------------------------------------
-# Fetch PGN
-# ------------------------------------------------------------
+# pylint: disable=too-many-locals
 def fetch_owned_studies_pgn(
     username: str,
     api_token: str,
@@ -104,7 +108,12 @@ def fetch_owned_studies_pgn(
         HTTP_HEADER_ACCEPT: HTTP_ACCEPT_PGN,
     }
 
-    resp = requests.get(endpoint, headers=headers, stream=True)
+    resp = requests.get(
+        endpoint,
+        headers=headers,
+        timeout=REQUEST_TIMEOUT_SECONDS,
+        stream=True
+    )
 
     if resp.status_code != HTTP_STATUS_OK:
         raise RuntimeError(
@@ -144,9 +153,6 @@ def fetch_owned_studies_pgn(
     return load_owned_studies_pgn()
 
 
-# ------------------------------------------------------------
-# Main
-# ------------------------------------------------------------
 def main() -> None:
     try:
         check_cwd()
@@ -168,7 +174,7 @@ def main() -> None:
 
     except Exception as exc:
         print(f"Error: {exc}")
-        raise SystemExit(1)
+        raise SystemExit(1) # pylint: disable=raise-missing-from
 
 
 if __name__ == "__main__":

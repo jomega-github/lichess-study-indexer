@@ -1,4 +1,14 @@
 #!/usr/bin/env python3
+
+"""
+Create lichess_openings.tsv from the Lichess opening shards.
+
+This module downloads the Lichess opening TSV shards,
+combines them into a single opening reference file, and
+normalizes line endings. The resulting lichess_openings.tsv
+is used by later pipeline stages that require opening data.
+"""
+
 from pathlib import Path
 from urllib.request import urlopen
 
@@ -80,7 +90,8 @@ def main():
 
     except Exception as exc:
         print(f"Error: {exc}")
-        raise SystemExit(1)
+        raise SystemExit(1) # pylint: disable=raise-missing-from
+
 
 if __name__ == "__main__":
     main()

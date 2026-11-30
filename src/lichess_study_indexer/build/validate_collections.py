@@ -1,5 +1,24 @@
 #!/usr/bin/env python3
-import json
+
+"""
+Create and validate collections.json.
+
+Reads:
+    - study_info_baby.json
+    - collections.json (if present)
+
+Writes:
+    - collections.json (if missing)
+
+If collections.json does not exist, this module creates an
+initial file containing a default collection that references
+all studies from study_info_baby.json.
+
+If collections.json exists, this module validates its
+structure, invariants, and cross-file references against
+study_info_baby.json.
+"""
+
 from pathlib import Path
 from typing import Any
 
@@ -314,7 +333,7 @@ def main() -> None:
 
     except Exception as exc:
         print(f"Error: {exc}")
-        raise SystemExit(1)
+        raise SystemExit(1) # pylint: disable=raise-missing-from
 
 
 if __name__ == "__main__":

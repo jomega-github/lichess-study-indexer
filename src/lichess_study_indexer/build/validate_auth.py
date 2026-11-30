@@ -89,11 +89,6 @@ def validate_structure(root: Any, path: Path) -> dict[str, Any]:
     return auth
 
 
-# ------------------------------------------------------------
-# API token format validation
-# ------------------------------------------------------------
-
-
 def validate_token_format(token: str, path: Path) -> None:
     if not AuthSchema.Validation.TOKEN_REGEX.match(token):
         raise ValueError(
@@ -107,11 +102,6 @@ def validate_token_format(token: str, path: Path) -> None:
             f"{AuthSchema.Validation.TOKEN_NEW_LENGTH} "
             f"alphanumeric characters."
         )
-
-
-# ------------------------------------------------------------
-# Lichess username validation
-# ------------------------------------------------------------
 
 
 def validate_username_exists(username: str) -> None:
@@ -136,11 +126,6 @@ def validate_username_exists(username: str) -> None:
             f"username '{username}': "
             f"HTTP {resp.status_code}"
         )
-
-
-# ------------------------------------------------------------
-# API token validation
-# ------------------------------------------------------------
 
 
 def validate_token_works(token: str) -> None:

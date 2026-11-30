@@ -114,5 +114,15 @@ def initialize_auth_file() -> None:
 
     print(
         "Please obtain a Lichess API token and edit the file\n"
-        f"{destination_path}."
+        f"{destination_path}.\n"
+        "Login to Lichess.\n"
+        "Under your account name, Preferences, API access tokens,\n"
+        "\"generate a personal access token\" link.\n"
+        "https://lichess.org/account/oauth/token\n"
+        "Click the blue + sign - upper right.\n"
+        "Create a Token description.\n"
+        "Click the Read private studies and broadcasts.\n"
+        "I recommend checking only that.\n"
+        "Click Create.\n"
+        "Record the token somewhere private.\n"
     )
