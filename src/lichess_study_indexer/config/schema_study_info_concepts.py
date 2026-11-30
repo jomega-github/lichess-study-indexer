@@ -39,6 +39,7 @@ class StudyInfoConceptsSchema:
                 ...
             ]
         }
+
     Invariants:
         - top-level key must exist.
         - All the rules from schema_study_info.py apply.

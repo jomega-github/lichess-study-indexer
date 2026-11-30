@@ -67,6 +67,9 @@ class StudyInfoSchema:
                                         # the mainline SAN moves normalized.
         MAINLINE_HASH = "mainline_hash" # SHA-1 digest or null if no moves.
 
+        CHAPTER_URL = "ChapterURL"      # a special PGN tag in every chapter.
+        CHAPTER_NAME = "ChapterName"    # a special PGN tag in every chapter.
+
         KEY_TYPES = {
             NUMBER: int,
             PGN_BLOCK_INDEX: int,
