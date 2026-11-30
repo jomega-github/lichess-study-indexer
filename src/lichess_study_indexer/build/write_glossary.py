@@ -1,4 +1,24 @@
 #!/usr/bin/env python3
+
+"""
+Generate glossary.md.
+
+Reads:
+    - auth.json
+    - concepts.json
+
+Writes:
+    - glossary.md
+
+This module generates the public glossary from the concept
+definitions maintained in concepts.json. Each concept is
+written with its definition and aliases, sorted by concept
+name for easy reference.
+
+The glossary contains reference information only and does
+not include metrics or internal analysis.
+"""
+
 from typing import Any
 
 from lichess_study_indexer.config.workspace import (
@@ -19,9 +39,7 @@ from lichess_study_indexer.config.schema_concepts import (
     ConceptsSchema
 )
 
-# ------------------------------------------------------------
-# Glossary writer
-# ------------------------------------------------------------
+
 def write_glossary(entries: list[dict[str, Any]], username: str) -> None:
     path = glossary_path()
 
@@ -43,9 +61,6 @@ def write_glossary(entries: list[dict[str, Any]], username: str) -> None:
             f.write(f"Aliases: {alias_list}\n\n")
 
 
-# ------------------------------------------------------------
-# Main
-# ------------------------------------------------------------
 def main() -> None:
     try:
         check_cwd()
@@ -63,7 +78,7 @@ def main() -> None:
 
     except Exception as exc:
         print(f"Error: {exc}")
-        raise SystemExit(1)
+        raise SystemExit(1) # pylint: disable=raise-missing-from
 
 
 if __name__ == "__main__":
