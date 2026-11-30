@@ -1,4 +1,20 @@
 #!/usr/bin/env python3
+
+"""
+Validate indentation.json.
+
+Reads:
+    - indentation.json
+
+This module validates the indentation configuration used by
+TOC generation, glossary generation, concept index generation,
+and other output formatting tasks. Validation includes schema
+structure, indentation character constraints, indentation
+settings, and indentation level consistency.
+
+Validation failures are fatal.
+"""
+
 from pathlib import Path
 from typing import Any
 
@@ -18,7 +34,6 @@ from lichess_study_indexer.config.schema_indentation import (
 from lichess_study_indexer.config.constants import ASCII_MAX
 
 from lichess_study_indexer.config.validation import (
-    validate_string,
     validate_type,
     validate_top_level_key,
     validate_keys,
@@ -105,7 +120,7 @@ def main() -> None:
 
     except Exception as exc:
         print(f"Error: {exc}")
-        raise SystemExit(1)
+        raise SystemExit(1) # pylint: disable=raise-missing-from
 
 
 if __name__ == "__main__":

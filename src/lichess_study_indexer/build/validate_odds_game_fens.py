@@ -1,4 +1,19 @@
 #!/usr/bin/env python3
+
+"""
+Validate odds_game_fens.json.
+
+Reads:
+    - odds_game_fens.json
+
+This module validates the FEN positions used by the indexing
+pipeline to identify odds games. Validation includes schema
+structure and FEN invariants required by the odds-game
+classification logic.
+
+Validation failures are fatal.
+"""
+
 from pathlib import Path
 from typing import Any
 
@@ -63,25 +78,30 @@ def validate_fen_invariants(fen: str, path: Path) -> None:
 
     ranks = board.split(FEN_RANK_DELIMITER)
     if len(ranks) != FEN_RANK_COUNT:
-        raise ValueError(f"In {path}, FEN must have {FEN_RANK_COUNT} ranks: '{fen}'")
+        raise ValueError(f"In {path}, FEN must have {FEN_RANK_COUNT} "
+                         f"ranks: '{fen}'")
 
     if active != FEN_STARTING_MOVE_COLOR_VALUE:
         raise ValueError(
-            f"In {path}, FEN must have white to move ('{FEN_STARTING_MOVE_COLOR_VALUE}'): '{fen}'"
+            f"In {path}, FEN must have white to move "
+            f"('{FEN_STARTING_MOVE_COLOR_VALUE}'): '{fen}'"
         )
 
     for c in castling:
         if c not in FEN_CASTLING_VALUES:
-            raise ValueError(f"In {path}, invalid castling rights in FEN: '{fen}'")
+            raise ValueError(f"In {path}, invalid castling rights in FEN: "
+                             f"'{fen}'")
 
     if enpassant != FEN_NO_EN_PASSANT_VALUE:
         raise ValueError(
-            f"In {path}, en passant square must be '{FEN_NO_EN_PASSANT_VALUE}': '{fen}'"
+            f"In {path}, en passant square must be "
+            f"'{FEN_NO_EN_PASSANT_VALUE}': '{fen}'"
         )
 
     if halfmove != FEN_STARTING_HALFMOVE or fullmove != FEN_STARTING_FULLMOVE:
         raise ValueError(
-            f"In {path}, FEN must end with '{FEN_STARTING_HALFMOVE} {FEN_STARTING_FULLMOVE}': '{fen}'"
+            f"In {path}, FEN must end with '{FEN_STARTING_HALFMOVE} "
+            f"{FEN_STARTING_FULLMOVE}': '{fen}'"
         )
 
 
@@ -103,7 +123,7 @@ def main() -> None:
 
     except Exception as exc:
         print(f"Error: {exc}")
-        raise SystemExit(1)
+        raise SystemExit(1) # pylint: disable=raise-missing-from
 
 
 if __name__ == "__main__":

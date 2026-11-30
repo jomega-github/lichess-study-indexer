@@ -1,4 +1,19 @@
 #!/usr/bin/env python3
+
+"""
+Validate dead_studies.json.
+
+Reads:
+    - dead_studies.json
+
+This module validates the structure and contents of the dead
+study list used by the indexing pipeline. Validation includes
+schema conformance and verification that every study ID
+matches the required Lichess study ID format.
+
+Validation failures are fatal.
+"""
+
 from pathlib import Path
 from typing import Any
 
@@ -78,7 +93,7 @@ def main() -> None:
 
     except Exception as exc:
         print(f"Error: {exc}")
-        raise SystemExit(1)
+        raise SystemExit(1) # pylint: disable=raise-missing-from
 
 
 if __name__ == "__main__":
