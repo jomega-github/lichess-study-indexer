@@ -1,4 +1,21 @@
 #!/usr/bin/env python3
+
+"""
+Validate study_classification.json.
+
+Reads:
+    - study_classification.json
+
+This module validates the configuration that controls study
+classification throughout the indexing pipeline. Validation
+includes schema structure, classification rules, naming
+conventions, study type labels, and classification patterns
+used to identify book, instructional, opening, and other
+study types.
+
+Validation failures are fatal.
+"""
+
 from pathlib import Path
 from typing import Any
 
@@ -157,9 +174,8 @@ def main() -> None:
 
     except Exception as exc:
         print(f"Error: {exc}")
-        raise SystemExit(1)
+        raise SystemExit(1) # pylint: disable=raise-missing-from
 
 
 if __name__ == "__main__":
     main()
-

@@ -1,5 +1,23 @@
 #!/usr/bin/env python3
-import json
+
+"""
+Create and validate studies_list.json.
+
+Reads:
+    - owned_studies_list.json
+    - studies_list.json (if present)
+
+Writes:
+    - studies_list.json (if missing)
+
+This module manages the study list used by the indexing
+pipeline. When missing, studies_list.json is initialized from
+owned_studies_list.json. When present, it is validated for
+schema conformance, valid study IDs, and duplicate entries.
+
+Validation failures are fatal.
+"""
+
 from pathlib import Path
 from typing import Any
 
@@ -75,7 +93,6 @@ def validate_invariants(
         studies: list[str],
         path: Path
 ) -> None:
-            
     seen = set()
 
     for s in studies:
@@ -96,7 +113,8 @@ def main() -> None:
         owned_path = owned_studies_list_path()
 
         if not studies_list_file.exists():
-            print(f"{studies_list_file} not found. Creating it from {owned_path}.")
+            print(f"{studies_list_file} not found. Creating it from "
+                  f"{owned_path}.")
 
             owned = load_owned_studies_list()
             ids = [obj[OwnedStudiesListSchema.Struct.ID] for obj in owned]
@@ -128,7 +146,7 @@ def main() -> None:
 
     except Exception as exc:
         print(f"Error: {exc}")
-        raise SystemExit(1)
+        raise SystemExit(1) # pylint: disable=raise-missing-from
 
 if __name__ == "__main__":
     main()
