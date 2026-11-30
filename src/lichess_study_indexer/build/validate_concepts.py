@@ -1,4 +1,20 @@
 #!/usr/bin/env python3
+
+"""
+Validate concepts.json.
+
+Reads:
+    - concepts.json
+
+This module enforces the ConceptsSchema contract and the
+semantic rules governing concept definitions. It validates
+schema structure, concept metadata, group relationships,
+alias generation, alias uniqueness, and concept-to-concept
+consistency requirements.
+
+Validation failures are fatal.
+"""
+
 import re
 from pathlib import Path
 from typing import Any
@@ -147,31 +163,36 @@ def validate_key_contents(
         )
 
 
-def validate_across_concepts(
+def validate_no_duplicate_concept_names(
         concept_names: list[str],
-        alias_map: dict[str, set[str]],
-        concepts: list[dict[str, Any]],
-        path: Path
 ) -> list[str]:
     errors: list[str] = []
-
     concept_set = set(concept_names)
     if len(concept_names) != len(concept_set):
         errors.append("Duplicate concept names detected.")
+    return errors
 
+
+def validate_concept_capitalization(
+        concept_names: list[str],
+) -> list[str]:
+    errors: list[str] = []
+    for concept in concept_names:
+        if not concept[0].isupper():
+            errors.append(f"Concept '{concept}' must start with "
+                          f"a capital letter.")
+    return errors
+
+
+def validate_concept_semantic_checks(
+        concepts: list[dict[str, Any]],
+) -> list[str]:
+    errors: list[str] = []
     grouped_concepts: set[str] = {
         c[ConceptsSchema.Struct.NAME]
         for c in concepts
         if c[ConceptsSchema.Struct.TYPE] == ConceptsSchema.Types.GROUPED
     }
-
-    # Concept name capitalization
-    for concept in concept_names:
-        if not concept[0].isupper():
-            errors.append(f"Concept '{concept}' must start with "
-                          f"a capital letter.")
-
-    # Per-concept semantic checks
     for concept in concepts:
         name = concept[ConceptsSchema.Struct.NAME]
 
@@ -187,16 +208,28 @@ def validate_across_concepts(
                 f"Must be '{ConceptsSchema.GroupSentinel.NONE}' "
                 f"or the name of a grouped concept."
             )
+    return errors
 
-    # Alias uniqueness
+
+def validate_alias_uniqueness(
+        alias_map: dict[str, set[str]],
+) -> list[str]:
+    errors: list[str] = []
     for alias, concept_set_for_alias in alias_map.items():
         if len(concept_set_for_alias) > 1:
             errors.append(
                 f"Alias '{alias}' maps to multiple concepts: "
                 f"{', '.join(sorted(concept_set_for_alias))}"
             )
+    return errors
 
-    # Grouped concept alias conflict
+
+def validate_no_grouped_concept_alias_conflict(
+        concept_names: list[str],
+        concepts: list[dict[str, Any]],
+) -> list[str]:
+    errors: list[str] = []
+    concept_set = set(concept_names)
     for concept in concepts:
         name = concept[ConceptsSchema.Struct.NAME]
         ctype = concept[ConceptsSchema.Struct.TYPE]
@@ -210,8 +243,15 @@ def validate_across_concepts(
                         f"'{alias}' "
                         f"which conflicts with a concept name."
                     )
+    return errors
 
-    # Case-insensitive alias conflict
+
+def validate_no_case_insensitive_alias_conflict(
+        concept_names: list[str],
+        alias_map: dict[str, set[str]],
+) -> list[str]:
+    errors: list[str] = []
+    concept_set = set(concept_names)
     alias_lower_map: dict[str, set[str]] = {}
     for alias, concept_set_for_alias in alias_map.items():
         alias_lower_map[alias.lower()] = concept_set_for_alias
@@ -226,13 +266,45 @@ def validate_across_concepts(
                         f"(case-insensitive) as an alias for "
                         f"concept '{target}', violating alias uniqueness."
                     )
+    return errors
+
+
+def validate_across_concepts(
+        concept_names: list[str],
+        alias_map: dict[str, set[str]],
+        concepts: list[dict[str, Any]],
+) -> list[str]:
+    errors: list[str] = []
+
+    # No duplicate concept names.
+    errors.extend(validate_no_duplicate_concept_names(concept_names))
+
+    # Correct concept name capitalization.
+    errors.extend(validate_concept_capitalization(concept_names))
+
+    # Per-concept semantic checks.
+    errors.extend(validate_concept_semantic_checks(concepts))
+
+    # Alias uniqueness.
+    errors.extend(validate_alias_uniqueness(alias_map))
+
+    # No grouped concept alias conflict.
+    errors.extend(validate_no_grouped_concept_alias_conflict(
+        concept_names,
+        concepts,
+    ))
+
+    # No case-insensitive alias conflict.
+    errors.extend(validate_no_case_insensitive_alias_conflict(
+        concept_names,
+        alias_map,
+    ))
 
     return errors
 
 
 def validate_concepts(
         concepts: list[dict[str, Any]],
-        path: Path,
 ) -> list[str]:
     concept_names: list[str] = []
     alias_map: dict[str, set[str]] = {}
@@ -248,7 +320,7 @@ def validate_concepts(
                 alias_map.setdefault(variant, set()).add(name)
 
     return validate_across_concepts(
-        concept_names, alias_map, concepts, path)
+        concept_names, alias_map, concepts)
 
 
 def main() -> None:
@@ -260,7 +332,7 @@ def main() -> None:
         concepts = validate_structure(root, path)
         validate_key_contents(concepts, path)
 
-        errors = validate_concepts(concepts, path)
+        errors = validate_concepts(concepts)
 
         if errors:
             print(f"In {path}, Concept structure errors detected:")
@@ -272,7 +344,7 @@ def main() -> None:
 
     except Exception as exc:
         print(f"Error: {exc}")
-        raise SystemExit(1)
+        raise SystemExit(1) # pylint: disable=raise-missing-from
 
 
 if __name__ == "__main__":
