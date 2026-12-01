@@ -1,8 +1,11 @@
 """
-lichess_openings schema definitions.
+Schema for lichess_openings.json.
 
-Contains the authoritative schema used to validate lichess_openings.json.
+Purpose:
+    Defines the Lichess opening names, their ECO codes, and their move
+    signatures.
 """
+
 
 class LichessOpeningsSchema:
     """

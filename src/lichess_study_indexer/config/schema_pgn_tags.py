@@ -1,14 +1,19 @@
 """
-PGN tags that the references project interprets.
+Schema for PGN tags.
+
+Purpose:
+    Defines the PGN tags interpreted by the References Project.
 
 Notes:
 - All other PGN tags must be treated as opaque and copied verbatim.
 - This schema intentionally does NOT attempt to define a global PGN standard.
 - This schema only defines tags that the pipeline interprets.
-# ---------------------------------------------------------------------------
 """
 
+# ---------------------------------------------------------------------------
 # Standard PGN tags (original spec + widely used extensions)
+# ---------------------------------------------------------------------------
+
 PGN_TAG_SETUP = "SetUp"
 PGN_TAG_FEN = "FEN"
 PGN_TAG_VARIANT = "Variant"

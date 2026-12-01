@@ -1,10 +1,13 @@
-# ---------------------------------------------------------------------------
-# Schema for owned_studies.pgn (structural description only)
-#
-# The file consists of a sequence of PGN "blocks". Each block corresponds to
-# one study chapter. The parser determines block boundaries strictly by the
-# rules below.
-#
+"""
+Schema for owned_studies.pgn and all_studies.pgn.
+(structural description only).
+
+Purpose:
+    The file consists of a sequence of PGN "blocks". Each block
+    corresponds to one study chapter. The parser determines block
+    boundaries strictly by the rules below.
+"""
+
 # BLOCK STRUCTURE
 # ----------------
 # A block has three parts:
@@ -20,11 +23,13 @@
 #
 #       [Key "Value"]
 #
-# The tag section consists of one or more consecutive tag lines, each of which:
+# The tag section consists of one or more consecutive tag lines, each
+# of which:
 #   - starts with '['
 #   - ends with ']'
 #
-# After the final tag line, there may be a single blank line, which is skipped.
+# After the final tag line, there may be a single blank line, which
+# is skipped.
 #
 #
 # 2. MOVETEXT + COMMENTS SECTION

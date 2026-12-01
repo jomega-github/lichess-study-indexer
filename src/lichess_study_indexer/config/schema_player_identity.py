@@ -1,7 +1,9 @@
 """
-player_identity schema definitions.
+Schema for player_identity.json.
 
-Contains the authoritative schema used to validate player_identity.json.
+Purpose:
+    Defines canonical player identities, name variants, amateur
+    player names, and names ignored during processing.
 """
 
 

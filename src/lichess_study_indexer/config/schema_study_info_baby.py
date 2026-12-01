@@ -1,8 +1,11 @@
 """
-study_info_baby schema definitions.
+Schema for study_info_baby.json.
 
-Contains the authoritative schema used to validate study_info_baby.json.
+Purpose:
+    Defines basic study metadata, including ownership and
+    visibility information.
 """
+
 
 class StudyInfoBabySchema:
     """

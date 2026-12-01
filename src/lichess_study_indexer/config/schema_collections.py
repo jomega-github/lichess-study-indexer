@@ -2,15 +2,9 @@
 Schema for collections.json.
 
 Purpose:
-    Organize studies into named collections.
-
-Semantics:
-    A collection represents a user-defined grouping of studies.
-    Collection names are unique.
-
-Structure:
-    Defined by CollectionsSchema below.
+    Organize studies into named collections of user defined ordered study ids.
 """
+
 
 class CollectionsSchema:
     """

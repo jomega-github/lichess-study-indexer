@@ -1,8 +1,13 @@
 """
-study_classification schema definitions.
+Schema for study_classification.json.
 
-Contains the authoritative schema used to validate study_classification.json.
+Purpose:
+
+    Defines classification rules, naming conventions, study type
+    labels, and classification patterns used to identify book,
+    instructional, opening, and other study types.
 """
+
 
 class StudyClassificationSchema:
     """

@@ -1,8 +1,11 @@
 """
-study_info_concepts schema definitions.
+Schema for study_info_concepts.json.
 
-Contains the authoritative schema used to validate study_info_concepts.json.
+Purpose:
+    Defines study metadata, including concept alias hits within a
+    chapter.
 """
+
 
 class StudyInfoConceptsSchema:
     """

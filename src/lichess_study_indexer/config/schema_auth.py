@@ -1,7 +1,8 @@
 """
-auth schema definitions.
+Schema for auth.json.
 
-Contains the authoritative schema used to validate auth.json.
+Purpose:
+    Define Lichess user name and API token for read access to studies.
 """
 
 import re

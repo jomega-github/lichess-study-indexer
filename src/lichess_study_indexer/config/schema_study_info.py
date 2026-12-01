@@ -1,8 +1,11 @@
 """
-study_info schema definitions.
+Schema for study_info.json.
 
-Contains the authoritative schema used to validate study_info.json.
+Purpose:
+    Defines study metadata, including chapter metadata for all
+    chapters in a study.
 """
+
 
 class StudyInfoSchema:
     """

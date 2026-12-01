@@ -1,8 +1,11 @@
 """
-pgn_blocks schema definitions.
+Schema for pgn_blocks.json.
 
-Contains the authoritative schema used to validate pgn_blocks.json.
+Purpose:
+    Contains parsed chapter PGN data and related metadata for all
+    study chapters.
 """
+
 
 class PgnBlocksSchema:
     """

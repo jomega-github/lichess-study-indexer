@@ -1,7 +1,8 @@
 """
-studies_list schema definitions.
+Schema for studies_list.json.
 
-Contains the authoritative schema used to validate studies_list.json.
+Purpose:
+    Defines the list of studies that the user wants indexed.
 """
 
 

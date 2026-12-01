@@ -1,7 +1,8 @@
 """
-indentation schema definitions.
+Schema for indentation.json.
 
-Contains the authoritative schema used to validate indentation.json.
+Purpose:
+    Controls indentation behavior for concept index rendering.
 """
 
 

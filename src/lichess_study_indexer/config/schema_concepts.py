@@ -1,7 +1,9 @@
 """
-concepts schema definitions.
+Schema for concepts.json.
 
-Contains the authoritative schema used to validate concepts.json.
+Purpose:
+    Define the list of chess concepts including their names, types,
+    groups, definitions, alias hit labels and aliases.
 """
 
 

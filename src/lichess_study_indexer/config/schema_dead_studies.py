@@ -1,7 +1,9 @@
 """
-dead_studies schema definitions.
+Schema for dead_studies.json.
 
-Contains the authoritative schema used to validate dead_studies.json.
+Purpose:
+    Identify any studies that cannot be read from Lichess despite having
+    access. Such studies are essentially "dead".
 """
 
 

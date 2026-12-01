@@ -1,7 +1,8 @@
 """
-odds_game_fens schema definitions.
+Schema for odds_game_fens.json.
 
-Contains the authoritative schema used to validate odds_game_fens.json.
+Purpose:
+    Defines the odds game FENs for the player indexer.
 """
 
 

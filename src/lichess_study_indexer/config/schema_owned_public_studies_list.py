@@ -1,13 +1,15 @@
 """
-owned_public_studies_list schema definitions.
+Schema for owned_public_studies_list.ndjson.
 
-Contains the authoritative schema used to validate
-owned_public_studies_list.ndjson.
+Purpose:
+    Contains the owned public study ids for a user, along with the study
+    name, created date/time and last updated date/time.
+    These are all supplied by a Lichess API.
 """
+
 
 class OwnedPublicStudiesListSchema:
     """
-    Schema for owned_public_studies_list.ndjson.
     Same structure as OwnedStudiesListSchema.
 
     Structure (NDJSON):
