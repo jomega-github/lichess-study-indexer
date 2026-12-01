@@ -1,5 +1,27 @@
 #!/usr/bin/env python3
-import sys
+
+"""
+Generate toc.md.
+
+Reads:
+    - auth.json
+    - collections.json
+    - study_info_baby.json
+
+Writes:
+    - toc.md
+
+This module generates the public table of contents for the
+study corpus from the collection definitions in
+collections.json. Collections are sorted alphabetically,
+and only studies marked as public are included.
+
+The output serves as the public entry point into the study
+corpus and preserves the study ordering defined within each
+collection.
+"""
+
+
 from typing import Any
 
 from lichess_study_indexer.config.workspace import (
@@ -26,9 +48,6 @@ from lichess_study_indexer.config.schema_study_info_baby import (
 )
 
 
-# ---------------------------------------------------------------------------
-# Build public_ids and id_to_name from study_info_baby
-# ---------------------------------------------------------------------------
 def build_public_info(
     studies: list[dict[str, Any]]
 ) -> tuple[set[str], dict[str, str]]:
@@ -48,9 +67,7 @@ def build_public_info(
     return public_ids, id_to_name
 
 
-# ---------------------------------------------------------------------------
-# Write TOC
-# ---------------------------------------------------------------------------
+# pylint: disable=too-many-locals
 def write_toc(
     collection_types: list[dict[str, Any]],
     collections: list[dict[str, Any]],
@@ -120,9 +137,6 @@ def write_toc(
                 f.write(f"Study URL: {study_url}\n\n")
 
 
-# ---------------------------------------------------------------------------
-# Main
-# ---------------------------------------------------------------------------
 def main() -> None:
     try:
         check_cwd()
@@ -162,7 +176,7 @@ def main() -> None:
 
     except Exception as exc:
         print(f"Error: {exc}")
-        raise SystemExit(1)
+        raise SystemExit(1) # pylint: disable=raise-missing-from
 
 
 if __name__ == "__main__":
