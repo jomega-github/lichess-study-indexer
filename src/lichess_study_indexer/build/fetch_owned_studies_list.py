@@ -1,6 +1,17 @@
 #!/usr/bin/env python3
+
+"""
+Create owned_studies_list.ndjson from the user's
+public and private Lichess studies.
+
+This module fetches all study metadata for the configured
+user, validates the returned records against the schema, and
+writes a cached NDJSON file used by later pipeline stages.
+If the cache file already exists, it is loaded instead of
+fetching fresh data.
+"""
+
 import json
-from pathlib import Path
 from typing import Any
 
 import requests
@@ -161,7 +172,7 @@ def main() -> None:
 
     except Exception as exc:
         print(f"Error: {exc}")
-        raise SystemExit(1)
+        raise SystemExit(1) # pylint: disable=raise-missing-from
 
 
 if __name__ == "__main__":
