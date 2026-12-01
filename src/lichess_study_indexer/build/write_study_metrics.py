@@ -1,5 +1,25 @@
 #!/usr/bin/env python3
-import json
+
+"""
+Generate study_metrics.md.
+
+Reads:
+    - study_info_concepts.json
+
+Writes:
+    - study_metrics.md
+
+This module generates the internal study metrics report used
+to analyze coverage and composition of the study corpus.
+Metrics include study counts, chapter counts, chapter-type
+distributions, annotation statistics, clone-study counts,
+and player-type game metrics.
+
+Results are reported for public and private studies
+separately and include both raw and deduplicated
+(mainline-hash-based) measurements where applicable.
+"""
+
 from pathlib import Path
 
 from lichess_study_indexer.config.workspace import (
@@ -14,6 +34,15 @@ from lichess_study_indexer.config.repositories import (
 from lichess_study_indexer.config.schema_study_info_concepts import (
     StudyInfoConceptsSchema,
 )
+
+
+def percentage(
+        numerator: int,
+        denominator: int,
+) -> float:
+    if denominator == 0:
+        return 0.0
+    return (numerator / denominator) * 100
 
 
 def looks_like_player(name: str) -> bool:
@@ -31,46 +60,75 @@ def looks_like_player(name: str) -> bool:
     return True
 
 
-# ------------------------------------------------------------
-# Player-type game-like chapters (same criteria as player index)
-# ------------------------------------------------------------
-def is_player_type(ch):
-    if not ch[StudyInfoConceptsSchema.ChapterStruct.HAS_MOVES]:
+def is_player_type(chapter):
+    if not chapter[StudyInfoConceptsSchema.ChapterStruct.HAS_MOVES]:
         return False
 
-    ctype = ch[StudyInfoConceptsSchema.ChapterStruct.CHAPTER_TYPE]
+    ctype = chapter[StudyInfoConceptsSchema.ChapterStruct.CHAPTER_TYPE]
     if ctype not in ("game", "game_fragment"):
         return False
 
-    white = ch.get("White")
-    black = ch.get("Black")
+    white = chapter.get("White")
+    black = chapter.get("Black")
     if not white or not black:
         return False
-    if not looks_like_player(white):
-        return False
-    if not looks_like_player(black):
-        return False
 
-    if not ch[StudyInfoConceptsSchema.ChapterStruct.CHAPTER_URL]:
+    if (
+            not looks_like_player(white)
+            or not looks_like_player(black)
+    ):
         return False
 
     return True
 
 
+# pylint: disable=too-many-locals
+# pylint: disable=too-many-statements
 def compute_metrics(study_info):
     """Compute all study metrics."""
 
     # --- Visibility splits ---
-    public_studies = [s for s in study_info if s[StudyInfoConceptsSchema.Struct.VISIBILITY] == "PUBLIC"]
-    private_studies = [s for s in study_info if s[StudyInfoConceptsSchema.Struct.VISIBILITY] == "PRIVATE"]
+    public_studies = [
+        study
+        for study in study_info
+        if study[
+                StudyInfoConceptsSchema.Struct.VISIBILITY
+        ] == StudyInfoConceptsSchema.Visibility.PUBLIC
+    ]
+
+    private_studies = [
+        study
+        for study in study_info
+        if study[
+                StudyInfoConceptsSchema.Struct.VISIBILITY
+        ] == StudyInfoConceptsSchema.Visibility.PRIVATE
+    ]
 
     # --- WIP studies ---
-    wip_public_studies = sum(1 for s in public_studies if s[StudyInfoConceptsSchema.Struct.IS_WIP_STUDY])
-    wip_private_studies = sum(1 for s in private_studies if s[StudyInfoConceptsSchema.Struct.IS_WIP_STUDY])
+    wip_public_studies = sum(
+        1
+        for study in public_studies
+        if study[StudyInfoConceptsSchema.Struct.IS_WIP_STUDY]
+    )
+
+    wip_private_studies = sum(
+        1
+        for study in private_studies
+        if study[StudyInfoConceptsSchema.Struct.IS_WIP_STUDY]
+    )
 
     # --- Chapter lists ---
-    public_chapters_list = [ch for s in public_studies for ch in s[StudyInfoConceptsSchema.Struct.CHAPTERS]]
-    private_chapters_list = [ch for s in private_studies for ch in s[StudyInfoConceptsSchema.Struct.CHAPTERS]]
+    public_chapters_list = [
+        chapter
+        for study in public_studies
+        for chapter in study[StudyInfoConceptsSchema.Struct.CHAPTERS]
+    ]
+
+    private_chapters_list = [
+        chapter
+        for study in private_studies
+        for chapter in study[StudyInfoConceptsSchema.Struct.CHAPTERS]
+    ]
 
     # --- Total chapters ---
     total_chapters = sum(
@@ -86,50 +144,68 @@ def compute_metrics(study_info):
     # ------------------------------------------------------------
     # Public / Private player-type game-like chapters
     # ------------------------------------------------------------
-    public_player_type = [ch for ch in public_chapters_list if is_player_type(ch)]
-    private_player_type = [ch for ch in private_chapters_list if is_player_type(ch)]
+    public_player_type = [
+        chapter
+        for chapter in public_chapters_list
+        if is_player_type(chapter)
+    ]
+    private_player_type = [
+        chapter
+        for chapter in private_chapters_list
+        if is_player_type(chapter)
+    ]
 
     # ------------------------------------------------------------
     # Unique public / private player-type game-like chapters
     # ------------------------------------------------------------
     # Public unique
     public_hash_to_chapters = {}
-    for ch in public_player_type:
-        h = ch[StudyInfoConceptsSchema.ChapterStruct.MAINLINE_HASH]
-        if not h:
+    for chapter in public_player_type:
+        hash_value = chapter[StudyInfoConceptsSchema.ChapterStruct.MAINLINE_HASH]
+        if not hash_value:
             continue
-        public_hash_to_chapters.setdefault(h, []).append(ch)
+        public_hash_to_chapters.setdefault(hash_value, []).append(chapter)
 
     unique_public_player_type_total = len(public_hash_to_chapters)
 
     unique_public_player_type_annotated = sum(
         1 for group in public_hash_to_chapters.values()
-        if any(ch[StudyInfoConceptsSchema.ChapterStruct.IS_ANNOTATED_CHAPTER] for ch in group)
+        if any(
+                chapter[
+                    StudyInfoConceptsSchema.ChapterStruct.IS_ANNOTATED_CHAPTER
+                ]
+                for chapter in group
+        )
     )
 
-    pct_unique_public_player_type_annotated = (
-        unique_public_player_type_annotated / unique_public_player_type_total * 100
-        if unique_public_player_type_total > 0 else 0.0
+    pct_unique_public_player_type_annotated = percentage(
+        unique_public_player_type_annotated,
+        unique_public_player_type_total,
     )
 
     # Private unique
     private_hash_to_chapters = {}
-    for ch in private_player_type:
-        h = ch[StudyInfoConceptsSchema.ChapterStruct.MAINLINE_HASH]
-        if not h:
+    for chapter in private_player_type:
+        hash_value = chapter[StudyInfoConceptsSchema.ChapterStruct.MAINLINE_HASH]
+        if not hash_value:
             continue
-        private_hash_to_chapters.setdefault(h, []).append(ch)
+        private_hash_to_chapters.setdefault(hash_value, []).append(chapter)
 
     unique_private_player_type_total = len(private_hash_to_chapters)
 
     unique_private_player_type_annotated = sum(
-        1 for group in private_hash_to_chapters.values()
-        if any(ch[StudyInfoConceptsSchema.ChapterStruct.IS_ANNOTATED_CHAPTER] for ch in group)
+        1
+        for group in private_hash_to_chapters.values()
+        if any(
+                chapter[
+                    StudyInfoConceptsSchema.ChapterStruct.IS_ANNOTATED_CHAPTER]
+                for chapter in group
+        )
     )
 
-    pct_unique_private_player_type_annotated = (
-        unique_private_player_type_annotated / unique_private_player_type_total * 100
-        if unique_private_player_type_total > 0 else 0.0
+    pct_unique_private_player_type_annotated = percentage(
+        unique_private_player_type_annotated,
+        unique_private_player_type_total,
     )
 
     # Raw counts
@@ -137,88 +213,134 @@ def compute_metrics(study_info):
     private_player_type_total = len(private_player_type)
 
     public_player_type_annotated = sum(
-        1 for ch in public_player_type if ch[StudyInfoConceptsSchema.ChapterStruct.IS_ANNOTATED_CHAPTER]
+        1
+        for chapter in public_player_type
+        if chapter[StudyInfoConceptsSchema.ChapterStruct.IS_ANNOTATED_CHAPTER]
     )
     private_player_type_annotated = sum(
-        1 for ch in private_player_type if ch[StudyInfoConceptsSchema.ChapterStruct.IS_ANNOTATED_CHAPTER]
+        1
+        for chapter in private_player_type
+        if chapter[StudyInfoConceptsSchema.ChapterStruct.IS_ANNOTATED_CHAPTER]
     )
 
     # Percentages
-    pct_public_player_type_annotated = (
-        public_player_type_annotated / public_player_type_total * 100
-        if public_player_type_total > 0 else 0.0
+    pct_public_player_type_annotated = percentage(
+        public_player_type_annotated,
+        public_player_type_total,
     )
 
-    pct_private_player_type_annotated = (
-        private_player_type_annotated / private_player_type_total * 100
-        if private_player_type_total > 0 else 0.0
+    pct_private_player_type_annotated = percentage(
+        private_player_type_annotated,
+        private_player_type_total,
     )
 
     # Raw counts
     player_type_total = len(player_type_chapters)
     player_type_annotated = sum(
-        1 for ch in player_type_chapters if ch[StudyInfoConceptsSchema.ChapterStruct.IS_ANNOTATED_CHAPTER]
+        1
+        for chapter in player_type_chapters
+        if chapter[StudyInfoConceptsSchema.ChapterStruct.IS_ANNOTATED_CHAPTER]
     )
 
     # Deduplicate by mainline_hash
     hash_to_chapters = {}
-    for ch in player_type_chapters:
-        h = ch[StudyInfoConceptsSchema.ChapterStruct.MAINLINE_HASH]
-        if not h:
+    for chapter in player_type_chapters:
+        hash_value = chapter[StudyInfoConceptsSchema.ChapterStruct.MAINLINE_HASH]
+        if not hash_value:
             continue
-        hash_to_chapters.setdefault(h, []).append(ch)
+        hash_to_chapters.setdefault(hash_value, []).append(chapter)
 
     unique_player_type_total = len(hash_to_chapters)
 
     unique_player_type_annotated = sum(
-        1 for group in hash_to_chapters.values()
-        if any(ch[StudyInfoConceptsSchema.ChapterStruct.IS_ANNOTATED_CHAPTER] for ch in group)
+        1
+        for group in hash_to_chapters.values()
+        if any(
+                chapter[
+                    StudyInfoConceptsSchema.ChapterStruct.IS_ANNOTATED_CHAPTER]
+                for chapter in group
+        )
     )
 
     # Percentages
-    pct_player_type_annotated = (
-        player_type_annotated / player_type_total * 100
-        if player_type_total > 0 else 0.0
+    pct_player_type_annotated = percentage(
+        player_type_annotated,
+        player_type_total,
     )
 
-    pct_unique_player_type_annotated = (
-        unique_player_type_annotated / unique_player_type_total * 100
-        if unique_player_type_total > 0 else 0.0
+    pct_unique_player_type_annotated = percentage(
+        unique_player_type_annotated,
+        unique_player_type_total,
     )
 
     # --- Study type counts ---
     study_type_counts = {}
-    for s in study_info:
-        stype = s[StudyInfoConceptsSchema.Struct.STUDY_TYPE]
+    for study in study_info:
+        stype = study[StudyInfoConceptsSchema.Struct.STUDY_TYPE]
         study_type_counts[stype] = study_type_counts.get(stype, 0) + 1
 
     # --- Clone studies ---
-    clone_studies = sum(1 for s in study_info if s[StudyInfoConceptsSchema.Struct.IS_CLONE_STUDY])
+    clone_studies = sum(
+        1
+        for study in study_info
+        if study[StudyInfoConceptsSchema.Struct.IS_CLONE_STUDY]
+    )
 
     # --- Basic chapter counts ---
     public_chapters = len(public_chapters_list)
     private_chapters = len(private_chapters_list)
 
     # --- Annotated studies ---
-    annotated_public_studies = sum(1 for s in public_studies if s[StudyInfoConceptsSchema.Struct.IS_ANNOTATED_STUDY])
-    annotated_private_studies = sum(1 for s in private_studies if s[StudyInfoConceptsSchema.Struct.IS_ANNOTATED_STUDY])
+    annotated_public_studies = sum(
+        1
+        for study in public_studies
+        if study[StudyInfoConceptsSchema.Struct.IS_ANNOTATED_STUDY]
+    )
+    annotated_private_studies = sum(
+        1
+        for study in private_studies
+        if study[StudyInfoConceptsSchema.Struct.IS_ANNOTATED_STUDY])
 
     # --- Annotated chapters ---
-    annotated_public_chapters = sum(1 for ch in public_chapters_list if ch[StudyInfoConceptsSchema.ChapterStruct.IS_ANNOTATED_CHAPTER])
-    annotated_private_chapters = sum(1 for ch in private_chapters_list if ch[StudyInfoConceptsSchema.ChapterStruct.IS_ANNOTATED_CHAPTER])
+    annotated_public_chapters = sum(
+        1
+        for chapter in public_chapters_list
+        if chapter[StudyInfoConceptsSchema.ChapterStruct.IS_ANNOTATED_CHAPTER]
+    )
+    annotated_private_chapters = sum(
+        1
+        for chapter in private_chapters_list
+        if chapter[StudyInfoConceptsSchema.ChapterStruct.IS_ANNOTATED_CHAPTER]
+    )
 
     # --- Chapters with moves ---
-    public_with_moves = sum(1 for ch in public_chapters_list if ch[StudyInfoConceptsSchema.ChapterStruct.HAS_MOVES])
-    private_with_moves = sum(1 for ch in private_chapters_list if ch[StudyInfoConceptsSchema.ChapterStruct.HAS_MOVES])
+    public_with_moves = sum(
+        1
+        for chapter in public_chapters_list
+        if chapter[StudyInfoConceptsSchema.ChapterStruct.HAS_MOVES]
+    )
+    private_with_moves = sum(
+        1
+        for chapter in private_chapters_list
+        if chapter[StudyInfoConceptsSchema.ChapterStruct.HAS_MOVES]
+    )
 
     # --- Game-like chapters ---
     game_like_public = [
-        ch for ch in public_chapters_list
-        if ch[StudyInfoConceptsSchema.ChapterStruct.CHAPTER_TYPE] in ("game", "game_fragment")
+        chapter
+        for chapter in public_chapters_list
+        if chapter[StudyInfoConceptsSchema.ChapterStruct.CHAPTER_TYPE] in (
+            "game",
+            "game_fragment",
+        )
     ]
     game_like_private = [
-        ch for ch in private_chapters_list
-        if ch[StudyInfoConceptsSchema.ChapterStruct.CHAPTER_TYPE] in ("game", "game_fragment")
+        chapter
+        for chapter in private_chapters_list
+        if chapter[StudyInfoConceptsSchema.ChapterStruct.CHAPTER_TYPE] in (
+                "game",
+                "game_fragment",
+        )
     ]
 
     total_game_like_public = len(game_like_public)
@@ -226,20 +348,24 @@ def compute_metrics(study_info):
 
     # --- Annotated game-like chapters ---
     annotated_game_like_public = sum(
-        1 for ch in game_like_public if ch[StudyInfoConceptsSchema.ChapterStruct.IS_ANNOTATED_CHAPTER]
+        1
+        for chapter in game_like_public
+        if chapter[StudyInfoConceptsSchema.ChapterStruct.IS_ANNOTATED_CHAPTER]
     )
     annotated_game_like_private = sum(
-        1 for ch in game_like_private if ch[StudyInfoConceptsSchema.ChapterStruct.IS_ANNOTATED_CHAPTER]
+        1
+        for chapter in game_like_private
+        if chapter[StudyInfoConceptsSchema.ChapterStruct.IS_ANNOTATED_CHAPTER]
     )
 
     # --- Percent annotated ---
-    pct_annotated_game_like_public = (
-        annotated_game_like_public / total_game_like_public * 100
-        if total_game_like_public > 0 else 0.0
+    pct_annotated_game_like_public = percentage(
+        annotated_game_like_public,
+        total_game_like_public,
     )
-    pct_annotated_game_like_private = (
-        annotated_game_like_private / total_game_like_private * 100
-        if total_game_like_private > 0 else 0.0
+    pct_annotated_game_like_private = percentage(
+        annotated_game_like_private,
+        total_game_like_private,
     )
 
     # --- Chapter type counts ---
@@ -252,13 +378,13 @@ def compute_metrics(study_info):
     public_chapter_type_counts = {ctype: 0 for ctype in chapter_types}
     private_chapter_type_counts = {ctype: 0 for ctype in chapter_types}
 
-    for ch in public_chapters_list:
-        ctype = ch[StudyInfoConceptsSchema.ChapterStruct.CHAPTER_TYPE]
+    for chapter in public_chapters_list:
+        ctype = chapter[StudyInfoConceptsSchema.ChapterStruct.CHAPTER_TYPE]
         if ctype in public_chapter_type_counts:
             public_chapter_type_counts[ctype] += 1
 
-    for ch in private_chapters_list:
-        ctype = ch[StudyInfoConceptsSchema.ChapterStruct.CHAPTER_TYPE]
+    for chapter in private_chapters_list:
+        ctype = chapter[StudyInfoConceptsSchema.ChapterStruct.CHAPTER_TYPE]
         if ctype in private_chapter_type_counts:
             private_chapter_type_counts[ctype] += 1
 
@@ -321,15 +447,20 @@ def compute_metrics(study_info):
 
         # --- NEW UNIQUE PUBLIC / PRIVATE PLAYER-TYPE METRICS ---
         "unique_public_player_type_total": unique_public_player_type_total,
-        "unique_public_player_type_annotated": unique_public_player_type_annotated,
-        "pct_unique_public_player_type_annotated": pct_unique_public_player_type_annotated,
+        "unique_public_player_type_annotated":
+            unique_public_player_type_annotated,
+        "pct_unique_public_player_type_annotated":
+            pct_unique_public_player_type_annotated,
 
         "unique_private_player_type_total": unique_private_player_type_total,
-        "unique_private_player_type_annotated": unique_private_player_type_annotated,
-        "pct_unique_private_player_type_annotated": pct_unique_private_player_type_annotated,
+        "unique_private_player_type_annotated":
+            unique_private_player_type_annotated,
+        "pct_unique_private_player_type_annotated":
+            pct_unique_private_player_type_annotated,
     }
 
 
+# pylint: disable=too-many-statements
 def write_markdown_report(metrics, output_path: Path):
     """Write study metrics to a markdown file."""
 
@@ -356,8 +487,10 @@ def write_markdown_report(metrics, output_path: Path):
         f.write(f"- Total chapters: **{metrics['total_chapters']}**\n\n")
 
         f.write("## Annotated Studies\n")
-        f.write(f"- Public annotated studies: **{metrics['annotated_public_studies']}**\n")
-        f.write(f"- Private annotated studies: **{metrics['annotated_private_studies']}**\n")
+        f.write(f"- Public annotated studies: "
+                f"**{metrics['annotated_public_studies']}**\n")
+        f.write(f"- Private annotated studies: "
+                f"**{metrics['annotated_private_studies']}**\n")
         f.write("\n")
 
         f.write("## WIP Studies\n")
@@ -366,13 +499,17 @@ def write_markdown_report(metrics, output_path: Path):
         f.write("\n")
 
         f.write("## Annotated Chapters\n")
-        f.write(f"- Public annotated chapters: **{metrics['annotated_public_chapters']}**\n")
-        f.write(f"- Private annotated chapters: **{metrics['annotated_private_chapters']}**\n")
+        f.write(f"- Public annotated chapters: "
+                f"**{metrics['annotated_public_chapters']}**\n")
+        f.write(f"- Private annotated chapters: "
+                f"**{metrics['annotated_private_chapters']}**\n")
         f.write("\n")
 
         f.write("## Chapters With Moves\n")
-        f.write(f"- Public chapters with moves: **{metrics['public_with_moves']}**\n")
-        f.write(f"- Private chapters with moves: **{metrics['private_with_moves']}**\n")
+        f.write(f"- Public chapters with moves: "
+                f"**{metrics['public_with_moves']}**\n")
+        f.write(f"- Private chapters with moves: "
+                f"**{metrics['private_with_moves']}**\n")
         f.write("\n")
 
         f.write("## Chapter Types (Public)\n")
@@ -386,46 +523,66 @@ def write_markdown_report(metrics, output_path: Path):
         f.write("\n")
 
         f.write("## Game / Game Fragment Chapters\n")
-        f.write(f"- Public game-like chapters: **{metrics['total_game_like_public']}**\n")
-        f.write(f"- Private game-like chapters: **{metrics['total_game_like_private']}**\n\n")
+        f.write(f"- Public game-like chapters: "
+                f"**{metrics['total_game_like_public']}**\n")
+        f.write(f"- Private game-like chapters: "
+                f"**{metrics['total_game_like_private']}**\n\n")
 
         f.write("## Annotated Game / Game Fragment Chapters\n")
-        f.write(f"- Public annotated game-like chapters: **{metrics['annotated_game_like_public']}**\n")
-        f.write(f"- Private annotated game-like chapters: **{metrics['annotated_game_like_private']}**\n\n")
+        f.write(f"- Public annotated game-like chapters: "
+                f"**{metrics['annotated_game_like_public']}**\n")
+        f.write(f"- Private annotated game-like chapters: "
+                f"**{metrics['annotated_game_like_private']}**\n\n")
 
         f.write("## Percentage Annotated (Game-like Chapters)\n")
-        f.write(f"- Public: **{metrics['pct_annotated_game_like_public']:.2f}%**\n")
-        f.write(f"- Private: **{metrics['pct_annotated_game_like_private']:.2f}%**\n\n")
+        f.write(f"- Public: "
+                f"**{metrics['pct_annotated_game_like_public']:.2f}%**\n")
+        f.write(f"- Private: "
+                f"**{metrics['pct_annotated_game_like_private']:.2f}%**\n\n")
 
         f.write("## Player-Type Game-Like Chapters\n")
-        f.write(f"- Total player-type game-like chapters: **{metrics['player_type_total']}**\n")
-        f.write(f"- Annotated player-type chapters: **{metrics['player_type_annotated']}**\n")
-        f.write(f"- Percentage annotated: **{metrics['pct_player_type_annotated']:.2f}%**\n\n")
+        f.write(f"- Total player-type game-like chapters: "
+                f"**{metrics['player_type_total']}**\n")
+        f.write(f"- Annotated player-type chapters: "
+                f"**{metrics['player_type_annotated']}**\n")
+        f.write(f"- Percentage annotated: "
+                f"**{metrics['pct_player_type_annotated']:.2f}%**\n\n")
 
         f.write("## Unique Player-Type Games (Deduplicated)\n")
-        f.write(f"- Unique player-type games: **{metrics['unique_player_type_total']}**\n")
-        f.write(f"- Unique annotated player-type games: **{metrics['unique_player_type_annotated']}**\n")
-        f.write(f"- Percentage annotated (unique): **{metrics['pct_unique_player_type_annotated']:.2f}%**\n\n")
+        f.write(f"- Unique player-type games: "
+                f"**{metrics['unique_player_type_total']}**\n")
+        f.write(f"- Unique annotated player-type games: "
+                f"**{metrics['unique_player_type_annotated']}**\n")
+        f.write(f"- Percentage annotated (unique): "
+                f"**{metrics['pct_unique_player_type_annotated']:.2f}%**\n\n")
 
         f.write("## Public Player-Type Game-Like Chapters\n")
         f.write(f"- Total: **{metrics['public_player_type_total']}**\n")
         f.write(f"- Annotated: **{metrics['public_player_type_annotated']}**\n")
-        f.write(f"- Percentage annotated: **{metrics['pct_public_player_type_annotated']:.2f}%**\n\n")
+        f.write(f"- Percentage annotated: "
+                f"**{metrics['pct_public_player_type_annotated']:.2f}%**\n\n")
 
         f.write("## Private Player-Type Game-Like Chapters\n")
         f.write(f"- Total: **{metrics['private_player_type_total']}**\n")
         f.write(f"- Annotated: **{metrics['private_player_type_annotated']}**\n")
-        f.write(f"- Percentage annotated: **{metrics['pct_private_player_type_annotated']:.2f}%**\n\n")
+        f.write(f"- Percentage annotated: "
+                f"**{metrics['pct_private_player_type_annotated']:.2f}%**\n\n")
 
         f.write("## Unique Public Player-Type Games\n")
-        f.write(f"- Unique public player-type games: **{metrics['unique_public_player_type_total']}**\n")
-        f.write(f"- Unique annotated public player-type games: **{metrics['unique_public_player_type_annotated']}**\n")
-        f.write(f"- Percentage annotated (unique): **{metrics['pct_unique_public_player_type_annotated']:.2f}%**\n\n")
+        f.write(f"- Unique public player-type games: "
+                f"**{metrics['unique_public_player_type_total']}**\n")
+        f.write(f"- Unique annotated public player-type games: "
+                f"**{metrics['unique_public_player_type_annotated']}**\n")
+        f.write(f"- Percentage annotated (unique): "
+                f"**{metrics['pct_unique_public_player_type_annotated']:.2f}%**\n\n")
 
         f.write("## Unique Private Player-Type Games\n")
-        f.write(f"- Unique private player-type games: **{metrics['unique_private_player_type_total']}**\n")
-        f.write(f"- Unique annotated private player-type games: **{metrics['unique_private_player_type_annotated']}**\n")
-        f.write(f"- Percentage annotated (unique): **{metrics['pct_unique_private_player_type_annotated']:.2f}%**\n\n")
+        f.write(f"- Unique private player-type games: "
+                f"**{metrics['unique_private_player_type_total']}**\n")
+        f.write(f"- Unique annotated private player-type games: "
+                f"**{metrics['unique_private_player_type_annotated']}**\n")
+        f.write(f"- Percentage annotated (unique): "
+                f"**{metrics['pct_unique_private_player_type_annotated']:.2f}%**\n\n")
 
         f.write("\n_End of report._\n")
 
@@ -451,4 +608,4 @@ def main():
 
     except Exception as exc:
         print(f"Error: {exc}")
-        raise SystemExit(1)
+        raise SystemExit(1) # pylint: disable=raise-missing-from
