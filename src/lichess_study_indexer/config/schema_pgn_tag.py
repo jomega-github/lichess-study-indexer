@@ -51,7 +51,9 @@ class PgnTagSchema:
         WHITETITLE = "WhiteTitle"
 
         # Set of all interpreted tags
-        INTERPRETED_TAGS = {
+        # Ordered list. Order is preserved in generated chapter
+        # dictionaries so study_info.json remains deterministic.
+        INTERPRETED_TAGS = [
             ANNOTATOR,
             BLACK,
             BLACKCOUNTRY,
@@ -85,4 +87,4 @@ class PgnTagSchema:
             WHITEFIDEID,
             WHITETEAM,
             WHITETITLE
-        }
+        ]

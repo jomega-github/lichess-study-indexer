@@ -265,7 +265,7 @@ def build_chapters_by_study(
                 chapter_dict[tag] = ""
 
         nonoccurring_tags = (
-            PgnTagSchema.Tag.INTERPRETED_TAGS
+            set(PgnTagSchema.Tag.INTERPRETED_TAGS)
             - occurring_tags
         )
 
