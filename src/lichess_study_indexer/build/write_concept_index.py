@@ -1,5 +1,20 @@
 #!/usr/bin/env python3
-import json
+
+"""
+Generate concept-based reference outputs.
+
+Purpose:
+Build concept mappings from normalized alias hits found in
+study_info_concepts and generate:
+- concept_index.md, the public-facing concept reference.
+- concept_metrics.md, the internal concept coverage and alias usage
+  metrics report.
+
+The script supports filtering by visibility, study type, collection
+type, and collection membership, and can organize results by study or
+by collection.
+"""
+
 import argparse
 import re
 from pathlib import Path
@@ -49,6 +64,9 @@ from lichess_study_indexer.config.schema_concepts import (
     ConceptsSchema,
 )
 
+from lichess_study_indexer.config.schema_pgn_tag import (
+    PgnTagSchema,
+)
 
 # Internal keys for functions returned value.
 CONCEPT_ALIASES = "aliases"
@@ -127,17 +145,16 @@ def make_indent_fn(indentation: dict[str, Any], show_collections: bool):
             "chapter": indent("2"),
             "chapter_attr": indent("3"),
         }
-    else:
-        return {
-            INDENT_CONCEPT_HEADER: indent("0"),
-            "aliases": indent("0"),
-            "appears_in": indent("0"),
-            "collection": "",
-            "study": indent("0"),
-            "study_attr": indent("1"),
-            "chapter": indent("1"),
-            "chapter_attr": indent("2"),
-        }
+    return {
+        INDENT_CONCEPT_HEADER: indent("0"),
+        "aliases": indent("0"),
+        "appears_in": indent("0"),
+        "collection": "",
+        "study": indent("0"),
+        "study_attr": indent("1"),
+        "chapter": indent("1"),
+        "chapter_attr": indent("2"),
+    }
 
 
 # ------------------------------------------------------------
@@ -226,6 +243,12 @@ def build_concept_hits(
     return concept_hits
 
 
+def concept_study_name(hit_data: dict, sid: str) -> str:
+    return hit_data[sid][CONCEPT_HIT_STUDY][
+        StudyInfoConceptsSchema.Struct.NAME
+    ].lower()
+
+
 # ------------------------------------------------------------
 # Write index
 # ------------------------------------------------------------
@@ -304,17 +327,15 @@ def write_index(
 
                     for sid in sorted(
                         collection_studies,
-                        key=lambda sid:
-                            hits[sid][CONCEPT_HIT_STUDY][
-                                StudyInfoConceptsSchema.Struct.NAME
-                            ].lower()
+                            key=lambda sid, hits=hits:
+                            concept_study_name(hits, sid)
                     ):
 
                         study = hits[sid][CONCEPT_HIT_STUDY]
 
                         unique_chapters = {
                             ch[
-                                StudyInfoConceptsSchema.ChapterStruct.CHAPTER_URL
+                                PgnTagSchema.Tag.CHAPTERURL
                             ]: ch
                             for ch in hits[sid][CONCEPT_HIT_CHAPTERS]
                         }
@@ -353,13 +374,13 @@ def write_index(
                             f.write(
                                 f"{indent[INDENT_CHAPTER]}"
                                 f"- Chapter: "
-                                f"{ch[StudyInfoConceptsSchema.ChapterStruct.CHAPTER_NAME]}\n"
+                                f"{ch[PgnTagSchema.Tag.CHAPTERNAME]}\n"
                             )
 
                             f.write(
                                 f"{indent[INDENT_CHAPTER_ATTR]}"
                                 f"- Chapter URL: "
-                                f"{ch[StudyInfoConceptsSchema.ChapterStruct.CHAPTER_URL]}\n"
+                                f"{ch[PgnTagSchema.Tag.CHAPTERURL]}\n"
                             )
 
                             all_found_aliases = sorted(
@@ -394,20 +415,16 @@ def write_index(
             # Study mode
             # ----------------------------------------------------
             else:
-
                 for sid in sorted(
                     hits.keys(),
-                    key=lambda sid:
-                        hits[sid][CONCEPT_HIT_STUDY][
-                            StudyInfoConceptsSchema.Struct.NAME
-                        ].lower()
+                        key=lambda sid, hits=hits: concept_study_name(hits, sid)
                 ):
 
                     study = hits[sid][CONCEPT_HIT_STUDY]
 
                     unique_chapters = {
                         ch[
-                            StudyInfoConceptsSchema.ChapterStruct.CHAPTER_URL
+                            PgnTagSchema.Tag.CHAPTERURL
                         ]: ch
                         for ch in hits[sid][CONCEPT_HIT_CHAPTERS]
                     }
@@ -446,13 +463,13 @@ def write_index(
                         f.write(
                             f"{indent[INDENT_CHAPTER]}"
                             f"- Chapter: "
-                            f"{ch[StudyInfoConceptsSchema.ChapterStruct.CHAPTER_NAME]}\n"
+                            f"{ch[PgnTagSchema.Tag.CHAPTERNAME]}\n"
                         )
 
                         f.write(
                             f"{indent[INDENT_CHAPTER_ATTR]}"
                             f"- Chapter URL: "
-                            f"{ch[StudyInfoConceptsSchema.ChapterStruct.CHAPTER_URL]}\n"
+                            f"{ch[PgnTagSchema.Tag.CHAPTERURL]}\n"
                         )
 
                         all_found_aliases = sorted(
@@ -697,7 +714,7 @@ def main():
         concepts_root = load_concepts_path(Path(args.concepts))
 
         if args.show_collections:
-            valid_types = valid_collection_types 
+            valid_types = valid_collection_types
         else:
             valid_types = valid_study_types
 
@@ -798,7 +815,7 @@ def main():
 
     except Exception as exc:
         print(f"Error: {exc}")
-        raise SystemExit(1)
+        raise SystemExit(1) # pylint: disable=raise-missing-from
 
 
 if __name__ == "__main__":
