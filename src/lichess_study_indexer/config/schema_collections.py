@@ -67,7 +67,7 @@ class CollectionsSchema:
     class TopLevel:
         COLLECTION_TYPES = "collection_types" # list[CollectionTypeStruct]
         COLLECTIONS = "collections"           # list[CollectionStruct]
-        REQUIRED_KEYS = {        
+        REQUIRED_KEYS = {
             COLLECTION_TYPES,
             COLLECTIONS,
         }
@@ -81,7 +81,7 @@ class CollectionsSchema:
     # Collection Type
     # ------------------------------------------------------------
     class CollectionTypeStruct:
-        TYPE = "type"                      # collection type name. 
+        TYPE = "type"                      # collection type name.
         DISPLAY_IN_TOC = "display_in_toc"  # whether this collection type
                                            # appears in the TOC.
 
@@ -104,7 +104,7 @@ class CollectionsSchema:
     # Collection Struct
     # ------------------------------------------------------------
     class CollectionStruct:
-        COLLECTION_NAME = "collection_name"  # the collection name. 
+        COLLECTION_NAME = "collection_name"  # the collection name.
         TYPE = "type"                        # a collection type name.
         STUDY_IDS = "study_ids"              # study ids.
         COMMENT = "comment"                  # optional comment.
