@@ -85,9 +85,6 @@ class StudyInfoSchema:
         #            chapter.
         NONOCCURING_PGN_TAGS = "nonoccuring_pgn_tags"
 
-        #TODO:remove CHAPTER_URL = "ChapterURL"      # a special PGN tag in every chapter.
-        #TODO:remove CHAPTER_NAME = "ChapterName"    # a special PGN tag in every chapter.
-
         KEY_TYPES = {
             NUMBER: int,
             PGN_BLOCK_INDEX: int,
@@ -119,12 +116,26 @@ class StudyInfoSchema:
 
         CHAPTERS = "chapters"    # a list of all the chapters in the study.
 
+        REQUIRED_KEYS = {
+            ID,
+            NAME,
+            CREATED_AT,
+            UPDATED_AT,
+            OWNER,
+            VISIBILITY,
+            IS_ANNOTATED_STUDY,
+            IS_WIP_STUDY,
+            STUDY_TYPE,
+            IS_CLONE_STUDY,
+            CHAPTERS,
+        }
+
         KEY_TYPES = {
             ID: str,
             NAME: str,
+            OWNER: str,
             CREATED_AT: int,
             UPDATED_AT: int,
-            OWNER: str,
             VISIBILITY: str,
             IS_ANNOTATED_STUDY: bool,
             IS_WIP_STUDY: bool,

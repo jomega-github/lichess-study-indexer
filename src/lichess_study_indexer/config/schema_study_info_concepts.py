@@ -25,19 +25,7 @@ class StudyInfoConceptsSchema:
                     "is_wip_study",
                     "study_type",
                     "is_clone_study",
-                    "chapters": [
-                        {
-                            "chapter_number",
-                            "pgn_block_index",
-                            "comment",
-                            "has_moves",
-                            "is_annotated_chapter",
-                            "chapter_type",
-                            "mainline_normalized",
-                            "mainline_hash",
-                            "alias_hits",
-                    },
-                    ...
+                    "chapters"
                 },
                 ...
             ]
@@ -59,8 +47,14 @@ class StudyInfoConceptsSchema:
     # Chapter struct
     # ------------------------------------------------------------
     class ChapterStruct:
-        # Every PGN tag and value from study_info.json is copied
-        # to this struct.
+        # Every PGN tag and value from the chapter block becomes
+        # a key/value pair in this struct. If a PGN tag does not
+        # actually occur in the chapter, then it is set to "",
+        # and the tag name is added to NONOCCURING_PGN_TAGS.
+        # Special handline is given to the "Event" tag.
+        # If it is not actually set in the chapter, then Lichess
+        # sets it in the download to StudyName + ": " + ChapterName.
+        # We leave that alone but add "Event" to the NONOCCURING_PGN_TAGS.
         NUMBER = "chapter_number"             # Lichess chapter number.
         PGN_BLOCK_INDEX = "pgn_block_index"   # pgn block index. 0 indexed.
 
@@ -77,12 +71,16 @@ class StudyInfoConceptsSchema:
 
         ALIAS_HITS = "alias_hits"
 
-        CHAPTER_URL = "ChapterURL"      # a special PGN tag in every chapter.
-        CHAPTER_NAME = "ChapterName"    # a special PGN tag in every chapter.
+        # PGN tags not occuring.
+        # NOTE WELL: "Event" always occurs in the download, but it may
+        #            be a Lichess generated value if "Event" did not
+        #            get set in the chapter. Hence, "Event" is considered
+        #            not occuring if Lichess set it. In this way we
+        #            can later warn the user of actual missing tags in the
+        #            chapter.
+        NONOCCURING_PGN_TAGS = "nonoccuring_pgn_tags"
 
         KEY_TYPES = {
-            CHAPTER_URL: str,
-            CHAPTER_NAME: str,
             NUMBER: int,
             PGN_BLOCK_INDEX: int,
             COMMENT: str,
@@ -91,6 +89,7 @@ class StudyInfoConceptsSchema:
             CHAPTER_TYPE: str,
             MAINLINE_NORMALIZED: str,
             MAINLINE_HASH: (str, type(None)),
+            NONOCCURING_PGN_TAGS: list[str],
             ALIAS_HITS: list,
         }
 
@@ -108,7 +107,7 @@ class StudyInfoConceptsSchema:
         IS_ANNOTATED_STUDY = "is_annotated_study" # true if an annotated study.
                    # a study is annotated if any of its chapters are annotated.
         IS_WIP_STUDY = "is_wip_study" # true if the study is a WIP study.
-        STUDY_TYPE = "study_type"     
+        STUDY_TYPE = "study_type"     # defined by study_classification.
         IS_CLONE_STUDY = "is_clone_study" # true if the study is a clone.
 
         CHAPTERS = "chapters"    # a list of all the chapters in the study.
@@ -138,7 +137,7 @@ class StudyInfoConceptsSchema:
             IS_WIP_STUDY: bool,
             STUDY_TYPE: str,
             IS_CLONE_STUDY: bool,
-            CHAPTERS: list,     # list[ChapterStruct]
+            CHAPTERS: list,   # list[ChapterStruct]
         }
 
     # ------------------------------------------------------------
