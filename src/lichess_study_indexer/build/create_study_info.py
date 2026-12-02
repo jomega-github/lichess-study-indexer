@@ -198,6 +198,18 @@ def is_wip_study(
     return False
 
 
+def is_lichess_generated_event(
+    chapter_dict: dict[str, Any],
+) -> bool:
+    event_value = chapter_dict[PgnTagSchema.Tag.EVENT]
+    study_name = chapter_dict[PgnTagSchema.Tag.STUDYNAME]
+    chapter_name = chapter_dict[PgnTagSchema.Tag.CHAPTERNAME]
+
+    return event_value == (
+        study_name + ": " + chapter_name
+    )
+
+
 def build_chapters_by_study(
     pgn_blocks: list[dict[str, Any]],
 ) -> dict[str, list[dict[str, Any]]]:
@@ -229,9 +241,38 @@ def build_chapters_by_study(
 
         chapter_dict: dict[str, Any] = {}
 
+        # TODO: Put these two passes in finalize_pgn_tags(chapter_dict).
         # Copy PGN tags
+        # Complicated by Lichess setting "Event" if it was not set in
+        # the original chapter on Lichess!
+        # Pass 1: Copy all tags.
         for key, val in tag_fields:
             chapter_dict[key] = val
+
+        # Pass 2: Determine which tags actually occurred.
+        occurring_tags = set()
+        for key, val in tag_fields:
+            if (
+                    key == PgnTagSchema.Tag.EVENT
+                    and is_lichess_generated_event(chapter_dict)
+            ):
+                continue
+
+            occurring_tags.add(key)
+
+        for tag in PgnTagSchema.Tag.INTERPRETED_TAGS:
+            if tag not in chapter_dict:
+                chapter_dict[tag] = ""
+
+        nonoccurring_tags = (
+            PgnTagSchema.Tag.INTERPRETED_TAGS
+            - occurring_tags
+        )
+
+        chapter_dict[
+            StudyInfoSchema.ChapterStruct.NONOCCURING_PGN_TAGS
+        ] = sorted(nonoccurring_tags)
+
 
         # Canonical keys
         chapter_dict[StudyInfoSchema.ChapterStruct.NUMBER] = chapter_counter
