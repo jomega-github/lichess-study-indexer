@@ -90,6 +90,8 @@ INDENT_CHAPTER_ATTR = "chapter_attr"
 # ------------------------------------------------------------
 # Normalization + alias variant generator (canonical)
 # ------------------------------------------------------------
+
+
 def normalize_text(s: str) -> str:
     s = s.lower()
     s = s.replace("\u00a0", " ")
@@ -157,9 +159,6 @@ def make_indent_fn(indentation: dict[str, Any], show_collections: bool):
     }
 
 
-# ------------------------------------------------------------
-# Build concept indexes
-# ------------------------------------------------------------
 def build_concept_indexes(
     concepts_root: dict[str, Any]
 ) -> tuple[
@@ -203,6 +202,8 @@ def build_concept_indexes(
 #    }
 # }
 # ------------------------------------------------------------
+
+
 def build_concept_hits(
         concepts: dict[str, dict[str, Any]],
         alias_to_concept: dict[str, str],
@@ -249,9 +250,6 @@ def concept_study_name(hit_data: dict, sid: str) -> str:
     ].lower()
 
 
-# ------------------------------------------------------------
-# Write index
-# ------------------------------------------------------------
 def write_index(
         username: str,
         output_path: Path,
@@ -503,9 +501,6 @@ def write_index(
             f.write("\n")
 
 
-# ------------------------------------------------------------
-# Write concept metrics
-# ------------------------------------------------------------
 def write_concept_metrics(
     output_path: Path,
     concepts: dict[str, Any],
@@ -660,9 +655,6 @@ def get_args():
     return parser.parse_args()
 
 
-# ------------------------------------------------------------
-# Main
-# ------------------------------------------------------------
 def main():
     args = get_args()
 
