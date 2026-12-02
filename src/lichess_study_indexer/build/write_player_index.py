@@ -50,6 +50,10 @@ from lichess_study_indexer.build.opening_classifier_epd import (
     classify_opening_epd
 )
 
+from lichess_study_indexer.config.schema_pgn_tag import (
+    PgnTagSchema,
+)
+
 # Type alias.
 IndexEntry = tuple[str, str, Optional[str]]
 
@@ -342,7 +346,7 @@ def build_index_entries(
             white = chapter.get("White")
             black = chapter.get("Black")
             chapter_url = chapter[
-                StudyInfoConceptsSchema.ChapterStruct.CHAPTER_URL
+                PgnTagSchema.Tag.CHAPTERURL
             ]
             site = chapter.get("Site")
             date = valid_date(chapter.get("Date"))
