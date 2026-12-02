@@ -29,8 +29,8 @@ from lichess_study_indexer.config.schema_auth import (
     AuthSchema,
 )
 
-from lichess_study_indexer.config.schema_pgn_tags import (
-    PGN_TAG_CHAPTER_URL
+from lichess_study_indexer.config.schema_pgn_tag import (
+    PgnTagSchema,
 )
 
 from lichess_study_indexer.config.schema_pgn_blocks import (
@@ -211,12 +211,13 @@ def build_chapters_by_study(
 
         chapter_url = None
         for key, val in tag_fields:
-            if key == PGN_TAG_CHAPTER_URL:
+            if key == PgnTagSchema.Tag.CHAPTERURL:
                 chapter_url = val
                 break
 
         if chapter_url is None:
-            raise ValueError(f"Missing {PGN_TAG_CHAPTER_URL} tag in block {idx}")
+            raise ValueError(f"Missing {PgnTagSchema.Tag.CHAPTERURL} "
+                             f"tag in block {idx}")
 
         study_id = extract_study_id_from_url(chapter_url)
 
