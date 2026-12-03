@@ -15,7 +15,6 @@ consistency requirements.
 Validation failures are fatal.
 """
 
-import re
 from pathlib import Path
 from typing import Any
 
