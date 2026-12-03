@@ -24,6 +24,11 @@ from lichess_study_indexer.config.repositories import (
     load_opening_epd_map,
 )
 
+# Constants for local dictionary key access.
+LICHESS_NAME = "lichess_name"
+SAN = "san"
+FEN = "fen"
+
 def assert_legal_sequence(
     mainline_san: str,
     initial_fen: Optional[str] = None,
@@ -93,57 +98,57 @@ def main():
     tests = [
         # Standard opening, clean SAN
         {
-            "lichess_name": "C41 Philidor Defense",
-            "san": "e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4 Nf6 Qb3 Qe7 "
+            LICHESS_NAME: "C41 Philidor Defense",
+            SAN: "e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4 Nf6 Qb3 Qe7 "
                    "Nc3 c6 Bg5 b5 Nxb5 cxb5 Bxb5 Nbd7 O-O-O Rd8 Rxd7 Rxd7 "
                    "Rd1 Qe6 Bxd7+ Nxd7 Qb8+ Nxb8 Rd8",
-            "fen": None
+            FEN: None
         },
 
         # Odds game
         {
-            "lichess_name": None,
-            "san": "e4 d5 e5 d4 f4 c5 Bc4 Nc6 Nf3 Bg4 Bxf7 Kxf7 Ng5 Ke8 Qxg4 "
+            LICHESS_NAME: None,
+            SAN: "e4 d5 e5 d4 f4 c5 Bc4 Nc6 Nf3 Bg4 Bxf7 Kxf7 Ng5 Ke8 Qxg4 "
                    "Nh6 Qh3 Qd7 Qb3 Na5 e6 Qc6 Qh3 Rd8 O-O g6 f5 Bg7 fxg6 Rd5 "
                    "Nf7 Nxf7 gxf7 Kf8 d3 h6 Bd2 b6 Qg3 Nb7 Rae1",
-            "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/R1BQKBNR w KQkq - 0 1"
+            FEN: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/R1BQKBNR w KQkq - 0 1"
         },
 
         # A00 Barnes Opening: Gedult Gambit
         {
-            "lichess_name": "A00 Barnes Opening: Gedult Gambit",
-            "san": "f3 d5 e4 g6 d4 dxe4 c3",
-            "fen": None
+            LICHESS_NAME: "A00 Barnes Opening: Gedult Gambit",
+            SAN: "f3 d5 e4 g6 d4 dxe4 c3",
+            FEN: None
         },
 
         # A00 Amar Opening: Paris Gambit
         {
-            "lichess_name": "A00 Amar Opening: Paris Gambit",
-            "san": "Nh3 d5 g3 e5 f4",
-            "fen": None
+            LICHESS_NAME: "A00 Amar Opening: Paris Gambit",
+            SAN: "Nh3 d5 g3 e5 f4",
+            FEN: None
         },
 
         # C70 Ruy Lopez: Morphy Defense
         # standard line
         {
-            "lichess_name": "C70 Ruy Lopez: Morphy Defense",
-            "san": "e4 e5 Nf3 Nc6 Bb5 a6",
-            "fen": None
+            LICHESS_NAME: "C70 Ruy Lopez: Morphy Defense",
+            SAN: "e4 e5 Nf3 Nc6 Bb5 a6",
+            FEN: None
         },
 
         # C70 Ruy Lopez: Morphy Defense
         # transposition
         {
-            "lichess_name": "C70 Ruy Lopez: Morphy Defense",
-            "san": "e4 e5 Bb5 Nc6 Nf3 a6",
-            "fen": None
+            LICHESS_NAME: "C70 Ruy Lopez: Morphy Defense",
+            SAN: "e4 e5 Bb5 Nc6 Nf3 a6",
+            FEN: None
         },
 
         # D50 Queen's Gambit Declined: Modern Variation
         {
-            "lichess_name": "D50 Queen's Gambit Declined: Modern Variation",
-            "san": "d4 d5 c4 e6 Nc3 Nf6 Bg5",
-            "fen": None
+            LICHESS_NAME: "D50 Queen's Gambit Declined: Modern Variation",
+            SAN: "d4 d5 c4 e6 Nc3 Nf6 Bg5",
+            FEN: None
         },
 
 
@@ -151,21 +156,21 @@ def main():
         # Four Knights Variation, Fianchetto Line, Delayed .. Nc6
         # long name
         {
-            "lichess_name": "A29 English Opening: King's English Variation, "
+            LICHESS_NAME: "A29 English Opening: King's English Variation, "
                             "Four Knights Variation, Fianchetto Line, "
                             "Delayed .. Nc6",
-            "san": "c4 e5 Nc3 Nf6 g3 Bb4 Bg2 O-O Nf3 Re8 O-O e4 Nd4 Nc6",
-            "fen": None
+            SAN: "c4 e5 Nc3 Nf6 g3 Bb4 Bg2 O-O Nf3 Re8 O-O e4 Nd4 Nc6",
+            FEN: None
         },
 
 
         # C41 Philidor Defense
         {
-            "lichess_name": "C41 Philidor Defense",
-            "san": "e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4 Nf6 Qb3 Qe7 "
+            LICHESS_NAME: "C41 Philidor Defense",
+            SAN: "e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4 Nf6 Qb3 Qe7 "
                    "Nc3 c6 Bg5 b5 Nxb5 cxb5 Bxb5 Nbd7 O-O-O Rd8 Rxd7 Rxd7 Rd1 "
                    "Qe6 Bxd7+ Nxd7 Qb8+ Nxb8 Rd8",
-            "fen": None
+            FEN: None
         },
 
         # D04 Queen's Pawn Game: Colle System
@@ -175,9 +180,9 @@ def main():
         # ply 5. It will continue to display that while continuing to play the
         # sequence, but none of those EPDs match anything in the DB.
         {
-            "lichess_name": "D04 Queen's Pawn Game: Colle System",
-            "san": "d4 d5 Nf3 Nf6 e3 Nbd7 Bd3 e6 c3",
-            "fen": None
+            LICHESS_NAME: "D04 Queen's Pawn Game: Colle System",
+            SAN: "d4 d5 Nf3 Nf6 e3 Nbd7 Bd3 e6 c3",
+            FEN: None
         },
 
         # D02 Queen's Pawn Game: Symmetrical Variation
@@ -199,52 +204,52 @@ def main():
         # It is only considered the Colle "by transposition", but since
         # that EPD is not in the DB, you cannot get the name that way.
         {
-            "lichess_name": "D02 Queen's Pawn Game: Symmetrical Variation",
-            "san": "d4 Nf6 Nf3 d5 c3 e6 e3 Nbd7 Bd3",
-            "fen": None
+            LICHESS_NAME: "D02 Queen's Pawn Game: Symmetrical Variation",
+            SAN: "d4 Nf6 Nf3 d5 c3 e6 e3 Nbd7 Bd3",
+            FEN: None
         },
 
 
         # A Queen Knight odds game
         {
-            "lichess_name": None,
-            "san": "e4 d5 e5 d4 f4 c5 Bc4 Nc6 Nf3 Bg4 Bxf7 Kxf7 Ng5 Ke8 Qxg4 "
+            LICHESS_NAME: None,
+            SAN: "e4 d5 e5 d4 f4 c5 Bc4 Nc6 Nf3 Bg4 Bxf7 Kxf7 Ng5 Ke8 Qxg4 "
                    "Nh6 Qh3 Qd7 Qb3 Na5 e6 Qc6 Qh3 Rd8 O-O g6 f5 Bg7 fxg6 Rd5 "
                    "Nf7 Nxf7 gxf7 Kf8 d3 h6 Bd2 b6 Qg3 Nb7 Rae1",
-            "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/R1BQKBNR w KQkq - 0 1"
+            FEN: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/R1BQKBNR w KQkq - 0 1"
         },
 
         # A Queen Knight odds game
         {
-            "lichess_name": None,
-            "san": "e4 d5 e5 d4 f4 c5 Bc4 Nc6 Nf3 Bg4 Bxf7 Kxf7 Ng5 Ke8 Qxg4 "
+            LICHESS_NAME: None,
+            SAN: "e4 d5 e5 d4 f4 c5 Bc4 Nc6 Nf3 Bg4 Bxf7 Kxf7 Ng5 Ke8 Qxg4 "
                    "Nh6 Qh3 Qd7 Qb3 Na5 e6 Qc6 Qh3 Rd8 O-O g6 f5 Bg7 fxg6 Rd5 "
                    "Nf7 Nxf7 gxf7 Kf8 d3 h6 Bd2 b6 Qg3 Nb7 Rae1 Nd8 Re4 Rd6 "
                    "Rg4 Nxe6 Rxg7 Nxg7 Bxh6 Rhxh6 Qxg7 Kxg7 f8=Q Kg6 Qf7 Kg5 "
                    "Qf5 Kh4 g3",
-            "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/R1BQKBNR w KQkq - 0 1"
+            FEN: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/R1BQKBNR w KQkq - 0 1"
         },
 
         # A Queen Knight odds game
         # With +,=,#. These are san notations; not a glyph.
         {
-            "lichess_name": None,
-            "san": "e4 d5 e5 d4 f4 c5 Bc4 Nc6 Nf3 Bg4 Bxf7+ Kxf7 Ng5+ Ke8 "
+            LICHESS_NAME: None,
+            SAN: "e4 d5 e5 d4 f4 c5 Bc4 Nc6 Nf3 Bg4 Bxf7+ Kxf7 Ng5+ Ke8 "
                    "Qxg4 Nh6 Qh3 Qd7 Qb3 Na5 e6 Qc6 Qh3 Rd8 O-O g6 f5 Bg7 "
                    "fxg6 Rd5 Nf7 Nxf7 gxf7+ Kf8 d3 h6 Bd2 b6 Qg3 Nb7 Rae1 "
                    "Nd8 Re4 Rd6 Rg4 Nxe6 Rxg7 Nxg7 Bxh6 Rhxh6 Qxg7+ Kxg7 "
                    "f8=Q+ Kg6 Qf7+ Kg5 Qf5+ Kh4 g3#",
-            "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/R1BQKBNR w KQkq - 0 1"
+            FEN: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/R1BQKBNR w KQkq - 0 1"
         },
 
         # Testing utf-8.
         # In the .json file we have
         # Queen's Pawn Game: Colle System, Gr\u00fcnfeld Formation
         {
-            "lichess_name": "D04 Queen's Pawn Game: Colle System, "
+            LICHESS_NAME: "D04 Queen's Pawn Game: Colle System, "
                             "Gr\u00fcnfeld Formation",
-            "san": "d4 d5 Nf3 Nf6 e3 g6 Bd3 Bg7",
-            "fen": None
+            SAN: "d4 d5 Nf3 Nf6 e3 g6 Bd3 Bg7",
+            FEN: None
         },
     ]
 
@@ -252,9 +257,9 @@ def main():
 
     number_passed = 0
     for idx, test in enumerate(tests, start=1):
-        san_line = test["san"]
-        initial_fen = test["fen"]
-        expected = test["lichess_name"]
+        san_line = test[SAN]
+        initial_fen = test[FEN]
+        expected = test[LICHESS_NAME]
         assert_legal_sequence(san_line, initial_fen)
 
         opening, ply = classify_opening_epd(

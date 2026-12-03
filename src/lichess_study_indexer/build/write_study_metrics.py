@@ -40,8 +40,56 @@ from lichess_study_indexer.config.schema_player_identity import (
 )
 
 
-# Internal keys for function returned values.
+# Constants for local dictionary key access.
 STUDY_TYPE_COUNTS = "study_type_counts"
+TOTAL_STUDIES = "total_studies"
+PUBLIC_STUDIES = "public_studies"
+PRIVATE_STUDIES = "private_studies"
+CLONE_STUDIES = "clone_studies"
+PUBLIC_CHAPTERS = "public_chapters"
+PRIVATE_CHAPTERS = "private_chapters"
+TOTAL_CHAPTERS = "total_chapters"
+ANNOTATED_PUBLIC_STUDIES = "annotated_public_studies"
+ANNOTATED_PRIVATE_STUDIES = "annotated_private_studies"
+WIP_PUBLIC_STUDIES = "wip_public_studies"
+WIP_PRIVATE_STUDIES = "wip_private_studies"
+ANNOTATED_PUBLIC_CHAPTERS = "annotated_public_chapters"
+ANNOTATED_PRIVATE_CHAPTERS = "annotated_private_chapters"
+PUBLIC_WITH_MOVES = "public_with_moves"
+PRIVATE_WITH_MOVES = "private_with_moves"
+PUBLIC_CHAPTER_TYPE_COUNTS = "public_chapter_type_counts"
+PRIVATE_CHAPTER_TYPE_COUNTS = "private_chapter_type_counts"
+TOTAL_GAME_LIKE_PUBLIC = "total_game_like_public"
+TOTAL_GAME_LIKE_PRIVATE = "total_game_like_private"
+ANNOTATED_GAME_LIKE_PUBLIC = "annotated_game_like_public"
+ANNOTATED_GAME_LIKE_PRIVATE = "annotated_game_like_private"
+PCT_ANNOTATED_GAME_LIKE_PUBLIC = "pct_annotated_game_like_public"
+PCT_ANNOTATED_GAME_LIKE_PRIVATE = "pct_annotated_game_like_private"
+PLAYER_TYPE_TOTAL = "player_type_total"
+PLAYER_TYPE_ANNOTATED = "player_type_annotated"
+PCT_PLAYER_TYPE_ANNOTATED = "pct_player_type_annotated"
+UNIQUE_PLAYER_TYPE_TOTAL = "unique_player_type_total"
+UNIQUE_PLAYER_TYPE_ANNOTATED = "unique_player_type_annotated"
+PCT_UNIQUE_PLAYER_TYPE_ANNOTATED = "pct_unique_player_type_annotated"
+PUBLIC_PLAYER_TYPE_TOTAL = "public_player_type_total"
+PUBLIC_PLAYER_TYPE_ANNOTATED = "public_player_type_annotated"
+PCT_PUBLIC_PLAYER_TYPE_ANNOTATED = "pct_public_player_type_annotated"
+PRIVATE_PLAYER_TYPE_TOTAL = "private_player_type_total"
+PRIVATE_PLAYER_TYPE_ANNOTATED = "private_player_type_annotated"
+PCT_PRIVATE_PLAYER_TYPE_ANNOTATED = "pct_private_player_type_annotated"
+UNIQUE_PUBLIC_PLAYER_TYPE_TOTAL = "unique_public_player_type_total"
+UNIQUE_PUBLIC_PLAYER_TYPE_ANNOTATED = "unique_public_player_type_annotated"
+PCT_UNIQUE_PUBLIC_PLAYER_TYPE_ANNOTATED = "pct_unique_public_player_type_annotated"
+UNIQUE_PRIVATE_PLAYER_TYPE_TOTAL = "unique_private_player_type_total"
+UNIQUE_PRIVATE_PLAYER_TYPE_ANNOTATED = "unique_private_player_type_annotated"
+PCT_UNIQUE_PRIVATE_PLAYER_TYPE_ANNOTATED = "pct_unique_private_player_type_annotated"
+
+
+
+
+
+
+
 
 
 def percentage(
@@ -461,9 +509,9 @@ def write_markdown_report(metrics, output_path: Path):
         f.write("# Study Metrics Report\n\n")
 
         f.write("## Study Counts\n")
-        f.write(f"- Total studies: **{metrics['total_studies']}**\n")
-        f.write(f"- Public studies: **{metrics['public_studies']}**\n")
-        f.write(f"- Private studies: **{metrics['private_studies']}**\n")
+        f.write(f"- Total studies: **{metrics[TOTAL_STUDIES]}**\n")
+        f.write(f"- Public studies: **{metrics[PUBLIC_STUDIES]}**\n")
+        f.write(f"- Private studies: **{metrics[PRIVATE_STUDIES]}**\n")
         f.write("\n")
 
         f.write("## Studies by Type\n")
@@ -472,110 +520,110 @@ def write_markdown_report(metrics, output_path: Path):
         f.write("\n")
 
         f.write("## Clone Studies\n")
-        f.write(f"- Clone studies: **{metrics['clone_studies']}**\n\n")
+        f.write(f"- Clone studies: **{metrics[CLONE_STUDIES]}**\n\n")
 
         f.write("## Chapter Counts\n")
-        f.write(f"- Public chapters: **{metrics['public_chapters']}**\n")
-        f.write(f"- Private chapters: **{metrics['private_chapters']}**\n")
-        f.write(f"- Total chapters: **{metrics['total_chapters']}**\n\n")
+        f.write(f"- Public chapters: **{metrics[PUBLIC_CHAPTERS]}**\n")
+        f.write(f"- Private chapters: **{metrics[PRIVATE_CHAPTERS]}**\n")
+        f.write(f"- Total chapters: **{metrics[TOTAL_CHAPTERS]}**\n\n")
 
         f.write("## Annotated Studies\n")
         f.write(f"- Public annotated studies: "
-                f"**{metrics['annotated_public_studies']}**\n")
+                f"**{metrics[ANNOTATED_PUBLIC_STUDIES]}**\n")
         f.write(f"- Private annotated studies: "
-                f"**{metrics['annotated_private_studies']}**\n")
+                f"**{metrics[ANNOTATED_PRIVATE_STUDIES]}**\n")
         f.write("\n")
 
         f.write("## WIP Studies\n")
-        f.write(f"- Public WIP studies: **{metrics['wip_public_studies']}**\n")
-        f.write(f"- Private WIP studies: **{metrics['wip_private_studies']}**\n")
+        f.write(f"- Public WIP studies: **{metrics[WIP_PUBLIC_STUDIES]}**\n")
+        f.write(f"- Private WIP studies: **{metrics[WIP_PRIVATE_STUDIES]}**\n")
         f.write("\n")
 
         f.write("## Annotated Chapters\n")
         f.write(f"- Public annotated chapters: "
-                f"**{metrics['annotated_public_chapters']}**\n")
+                f"**{metrics[ANNOTATED_PUBLIC_CHAPTERS]}**\n")
         f.write(f"- Private annotated chapters: "
-                f"**{metrics['annotated_private_chapters']}**\n")
+                f"**{metrics[ANNOTATED_PRIVATE_CHAPTERS]}**\n")
         f.write("\n")
 
         f.write("## Chapters With Moves\n")
         f.write(f"- Public chapters with moves: "
-                f"**{metrics['public_with_moves']}**\n")
+                f"**{metrics[PUBLIC_WITH_MOVES]}**\n")
         f.write(f"- Private chapters with moves: "
-                f"**{metrics['private_with_moves']}**\n")
+                f"**{metrics[PRIVATE_WITH_MOVES]}**\n")
         f.write("\n")
 
         f.write("## Chapter Types (Public)\n")
-        for ctype, count in metrics["public_chapter_type_counts"].items():
+        for ctype, count in metrics[PUBLIC_CHAPTER_TYPE_COUNTS].items():
             f.write(f"- {ctype}: **{count}**\n")
         f.write("\n")
 
         f.write("## Chapter Types (Private)\n")
-        for ctype, count in metrics["private_chapter_type_counts"].items():
+        for ctype, count in metrics[PRIVATE_CHAPTER_TYPE_COUNTS].items():
             f.write(f"- {ctype}: **{count}**\n")
         f.write("\n")
 
         f.write("## Game / Game Fragment Chapters\n")
         f.write(f"- Public game-like chapters: "
-                f"**{metrics['total_game_like_public']}**\n")
+                f"**{metrics[TOTAL_GAME_LIKE_PUBLIC]}**\n")
         f.write(f"- Private game-like chapters: "
-                f"**{metrics['total_game_like_private']}**\n\n")
+                f"**{metrics[TOTAL_GAME_LIKE_PRIVATE]}**\n\n")
 
         f.write("## Annotated Game / Game Fragment Chapters\n")
         f.write(f"- Public annotated game-like chapters: "
-                f"**{metrics['annotated_game_like_public']}**\n")
+                f"**{metrics[ANNOTATED_GAME_LIKE_PUBLIC]}**\n")
         f.write(f"- Private annotated game-like chapters: "
-                f"**{metrics['annotated_game_like_private']}**\n\n")
+                f"**{metrics[ANNOTATED_GAME_LIKE_PRIVATE]}**\n\n")
 
         f.write("## Percentage Annotated (Game-like Chapters)\n")
         f.write(f"- Public: "
-                f"**{metrics['pct_annotated_game_like_public']:.2f}%**\n")
+                f"**{metrics[PCT_ANNOTATED_GAME_LIKE_PUBLIC]:.2f}%**\n")
         f.write(f"- Private: "
-                f"**{metrics['pct_annotated_game_like_private']:.2f}%**\n\n")
+                f"**{metrics[PCT_ANNOTATED_GAME_LIKE_PRIVATE]:.2f}%**\n\n")
 
         f.write("## Player-Type Game-Like Chapters\n")
         f.write(f"- Total player-type game-like chapters: "
-                f"**{metrics['player_type_total']}**\n")
+                f"**{metrics[PLAYER_TYPE_TOTAL]}**\n")
         f.write(f"- Annotated player-type chapters: "
-                f"**{metrics['player_type_annotated']}**\n")
+                f"**{metrics[PLAYER_TYPE_ANNOTATED]}**\n")
         f.write(f"- Percentage annotated: "
-                f"**{metrics['pct_player_type_annotated']:.2f}%**\n\n")
+                f"**{metrics[PCT_PLAYER_TYPE_ANNOTATED]:.2f}%**\n\n")
 
         f.write("## Unique Player-Type Games (Deduplicated)\n")
         f.write(f"- Unique player-type games: "
-                f"**{metrics['unique_player_type_total']}**\n")
+                f"**{metrics[UNIQUE_PLAYER_TYPE_TOTAL]}**\n")
         f.write(f"- Unique annotated player-type games: "
-                f"**{metrics['unique_player_type_annotated']}**\n")
+                f"**{metrics[UNIQUE_PLAYER_TYPE_ANNOTATED]}**\n")
         f.write(f"- Percentage annotated (unique): "
-                f"**{metrics['pct_unique_player_type_annotated']:.2f}%**\n\n")
+                f"**{metrics[PCT_UNIQUE_PLAYER_TYPE_ANNOTATED]:.2f}%**\n\n")
 
         f.write("## Public Player-Type Game-Like Chapters\n")
-        f.write(f"- Total: **{metrics['public_player_type_total']}**\n")
-        f.write(f"- Annotated: **{metrics['public_player_type_annotated']}**\n")
+        f.write(f"- Total: **{metrics[PUBLIC_PLAYER_TYPE_TOTAL]}**\n")
+        f.write(f"- Annotated: **{metrics[PUBLIC_PLAYER_TYPE_ANNOTATED]}**\n")
         f.write(f"- Percentage annotated: "
-                f"**{metrics['pct_public_player_type_annotated']:.2f}%**\n\n")
+                f"**{metrics[PCT_PUBLIC_PLAYER_TYPE_ANNOTATED]:.2f}%**\n\n")
 
         f.write("## Private Player-Type Game-Like Chapters\n")
-        f.write(f"- Total: **{metrics['private_player_type_total']}**\n")
-        f.write(f"- Annotated: **{metrics['private_player_type_annotated']}**\n")
+        f.write(f"- Total: **{metrics[PRIVATE_PLAYER_TYPE_TOTAL]}**\n")
+        f.write(f"- Annotated: **{metrics[PRIVATE_PLAYER_TYPE_ANNOTATED]}**\n")
         f.write(f"- Percentage annotated: "
-                f"**{metrics['pct_private_player_type_annotated']:.2f}%**\n\n")
+                f"**{metrics[PCT_PRIVATE_PLAYER_TYPE_ANNOTATED]:.2f}%**\n\n")
 
         f.write("## Unique Public Player-Type Games\n")
         f.write(f"- Unique public player-type games: "
-                f"**{metrics['unique_public_player_type_total']}**\n")
+                f"**{metrics[UNIQUE_PUBLIC_PLAYER_TYPE_TOTAL]}**\n")
         f.write(f"- Unique annotated public player-type games: "
-                f"**{metrics['unique_public_player_type_annotated']}**\n")
+                f"**{metrics[UNIQUE_PUBLIC_PLAYER_TYPE_ANNOTATED]}**\n")
         f.write(f"- Percentage annotated (unique): "
-                f"**{metrics['pct_unique_public_player_type_annotated']:.2f}%**\n\n")
+                f"**{metrics[PCT_UNIQUE_PUBLIC_PLAYER_TYPE_ANNOTATED]:.2f}%**\n\n")
 
         f.write("## Unique Private Player-Type Games\n")
         f.write(f"- Unique private player-type games: "
-                f"**{metrics['unique_private_player_type_total']}**\n")
+                f"**{metrics[UNIQUE_PRIVATE_PLAYER_TYPE_TOTAL]}**\n")
         f.write(f"- Unique annotated private player-type games: "
-                f"**{metrics['unique_private_player_type_annotated']}**\n")
+                f"**{metrics[UNIQUE_PRIVATE_PLAYER_TYPE_ANNOTATED]}**\n")
         f.write(f"- Percentage annotated (unique): "
-                f"**{metrics['pct_unique_private_player_type_annotated']:.2f}%**\n\n")
+                f"**{metrics[PCT_UNIQUE_PRIVATE_PLAYER_TYPE_ANNOTATED]:.2f}%**\n\n")
 
         f.write("\n_End of report._\n")
 
