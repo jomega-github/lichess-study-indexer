@@ -10,6 +10,11 @@ project schema contracts and report consistent error messages.
 from pathlib import Path
 from typing import Any
 
+from lichess_study_indexer.config.constants import (
+    STUDY_ID_LENGTH,
+    STUDY_ID_REGEX
+)
+
 
 def validate_type(
     value: Any,
@@ -154,3 +159,17 @@ def validate_keys(
         if key not in data:
             continue
         validate_type(data[key], expected_type, f"key '{key}'", path)
+
+
+def validate_studies_list(
+        studies: list[str],
+        path: Path
+) -> None:
+    for study_id in studies:
+        if not STUDY_ID_REGEX.match(study_id):
+            raise ValueError(
+                f"In {path}, invalid study id '{study_id}'. "
+                f"Study ids must be exactly "
+                f"{STUDY_ID_LENGTH} "
+                f"alphanumeric characters."
+            )

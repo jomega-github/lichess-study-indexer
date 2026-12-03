@@ -50,6 +50,7 @@ from lichess_study_indexer.config.validation import (
     validate_type,
     validate_top_level_key,
     validate_string_list,
+    validate_studies_list,
 )
 
 
@@ -73,20 +74,6 @@ def validate_structure(
     )
 
     return studies_list
-
-
-def validate_items(
-        studies: list[str],
-        path: Path
-) -> None:
-    for study_id in studies:
-        if not STUDY_ID_REGEX.match(study_id):
-            raise ValueError(
-                f"In {path}, invalid study id '{study_id}'. "
-                f"Study ids must be exactly "
-                f"{STUDY_ID_LENGTH} "
-                f"alphanumeric characters."
-            )
 
 
 def validate_invariants(
@@ -139,7 +126,7 @@ def main() -> None:
         root = load_studies_list()
 
         studies = validate_structure(root, path)
-        validate_items(studies, path)
+        validate_studies_list(studies, path)
         validate_invariants(studies, path)
 
         print(f"{path} is valid.")
