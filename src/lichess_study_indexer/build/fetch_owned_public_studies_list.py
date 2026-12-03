@@ -104,7 +104,7 @@ def validate_study_record(record: dict[str, Any]) -> None:
 
 
 def fetch_owned_public_studies_list(
-    username: str,
+        username: str,
 ) -> list[dict[str, Any]]:
     """
     Load OWNED_PUBLIC_STUDIES_LIST_FILENAME if present.
@@ -142,7 +142,9 @@ def fetch_owned_public_studies_list(
             except json.JSONDecodeError:
                 continue
     else:
-        raise RuntimeError(f"Lichess returned status {resp.status_code}")
+        raise RuntimeError(
+            f"Lichess returned status {resp.status_code} for "
+            "owned public studies")
 
     # 3. Write NDJSON cache
     write_owned_public_studies_list(public_studies_list)
