@@ -437,70 +437,70 @@ def compute_metrics(study_info):
     # Return final metrics dictionary
     # ------------------------------------------------------------
     return {
-        "total_studies": len(study_info),
-        "public_studies": len(public_studies),
-        "private_studies": len(private_studies),
+        TOTAL_STUDIES: len(study_info),
+        PUBLIC_STUDIES: len(public_studies),
+        PRIVATE_STUDIES: len(private_studies),
 
-        "wip_public_studies": wip_public_studies,
-        "wip_private_studies": wip_private_studies,
+        WIP_PUBLIC_STUDIES: wip_public_studies,
+        WIP_PRIVATE_STUDIES: wip_private_studies,
 
-        "annotated_public_studies": annotated_public_studies,
-        "annotated_private_studies": annotated_private_studies,
+        ANNOTATED_PUBLIC_STUDIES: annotated_public_studies,
+        ANNOTATED_PRIVATE_STUDIES: annotated_private_studies,
 
-        "annotated_public_chapters": annotated_public_chapters,
-        "annotated_private_chapters": annotated_private_chapters,
+        ANNOTATED_PUBLIC_CHAPTERS: annotated_public_chapters,
+        ANNOTATED_PRIVATE_CHAPTERS: annotated_private_chapters,
 
-        "public_chapters": public_chapters,
-        "private_chapters": private_chapters,
+        PUBLIC_CHAPTERS: public_chapters,
+        PRIVATE_CHAPTERS: private_chapters,
 
-        "public_with_moves": public_with_moves,
-        "private_with_moves": private_with_moves,
+        PUBLIC_WITH_MOVES: public_with_moves,
+        PRIVATE_WITH_MOVES: private_with_moves,
 
-        "public_chapter_type_counts": public_chapter_type_counts,
-        "private_chapter_type_counts": private_chapter_type_counts,
+        PUBLIC_CHAPTER_TYPE_COUNTS: public_chapter_type_counts,
+        PRIVATE_CHAPTER_TYPE_COUNTS: private_chapter_type_counts,
 
-        "total_chapters": total_chapters,
-        "study_type_counts": study_type_counts,
-        "clone_studies": clone_studies,
+        TOTAL_CHAPTERS: total_chapters,
+        STUDY_TYPE_COUNTS: study_type_counts,
+        CLONE_STUDIES: clone_studies,
 
-        "total_game_like_public": total_game_like_public,
-        "total_game_like_private": total_game_like_private,
+        TOTAL_GAME_LIKE_PUBLIC: total_game_like_public,
+        TOTAL_GAME_LIKE_PRIVATE: total_game_like_private,
 
-        "annotated_game_like_public": annotated_game_like_public,
-        "annotated_game_like_private": annotated_game_like_private,
+        ANNOTATED_GAME_LIKE_PUBLIC: annotated_game_like_public,
+        ANNOTATED_GAME_LIKE_PRIVATE: annotated_game_like_private,
 
-        "pct_annotated_game_like_public": pct_annotated_game_like_public,
-        "pct_annotated_game_like_private": pct_annotated_game_like_private,
+        PCT_ANNOTATED_GAME_LIKE_PUBLIC: pct_annotated_game_like_public,
+        PCT_ANNOTATED_GAME_LIKE_PRIVATE: pct_annotated_game_like_private,
 
         # --- NEW PLAYER-TYPE METRICS ---
-        "player_type_total": player_type_total,
-        "player_type_annotated": player_type_annotated,
-        "pct_player_type_annotated": pct_player_type_annotated,
+        PLAYER_TYPE_TOTAL: player_type_total,
+        PLAYER_TYPE_ANNOTATED: player_type_annotated,
+        PCT_PLAYER_TYPE_ANNOTATED: pct_player_type_annotated,
 
-        "unique_player_type_total": unique_player_type_total,
-        "unique_player_type_annotated": unique_player_type_annotated,
-        "pct_unique_player_type_annotated": pct_unique_player_type_annotated,
+        UNIQUE_PLAYER_TYPE_TOTAL: unique_player_type_total,
+        UNIQUE_PLAYER_TYPE_ANNOTATED: unique_player_type_annotated,
+        PCT_UNIQUE_PLAYER_TYPE_ANNOTATED: pct_unique_player_type_annotated,
 
         # --- NEW PUBLIC / PRIVATE PLAYER-TYPE METRICS ---
-        "public_player_type_total": public_player_type_total,
-        "public_player_type_annotated": public_player_type_annotated,
-        "pct_public_player_type_annotated": pct_public_player_type_annotated,
+        PUBLIC_PLAYER_TYPE_TOTAL: public_player_type_total,
+        PUBLIC_PLAYER_TYPE_ANNOTATED: public_player_type_annotated,
+        PCT_PUBLIC_PLAYER_TYPE_ANNOTATED: pct_public_player_type_annotated,
 
-        "private_player_type_total": private_player_type_total,
-        "private_player_type_annotated": private_player_type_annotated,
-        "pct_private_player_type_annotated": pct_private_player_type_annotated,
+        PRIVATE_PLAYER_TYPE_TOTAL: private_player_type_total,
+        PRIVATE_PLAYER_TYPE_ANNOTATED: private_player_type_annotated,
+        PCT_PRIVATE_PLAYER_TYPE_ANNOTATED: pct_private_player_type_annotated,
 
         # --- NEW UNIQUE PUBLIC / PRIVATE PLAYER-TYPE METRICS ---
-        "unique_public_player_type_total": unique_public_player_type_total,
-        "unique_public_player_type_annotated":
+        UNIQUE_PUBLIC_PLAYER_TYPE_TOTAL: unique_public_player_type_total,
+        UNIQUE_PUBLIC_PLAYER_TYPE_ANNOTATED:
             unique_public_player_type_annotated,
-        "pct_unique_public_player_type_annotated":
+        PCT_UNIQUE_PUBLIC_PLAYER_TYPE_ANNOTATED:
             pct_unique_public_player_type_annotated,
 
-        "unique_private_player_type_total": unique_private_player_type_total,
-        "unique_private_player_type_annotated":
+        UNIQUE_PRIVATE_PLAYER_TYPE_TOTAL: unique_private_player_type_total,
+        UNIQUE_PRIVATE_PLAYER_TYPE_ANNOTATED:
             unique_private_player_type_annotated,
-        "pct_unique_private_player_type_annotated":
+        PCT_UNIQUE_PRIVATE_PLAYER_TYPE_ANNOTATED:
             pct_unique_private_player_type_annotated,
     }
 
