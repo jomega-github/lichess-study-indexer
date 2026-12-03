@@ -68,7 +68,7 @@ from lichess_study_indexer.config.schema_pgn_tag import (
     PgnTagSchema,
 )
 
-# Internal keys for functions returned value.
+# Internal keys for function returned values.
 CONCEPT_ALIASES = "aliases"
 CONCEPT_ALIAS_HIT_LABEL = "alias_hit_label"
 CONCEPT_STUDIES = "studies"
@@ -234,7 +234,7 @@ def build_concept_hits(
                     continue
 
                 cname = alias_to_concept[alias]
-                entry = concept_hits[cname]["studies"].setdefault(
+                entry = concept_hits[cname][CONCEPT_STUDIES].setdefault(
                     sid,
                     {CONCEPT_HIT_STUDY: study,
                      CONCEPT_HIT_CHAPTERS: []}

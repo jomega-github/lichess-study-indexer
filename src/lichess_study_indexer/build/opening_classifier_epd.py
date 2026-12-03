@@ -24,7 +24,6 @@ from lichess_study_indexer.config.repositories import (
     load_opening_epd_map,
 )
 
-
 def assert_legal_sequence(
     mainline_san: str,
     initial_fen: Optional[str] = None,

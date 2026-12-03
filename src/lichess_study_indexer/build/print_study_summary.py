@@ -14,20 +14,25 @@ clone status, and study type.
 
 import json
 
+from lichess_study_indexer.config.schema_study_info_concepts import (
+    StudyInfoConceptsSchema,
+)
+
+
 def main():
     with open("ir/study_info_concepts.json", "r", encoding="utf-8") as f:
         root = json.load(f)
-        studies = root["studies"]
+        studies = root[StudyInfoConceptsSchema.TopLevel.KEY]
 
         print("study_url | name | visibility | is_wip | is_clone| study_type")
         for study in studies:
-            study_id = study["id"]
+            study_id = study[StudyInfoConceptsSchema.Struct.ID]
             study_url = f"https://lichess.org/study/{study_id}"
-            name = study["name"]
-            visibility = study["visibility"]
-            is_wip = study["is_wip_study"]
-            is_clone = study["is_clone_study"]
-            study_type = study["study_type"]
+            name = study[StudyInfoConceptsSchema.Struct.NAME]
+            visibility = study[StudyInfoConceptsSchema.Struct.VISIBILITY]
+            is_wip = study[StudyInfoConceptsSchema.Struct.IS_WIP_STUDY]
+            is_clone = study[StudyInfoConceptsSchema.Struct.IS_CLONE_STUDY]
+            study_type = study[StudyInfoConceptsSchema.Struct.STUDY_TYPE]
             print(f"{study_url} | {name} | {visibility} | {is_wip} | {is_clone} | {study_type}")
 
 if __name__ == "__main__":

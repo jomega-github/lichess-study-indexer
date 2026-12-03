@@ -1,5 +1,5 @@
 """
-Schema for owned_studies_list.ndjson.
+Schema for owned_studies_list.ndjson and owned_public_studies_list.ndjson.
 
 Purpose:
     Contains the owned studies for a user, including study ids,
@@ -10,9 +10,6 @@ Purpose:
 
 class OwnedStudiesListSchema:
     """
-    Schema for owned_studies_list.ndjson.
-    Same structure as OwnedPublicStudiesListSchema.
-
     Structure (NDJSON):
         Each line of the NDJSON is a JSON object:
             {

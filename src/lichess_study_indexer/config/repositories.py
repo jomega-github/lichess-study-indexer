@@ -87,10 +87,6 @@ from lichess_study_indexer.config.schema_owned_studies_list import (
     OwnedStudiesListSchema,
 )
 
-from lichess_study_indexer.config.schema_owned_public_studies_list import (
-    OwnedPublicStudiesListSchema,
-)
-
 # ---------------------------------------------------------------------------
 # Local helper functions
 # ---------------------------------------------------------------------------
@@ -428,7 +424,7 @@ def load_owned_public_studies_list() -> list[dict[str, Any]]:
 
 def load_owned_public_study_ids() -> list[str]:
     raw = load_owned_public_studies_list()
-    return [obj[OwnedPublicStudiesListSchema.Struct.ID] for obj in raw]
+    return [obj[OwnedStudiesListSchema.Struct.ID] for obj in raw]
 
 
 # ---------------------------------------------------------------------------

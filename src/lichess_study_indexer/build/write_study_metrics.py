@@ -35,6 +35,14 @@ from lichess_study_indexer.config.schema_study_info_concepts import (
     StudyInfoConceptsSchema,
 )
 
+from lichess_study_indexer.config.schema_player_identity import (
+    looks_like_player,
+)
+
+
+# Internal keys for function returned values.
+STUDY_TYPE_COUNTS = "study_type_counts"
+
 
 def percentage(
         numerator: int,
@@ -474,7 +482,7 @@ def write_markdown_report(metrics, output_path: Path):
         f.write("\n")
 
         f.write("## Studies by Type\n")
-        for stype, count in metrics["study_type_counts"].items():
+        for stype, count in metrics[STUDY_TYPE_COUNTS].items():
             f.write(f"- {stype}: **{count}**\n")
         f.write("\n")
 

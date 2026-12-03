@@ -37,55 +37,14 @@ from lichess_study_indexer.config.schema_pgn_blocks import (
 )
 
 from lichess_study_indexer.config.schema_concepts import (
-    ConceptsSchema
+    ConceptsSchema,
+    normalize_text,
+    generate_alias_variants,
 )
 
 from lichess_study_indexer.config.schema_study_info_concepts import (
     StudyInfoConceptsSchema,
 )
-
-
-# ---------------------------------------------------------------------------
-# Normalization
-# ---------------------------------------------------------------------------
-
-
-def normalize_text(s: str) -> str:
-    s = s.lower()
-    s = s.replace("\u00a0", " ")
-    s = s.replace("\u200b", "")
-    s = s.replace("\u200c", "")
-    s = s.replace("\u200d", "")
-    s = s.replace("vs.", "vs")
-    s = s.replace("versus", "vs")
-    s = re.sub(r"\s+", " ", s)
-    return s.strip()
-
-
-# ---------------------------------------------------------------------------
-# Alias variant generation
-# ---------------------------------------------------------------------------
-
-
-def generate_alias_variants(alias: str) -> set[str]:
-    variants: set[str] = set()
-    base = normalize_text(alias)
-    variants.add(base)
-
-    if "vs" in base:
-        variants.add(base.replace("vs", "vs."))
-        variants.add(base.replace("vs", "versus"))
-
-    if "versus" in base:
-        variants.add(base.replace("versus", "vs"))
-        variants.add(base.replace("versus", "vs."))
-
-    variants.add(base.replace(".", ""))
-    variants.add(base.replace(",", ""))
-    variants.add(base.replace(":", ""))
-
-    variants = {normalize_text(v) for v in variants}
-    return variants
 
 
 # ---------------------------------------------------------------------------
