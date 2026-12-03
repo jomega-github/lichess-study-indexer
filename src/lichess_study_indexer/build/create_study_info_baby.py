@@ -46,6 +46,10 @@ from lichess_study_indexer.config.schema_studies_list import (
     StudiesListSchema
 )
 
+from lichess_study_indexer.config.visibility import (
+    Visibility,
+)
+
 from lichess_study_indexer.config.schema_study_info_baby import (
     StudyInfoBabySchema
 )
@@ -198,12 +202,12 @@ def classify_unowned(
     public_pgn, public_status = fetch_pgn_public(study_id)
 
     if public_status == HTTP_STATUS_OK:
-        return StudyInfoBabySchema.Visibility.PUBLIC, public_pgn
+        return Visibility.PUBLIC, public_pgn
 
     auth_pgn, auth_status = fetch_pgn_auth(study_id, api_token)
 
     if auth_status == HTTP_STATUS_OK:
-        return StudyInfoBabySchema.Visibility.PRIVATE, auth_pgn
+        return Visibility.PRIVATE, auth_pgn
 
     if auth_status in (HTTP_STATUS_FORBIDDEN, HTTP_STATUS_NOT_FOUND):
         return "NO_ACCESS", None
@@ -219,9 +223,9 @@ def process_owned_study(
     username: str,
 ) -> tuple[dict[str, Any], str]:
     visibility = (
-        StudyInfoBabySchema.Visibility.PUBLIC
+        Visibility.PUBLIC
         if sid in public_ids
-        else StudyInfoBabySchema.Visibility.PRIVATE
+        else Visibility.PRIVATE
     )
     print(f"  {visibility} owned")
 
@@ -262,8 +266,8 @@ def process_unowned_study(
     print(f"  {visibility} unowned")
 
     if visibility not in (
-        StudyInfoBabySchema.Visibility.PUBLIC,
-        StudyInfoBabySchema.Visibility.PRIVATE,
+        Visibility.PUBLIC,
+        Visibility.PRIVATE,
     ):
         print(
             f"  WARNING: Study {sid} visibility={visibility}, skipping."

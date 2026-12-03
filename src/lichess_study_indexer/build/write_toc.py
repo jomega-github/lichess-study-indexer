@@ -43,6 +43,10 @@ from lichess_study_indexer.config.schema_collections import (
     CollectionsSchema,
 )
 
+from lichess_study_indexer.config.visibility import (
+    Visibility,
+)
+
 from lichess_study_indexer.config.schema_study_info_baby import (
     StudyInfoBabySchema,
 )
@@ -61,7 +65,7 @@ def build_public_info(
 
         id_to_name[sid] = name
 
-        if visibility == StudyInfoBabySchema.Visibility.PUBLIC:
+        if visibility == Visibility.PUBLIC:
             public_ids.add(sid)
 
     return public_ids, id_to_name

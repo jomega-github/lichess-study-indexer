@@ -31,6 +31,10 @@ from lichess_study_indexer.config.repositories import (
     study_metrics_path,
 )
 
+from lichess_study_indexer.config.visibility import (
+    Visibility,
+)
+
 from lichess_study_indexer.config.schema_study_info_concepts import (
     StudyInfoConceptsSchema,
 )
@@ -134,7 +138,7 @@ def compute_metrics(study_info):
         for study in study_info
         if study[
                 StudyInfoConceptsSchema.Struct.VISIBILITY
-        ] == StudyInfoConceptsSchema.Visibility.PUBLIC
+        ] == Visibility.PUBLIC
     ]
 
     private_studies = [
@@ -142,7 +146,7 @@ def compute_metrics(study_info):
         for study in study_info
         if study[
                 StudyInfoConceptsSchema.Struct.VISIBILITY
-        ] == StudyInfoConceptsSchema.Visibility.PRIVATE
+        ] == Visibility.PRIVATE
     ]
 
     # --- WIP studies ---

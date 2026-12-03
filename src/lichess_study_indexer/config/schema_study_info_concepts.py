@@ -139,11 +139,3 @@ class StudyInfoConceptsSchema:
             IS_CLONE_STUDY: bool,
             CHAPTERS: list,   # list[ChapterStruct]
         }
-
-    # ------------------------------------------------------------
-    # Allowed visibility values
-    # ------------------------------------------------------------
-    class Visibility:
-        PUBLIC = "PUBLIC"
-        PRIVATE = "PRIVATE"
-        ALLOWED = {PUBLIC, PRIVATE}

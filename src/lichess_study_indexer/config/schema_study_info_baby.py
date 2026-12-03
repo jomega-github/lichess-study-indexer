@@ -33,13 +33,8 @@ class StudyInfoBabySchema:
         - no optional keys.
         - all string values must not contain leading or trailing whitespace.
         - all string values must be non empty.
-        - visibility must be one of StudyInfoBabySchema.Visibility.ALLOWED.
-        - visibility is a mapping of Lichess's Public, Invite Only, and
-          Unlisted. The last two are mapped to PRIVATE, and the first to PUBLIC.
-          Visibility has to be derived because Lichess as no API for this.
-            * Determined by probing:
-              * Public PGN endpoint -> "PUBLIC"
-              * Auth PGN endpoint -> "PRIVATE"
+        - visibility must be one of Visibility.ALLOWED defined in
+          visibility.py.
     """
 
     # ------------------------------------------------------------
@@ -78,11 +73,3 @@ class StudyInfoBabySchema:
             OWNER: str,
             VISIBILITY: str,
         }
-
-    # ------------------------------------------------------------
-    # Allowed visibility values
-    # ------------------------------------------------------------
-    class Visibility:
-        PUBLIC = "PUBLIC"
-        PRIVATE = "PRIVATE"
-        ALLOWED = {PUBLIC, PRIVATE}
