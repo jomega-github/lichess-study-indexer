@@ -3,7 +3,7 @@ Schema for owned_studies.pgn and all_studies.pgn.
 (structural description only).
 
 Purpose:
-    The file consists of a sequence of PGN "blocks". Each block
+    These file consists of a sequence of PGN "blocks". Each block
     corresponds to one study chapter. The parser determines block
     boundaries strictly by the rules below.
 """
