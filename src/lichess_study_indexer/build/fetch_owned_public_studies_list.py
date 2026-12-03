@@ -32,7 +32,7 @@ from lichess_study_indexer.config.schema_auth import (
 )
 
 from lichess_study_indexer.config.schema_study_records import (
-    StudyRecordsSchema,
+    validate_study_record,
 )
 
 from lichess_study_indexer.config.constants import (
@@ -40,67 +40,8 @@ from lichess_study_indexer.config.constants import (
     HTTP_HEADER_ACCEPT,
     HTTP_ACCEPT_NDJSON,
     HTTP_STATUS_OK,
-    STUDY_ID_LENGTH,
-    STUDY_ID_REGEX,
     REQUEST_TIMEOUT_SECONDS,
 )
-
-
-# ------------------------------------------------------------
-# Study record validation
-# ------------------------------------------------------------
-
-
-def validate_study_record(record: dict[str, Any]) -> None:
-    if not isinstance(record, dict):
-        raise TypeError(
-            "Study record must be a dict."
-        )
-
-    required_keys = StudyRecordsSchema.Struct.REQUIRED_KEYS
-    optional_keys = StudyRecordsSchema.Struct.OPTIONAL_KEYS
-    all_keys = required_keys | optional_keys
-
-    # Required keys
-    for key in required_keys:
-        if key not in record:
-            raise ValueError(
-                f"Study record missing required key '{key}'."
-            )
-
-    # No unexpected keys
-    for key in record:
-        if key not in all_keys:
-            raise ValueError(
-                f"Unexpected key '{key}' in study record."
-            )
-
-    # Type validation
-    for key, expected_type in (
-        StudyRecordsSchema.Struct.KEY_TYPES.items()
-    ):
-        value = record[key]
-
-        if not isinstance(value, expected_type):
-            raise TypeError(
-                f"Key '{key}' must be of type "
-                f"{expected_type.__name__}, "
-                f"got {type(value).__name__}."
-            )
-
-    study_id = record[StudyRecordsSchema.Struct.ID]
-    if not STUDY_ID_REGEX.match(study_id):
-        raise ValueError(
-            f"Invalid study id '{study_id}'. "
-            f"Study ids must be exactly "
-            f"{STUDY_ID_LENGTH} "
-            f"alphanumeric characters."
-        )
-
-
-# ------------------------------------------------------------
-# Fetch public studies list
-# ------------------------------------------------------------
 
 
 def fetch_owned_public_studies_list(
@@ -150,11 +91,6 @@ def fetch_owned_public_studies_list(
     write_owned_public_studies_list(public_studies_list)
     print(f"Wrote {len(public_studies_list)} studies to {output_file}")
     return public_studies_list
-
-
-# ------------------------------------------------------------
-# Main
-# ------------------------------------------------------------
 
 
 def main() -> None:

@@ -7,6 +7,14 @@ including the study id, study name, creation timestamp,
 and last update timestamp.
 """
 
+from typing import Any
+
+from lichess_study_indexer.config.constants import (
+    STUDY_ID_LENGTH,
+    STUDY_ID_REGEX,
+)
+
+
 class StudyRecordsSchema:
     """
     Structure (NDJSON):
@@ -51,3 +59,50 @@ class StudyRecordsSchema:
             CREATED_AT: int,
             UPDATED_AT: int,
         }
+
+
+def validate_study_record(record: dict[str, Any]) -> None:
+    if not isinstance(record, dict):
+        raise TypeError(
+            "Study record must be a dict."
+        )
+
+    required_keys = StudyRecordsSchema.Struct.REQUIRED_KEYS
+    optional_keys = StudyRecordsSchema.Struct.OPTIONAL_KEYS
+    all_keys = required_keys | optional_keys
+
+    # Required keys
+    for key in required_keys:
+        if key not in record:
+            raise ValueError(
+                f"Study record missing required key '{key}'."
+            )
+
+    # No unexpected keys
+    for key in record:
+        if key not in all_keys:
+            raise ValueError(
+                f"Unexpected key '{key}' in study record."
+            )
+
+    # Type validation
+    for key, expected_type in (
+        StudyRecordsSchema.Struct.KEY_TYPES.items()
+    ):
+        value = record[key]
+
+        if not isinstance(value, expected_type):
+            raise TypeError(
+                f"Key '{key}' must be of type "
+                f"{expected_type.__name__}, "
+                f"got {type(value).__name__}."
+            )
+
+    study_id = record[StudyRecordsSchema.Struct.ID]
+    if not STUDY_ID_REGEX.match(study_id):
+        raise ValueError(
+            f"Invalid study id '{study_id}'. "
+            f"Study ids must be exactly "
+            f"{STUDY_ID_LENGTH} "
+            f"alphanumeric characters."
+        )
