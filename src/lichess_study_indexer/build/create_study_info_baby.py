@@ -34,8 +34,8 @@ from lichess_study_indexer.config.repositories import (
     write_study_info_baby,
 )
 
-from lichess_study_indexer.config.schema_owned_studies_list import (
-    OwnedStudiesListSchema,
+from lichess_study_indexer.config.schema_study_records import (
+    StudyRecordsSchema,
 )
 
 from lichess_study_indexer.config.schema_auth import (
@@ -237,11 +237,11 @@ def process_owned_study(
         StudyInfoBabySchema.Struct.ID: sid,
         StudyInfoBabySchema.Struct.OWNER: username,
         StudyInfoBabySchema.Struct.NAME: meta[
-            OwnedStudiesListSchema.Struct.NAME],
+            StudyRecordsSchema.Struct.NAME],
         StudyInfoBabySchema.Struct.CREATED_AT: meta[
-            OwnedStudiesListSchema.Struct.CREATED_AT],
+            StudyRecordsSchema.Struct.CREATED_AT],
         StudyInfoBabySchema.Struct.UPDATED_AT: meta[
-            OwnedStudiesListSchema.Struct.UPDATED_AT],
+            StudyRecordsSchema.Struct.UPDATED_AT],
         StudyInfoBabySchema.Struct.VISIBILITY: visibility,
     }
 
@@ -286,11 +286,11 @@ def process_unowned_study(
         StudyInfoBabySchema.Struct.ID: sid,
         StudyInfoBabySchema.Struct.OWNER: "unknown",
         StudyInfoBabySchema.Struct.NAME: meta[
-            OwnedStudiesListSchema.Struct.NAME],
+            StudyRecordsSchema.Struct.NAME],
         StudyInfoBabySchema.Struct.CREATED_AT: meta[
-            OwnedStudiesListSchema.Struct.CREATED_AT],
+            StudyRecordsSchema.Struct.CREATED_AT],
         StudyInfoBabySchema.Struct.UPDATED_AT: meta[
-            OwnedStudiesListSchema.Struct.UPDATED_AT],
+            StudyRecordsSchema.Struct.UPDATED_AT],
         StudyInfoBabySchema.Struct.VISIBILITY: visibility,
     }
 
@@ -311,7 +311,7 @@ def build_outputs() -> None:
 
     owned_list = load_owned_studies_list()
     owned_meta = {
-        obj[OwnedStudiesListSchema.Struct.ID]: obj
+        obj[StudyRecordsSchema.Struct.ID]: obj
         for obj in owned_list
     }
 

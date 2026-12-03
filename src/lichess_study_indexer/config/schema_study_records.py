@@ -1,15 +1,13 @@
 """
-Schema for owned_studies_list.ndjson and owned_public_studies_list.ndjson.
+Schema for study metadata records.
 
 Purpose:
-
-    Contains the owned (or just public) studies for a user, including
-    study ids, study names, creation timestamps, and last updated
-    timestamps supplied by the Lichess API.
+Defines the metadata fields associated with studies,
+including the study id, study name, creation timestamp,
+and last update timestamp.
 """
 
-
-class OwnedStudiesListSchema:
+class StudyRecordsSchema:
     """
     Structure (NDJSON):
         Each line of the NDJSON is a JSON object:

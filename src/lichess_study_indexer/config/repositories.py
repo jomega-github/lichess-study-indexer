@@ -83,8 +83,8 @@ from lichess_study_indexer.config.schema_odds_game_fens import (
     OddsGameFensSchema,
 )
 
-from lichess_study_indexer.config.schema_owned_studies_list import (
-    OwnedStudiesListSchema,
+from lichess_study_indexer.config.schema_study_records import (
+    StudyRecordsSchema,
 )
 
 # ---------------------------------------------------------------------------
@@ -415,7 +415,7 @@ def load_owned_studies_list() -> list[dict[str, Any]]:
 
 def load_owned_study_ids() -> list[str]:
     raw = load_owned_studies_list()
-    return [obj[OwnedStudiesListSchema.Struct.ID] for obj in raw]
+    return [obj[StudyRecordsSchema.Struct.ID] for obj in raw]
 
 
 def load_owned_public_studies_list() -> list[dict[str, Any]]:
@@ -424,7 +424,7 @@ def load_owned_public_studies_list() -> list[dict[str, Any]]:
 
 def load_owned_public_study_ids() -> list[str]:
     raw = load_owned_public_studies_list()
-    return [obj[OwnedStudiesListSchema.Struct.ID] for obj in raw]
+    return [obj[StudyRecordsSchema.Struct.ID] for obj in raw]
 
 
 # ---------------------------------------------------------------------------

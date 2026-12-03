@@ -29,13 +29,8 @@ from lichess_study_indexer.config.schema_studies_list import (
     StudiesListSchema
 )
 
-from lichess_study_indexer.config.constants import (
-    STUDY_ID_LENGTH,
-    STUDY_ID_REGEX
-)
-
-from lichess_study_indexer.config.schema_owned_studies_list import (
-    OwnedStudiesListSchema,
+from lichess_study_indexer.config.schema_study_records import (
+    StudyRecordsSchema,
 )
 
 from lichess_study_indexer.config.repositories import (
@@ -104,7 +99,7 @@ def main() -> None:
                   f"{owned_path}.")
 
             owned = load_owned_studies_list()
-            ids = [obj[OwnedStudiesListSchema.Struct.ID] for obj in owned]
+            ids = [obj[StudyRecordsSchema.Struct.ID] for obj in owned]
 
             if len(ids) == 0:
                 raise RuntimeError(

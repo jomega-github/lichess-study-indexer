@@ -31,8 +31,8 @@ from lichess_study_indexer.config.schema_auth import (
     AuthSchema,
 )
 
-from lichess_study_indexer.config.schema_owned_studies_list import (
-    OwnedStudiesListSchema,
+from lichess_study_indexer.config.schema_study_records import (
+    StudyRecordsSchema,
 )
 
 from lichess_study_indexer.config.constants import (
@@ -57,8 +57,8 @@ def validate_study_record(record: dict[str, Any]) -> None:
             "Study record must be a dict."
         )
 
-    required_keys = OwnedStudiesListSchema.Struct.REQUIRED_KEYS
-    optional_keys = OwnedStudiesListSchema.Struct.OPTIONAL_KEYS
+    required_keys = StudyRecordsSchema.Struct.REQUIRED_KEYS
+    optional_keys = StudyRecordsSchema.Struct.OPTIONAL_KEYS
     all_keys = required_keys | optional_keys
 
     # Required keys
@@ -77,7 +77,7 @@ def validate_study_record(record: dict[str, Any]) -> None:
 
     # Type validation
     for key, expected_type in (
-        OwnedStudiesListSchema.Struct.KEY_TYPES.items()
+        StudyRecordsSchema.Struct.KEY_TYPES.items()
     ):
         value = record[key]
 
@@ -88,7 +88,7 @@ def validate_study_record(record: dict[str, Any]) -> None:
                 f"got {type(value).__name__}."
             )
 
-    study_id = record[OwnedStudiesListSchema.Struct.ID]
+    study_id = record[StudyRecordsSchema.Struct.ID]
     if not STUDY_ID_REGEX.match(study_id):
         raise ValueError(
             f"Invalid study id '{study_id}'. "
