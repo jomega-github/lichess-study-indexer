@@ -27,6 +27,9 @@ class PlayerIdentitySchema:
         - all strings must not contain leading or trailing whitespace.
         - all strings must be non empty.
         - canonical_full: dict[str -> str].
+        - A canonical_full name with a middle initial must have a period.
+        - A variant should not have a bare surname shared by
+          multiple canonical_full names.
         - variants: dict[str -> str], values must be keys in canonical_full.
         - amateurs: list[str].
         - ignore: list[str].

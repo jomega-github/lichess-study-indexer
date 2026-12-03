@@ -36,7 +36,10 @@ class StudyInfoBabySchema:
         - visibility must be one of StudyInfoBabySchema.Visibility.ALLOWED.
         - visibility is a mapping of Lichess's Public, Invite Only, and
           Unlisted. The last two are mapped to PRIVATE, and the first to PUBLIC.
-          visibility has to be derived because Lichess as no API for this.
+          Visibility has to be derived because Lichess as no API for this.
+            * Determined by probing:
+              * Public PGN endpoint -> "PUBLIC"
+              * Auth PGN endpoint -> "PRIVATE"
     """
 
     # ------------------------------------------------------------

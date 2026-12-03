@@ -48,11 +48,11 @@ class PgnBlocksSchema:
     # Struct
     # ------------------------------------------------------------
     class Struct:
-        PGN_TAGS = "pgn_tags"           # a list of pgn tags.
-        COMMENT = "comment"             # all the comments combined.
+        PGN_TAGS = "pgn_tags"           # a list of raw pgn tags.
+        COMMENT = "comment"             # all the *user* comments combined.
         HAS_MOVES = "has_moves"         # true if the chapter has moves.
         IS_ANNOTATED_CHAPTER = "is_annotated_chapter" # true if the chapter is
-                                                      # annotated.
+                                                      # *user* annotated.
         CHAPTER_TYPE = "chapter_type"   # the type of the chapter.
                                         # "game", "game_fragment", "no_moves",
                                         # "odds_game", or Lichess variant name.

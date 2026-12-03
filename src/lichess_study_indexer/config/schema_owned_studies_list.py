@@ -2,9 +2,10 @@
 Schema for owned_studies_list.ndjson and owned_public_studies_list.ndjson.
 
 Purpose:
-    Contains the owned studies for a user, including study ids,
-    study names, creation timestamps, and last updated timestamps
-    supplied by the Lichess API.
+
+    Contains the owned (or just public) studies for a user, including
+    study ids, study names, creation timestamps, and last updated
+    timestamps supplied by the Lichess API.
 """
 
 
