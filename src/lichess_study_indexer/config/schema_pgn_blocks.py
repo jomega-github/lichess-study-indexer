@@ -54,8 +54,7 @@ class PgnBlocksSchema:
         IS_ANNOTATED_CHAPTER = "is_annotated_chapter" # true if the chapter is
                                                       # *user* annotated.
         CHAPTER_TYPE = "chapter_type"   # the type of the chapter.
-                                        # "game", "game_fragment", "no_moves",
-                                        # "odds_game", or Lichess variant name.
+                                        # See chapter_type.py.
         MAINLINE_NORMALIZED = "mainline_normalized"
                                         # the mainline SAN moves normalized.
         MAINLINE_HASH = "mainline_hash" # SHA-1 digest or null if no moves.

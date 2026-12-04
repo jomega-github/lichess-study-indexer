@@ -43,6 +43,9 @@ from lichess_study_indexer.config.schema_player_identity import (
     looks_like_player,
 )
 
+from lichess_study_indexer.config.chapter_type import (
+    ChapterType,
+)
 
 # Constants for local dictionary key access.
 STUDY_TYPE_COUNTS = "study_type_counts"
@@ -414,11 +417,7 @@ def compute_metrics(study_info):
     )
 
     # --- Chapter type counts ---
-    chapter_types = [
-        "Chess960", "Three-check", "Crazyhouse", "King of the Hill",
-        "Antichess", "Atomic", "Horde", "Racing Kings",
-        "no_moves", "odds_game", "game_fragment", "game",
-    ]
+    chapter_types = sorted(ChapterType.DISPLAY_ORDER)
 
     public_chapter_type_counts = {ctype: 0 for ctype in chapter_types}
     private_chapter_type_counts = {ctype: 0 for ctype in chapter_types}

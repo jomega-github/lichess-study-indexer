@@ -55,6 +55,11 @@ from lichess_study_indexer.config.schema_pgn_tag import (
     PgnTagSchema,
 )
 
+from lichess_study_indexer.config.chapter_type import (
+    ChapterType,
+)
+
+
 # Type alias.
 IndexEntry = tuple[str, str, Optional[str]]
 
@@ -209,29 +214,17 @@ def determine_prefix(
 ) -> Optional[str]:
     ctype = chapter[StudyInfoConceptsSchema.ChapterStruct.CHAPTER_TYPE]
 
-    prefix_map = {
-        "game": "Game",
-        "game_fragment": "Game fragment",
-        "odds_game": "Odds game",
-        "Chess960": "Chess960",
-        "Atomic": "Atomic",
-        "Crazyhouse": "Crazyhouse",
-        "Three-check": "Three-check",
-        "King of the Hill": "King of the Hill",
-        "Antichess": "Antichess",
-        "Horde": "Horde",
-        "Racing Kings": "Racing Kings",
-        "no_moves": None,
-    }
-
-    prefix = prefix_map.get(ctype)
+    prefix = ChapterType.DISPLAY_PREFIX.get(ctype)
     if prefix is None:
         return None
 
     annotated = chapter[
         StudyInfoConceptsSchema.ChapterStruct.IS_ANNOTATED_CHAPTER
     ]
-    if annotated and prefix in ("Game", "Game fragment"):
+    if annotated and ctype in (
+            ChapterType.GAME,
+            ChapterType.GAME_FRAGMENT,
+    ):
         prefix = prefix + "*"
 
     return prefix

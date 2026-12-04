@@ -34,9 +34,14 @@ from lichess_study_indexer.config.schema_odds_game_fens import (
     OddsGameFensSchema
 )
 
+from lichess_study_indexer.config.chapter_type import (
+    ChapterType,
+)
+
 # ---------------------------------------------------------------------------
 # Constants
 # ---------------------------------------------------------------------------
+
 
 DEBUG_DUMP = False
 
@@ -178,14 +183,14 @@ def determine_chapter_type(
         odds_fens: set,
 ) -> str:
     if not has_moves:
-        return "no_moves"
+        return ChapterType.NO_MOVES
     if setup == "1" and fen and fen in odds_fens:
-        return "odds_game"
+        return ChapterType.ODDS_GAME
     if variant in LICHESS_VARIANTS:
         return variant
     if setup == "1":
-        return "game_fragment"
-    return "game"
+        return ChapterType.GAME_FRAGMENT
+    return ChapterType.GAME
 
 
 @dataclass
