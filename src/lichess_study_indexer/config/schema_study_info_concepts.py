@@ -9,25 +9,87 @@ Purpose:
 
 class StudyInfoConceptsSchema:
     """
-    Schema for study_info_concepts.json.
-
-    Top-level structure:
-        {
-            "studies": [
-                {
-                    "id",
-                    "name",
-                    "createdAt",
-                    "updatedAt",
-                    "owner",
-                    "visibility",
-                    "is_annotated_study",
-                    "is_wip_study",
-                    "study_type",
-                    "is_clone_study",
-                    "chapters"
-                },
-                ...
+    Structure:
+      {
+        "studies": [
+          {
+            "id": "MNnC56w2",
+            "name": "A First Book of Morphy: 1-60: Frisco Del Rosario",
+            "owner": "jomega",
+            "createdAt": 1598560719723,
+            "updatedAt": 1791147542693,
+            "visibility": "PUBLIC",
+            "is_annotated_study": true,
+            "is_wip_study": false,
+            "study_type": "book",
+            "is_clone_study": false,
+            "chapters": [
+              {
+                "Event": "Birmingham sim",
+                "Site": "Birmingham",
+                "Date": "1858.??.??",
+                "White": "Morphy, Paul",
+                "Black": "Carr, J.",
+                "Result": "1-0",
+                "Annotator": "Game 1",
+                "Variant": "Standard",
+                "ECO": "B00",
+                "Opening": "Carr Defense",
+                "StudyName": "A First Book of Morphy: 1-60: Frisco Del Rosario",
+                "ChapterName": "Morphy, Paul - Carr, J.",
+                "ChapterURL": "https://lichess.org/study/MNnC56w2/Nz4h4QaM",
+                "Orientation": "white",
+                "BlackCountry": "",
+                "BlackElo": "",
+                "BlackFideId": "",
+                "BlackTeam": "",
+                "BlackTitle": "",
+                "Board": "",
+                "ChapterMode": "",
+                "FEN": "",
+                "Round": "",
+                "SetUp": "",
+                "Termination": "",
+                "TimeControl": "",
+                "UTCDate": "",
+                "UTCTime": "",
+                "WhiteCountry": "",
+                "WhiteElo": "",
+                "WhiteFideId": "",
+                "WhiteTeam": "",
+                "WhiteTitle": "",
+                "nonoccuring_pgn_tags": [
+                  "BlackCountry",
+                  "BlackElo",
+                  "BlackFideId",
+                  "BlackTeam",
+                  "BlackTitle",
+                  "Board",
+                  "ChapterMode",
+                  "FEN",
+                  "Round",
+                  "SetUp",
+                  "Termination",
+                  "TimeControl",
+                  "UTCDate",
+                  "UTCTime",
+                  "WhiteCountry",
+                  "WhiteElo",
+                  "WhiteFideId",
+                  "WhiteTeam",
+                  "WhiteTitle"
+                ],
+                "chapter_number": 1,
+                "pgn_block_index": 59,
+                "comment": "[Last Modified: 1/21/2021] - 1-0 White wins by checkmate.",
+                "has_moves": true,
+                "is_annotated_chapter": true,
+                "chapter_type": "game",
+                "mainline_normalized": "e4 h6 d4 a5 Bd3 b6 Ne2 e6 O-O Ba6 c4 Nf6 e5 Nh7 f4 Be7 Ng3 d5 Qg4 O-O Nh5 g5 fxg5 hxg5 Bxh7+ Kh8 Nf6 dxc4 Bc2 Qxd4+ Qxd4 Bc5 Qxc5 bxc5 Bxg5 Nc6 Rf3 Kg7 Bh6+ Kxh6 Rh3+ Kg5 Rh5+ Kf4 Kf2 Rg8 g3+ Rxg3 hxg3#",
+                "mainline_hash": "4b4840d5910a173325ba997565b98ac48c2d1b93"
+                "alias_hits": []
+              },
+              ...
             ]
         }
 

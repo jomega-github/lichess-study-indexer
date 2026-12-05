@@ -8,8 +8,6 @@ Purpose:
 
 class OddsGameFensSchema:
     """
-    Schema for odds_game_fens.json.
-
     Structure:
 
         {

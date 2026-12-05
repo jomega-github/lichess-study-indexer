@@ -11,23 +11,45 @@ Purpose:
 
 class StudyClassificationSchema:
     """
-    Schema for study_classification.json.
-
     Structure:
 
         {
-            "book_titles": [str],
-            "instructional_prefixes": [str],
-            "opening_prefixes": [str],
-            "opening_regexes": [str],
+            "book_titles":
+            [
+                "Logical Chess Move by Move",
+                "Three Hundred Chess Games",
+                "Masters of the Chessboard",
+                ...
+            ]
+            "instructional_prefixes":
+            [
+                "Beginner",
+                "Intermediate",
+                "Advanced",
+                "Practice",
+                ...
+            ]
+            "opening_prefixes":
+            [
+                "Colle",
+                "Colle Practice",
+                "An Opening Book for the Colle",
+                ...
+            ]
+            "opening_regexes":
+            [
+                "^eco\\s+[a-e]\\d{2}-[a-e]\\d{2}$",
+                ...
+            ]
+
             "study_rules": {
-                "wip_markers": [str],
-                "clone_prefix": str,
+                "wip_markers": ["WIP"],
+                "clone_prefix": "CLONE:",
                 "study_type_labels": {
-                    "book": str,
-                    "opening": str,
-                    "instructional": str,
-                    "other": str
+                    "book": "book",
+                    "opening": "opening",
+                    "instructional": "instructional",
+                    "other": "other"
                 }
             }
         }

@@ -9,16 +9,41 @@ Purpose:
 
 class PlayerIdentitySchema:
     """
-    Schema for player_identity.json.
-
     Structure:
 
         {
             "names": {
-                "canonical_full",
-                "variants",
-                "amateurs",
-                "ignore"
+                "canonical_full": {
+                    "Aagaard, Jacob": "Jacob Aagaard",
+                    "Adams, Michael": "Michael Adams",
+                    "Ader Hausman, Walter": "Walter Ader Hausman",
+                    "Adorjan, Andras": "Andras Adorjan",
+                    ...
+                }
+                "variants": {
+                    "Dadian, de Mingrelie": "Dadian, Andrei",
+                    "Dadian of Mingrelie": "Dadian, Andrei",
+                    "Prince Dadian": "Dadian, Andrei",
+                    "Andrei Dadian": "Dadian, Andrei",
+                    "Dadian, A.": "Dadian, Andrei",
+                    ...
+                }
+                "amateurs": [
+                    "Duke Karl / Count Isouard",
+                    "Eckart / Kuerschner",
+                    "Irion / Kuerschner",
+                    "Arnold",
+                    "Awet",
+                    "Belsitzmann",
+                    ...
+                ]
+                "ignore": [ 
+                    "009ngl",
+                    "03Tarun_04",
+                    "19Francisco57",
+                    "1Karim_fouad",
+                    ...
+                ]
             }
         }
 

@@ -9,34 +9,24 @@ Purpose:
 
 class LichessOpeningsSchema:
     """
-    Schema for lichess_openings.json.
-
     {
-        "<opening key>": [
+        "A00 Barnes Opening: Gedult Gambit": [
             {
-                "eco": str,
-                "name": str,
-                "moves": str,
+                "eco": "A00",
+                "name": "Barnes Opening: Gedult Gambit",
+                "moves": "f3 d5 e4 g6 d4 dxe4 c3"
+            },
+            {
+                "eco": "A00",
+                "name": "Barnes Opening: Gedult Gambit",
+                "moves": "f3 f5 e4 fxe4 Nc3"
             }
+        ],
         ...
-        ]
     }
 
-    where <opening key> is typically:
-
+    <opening key> is typically:
         "<eco> <name>"
-
-    Example:
-
-        {
-            "A00 Amar Opening": [
-                {
-                    "eco": "A00",
-                    "name": "Amar Opening",
-                    "moves": "Nh3"
-                }
-            ]
-        }
     """
 
     class EntryStruct:

@@ -10,8 +10,6 @@ import re
 
 class AuthSchema:
     """
-    Schema for auth.json
-
     Structure:
 
         {

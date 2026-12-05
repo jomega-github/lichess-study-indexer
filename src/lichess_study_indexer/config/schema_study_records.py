@@ -18,12 +18,13 @@ from lichess_study_indexer.config.constants import (
 class StudyRecordsSchema:
     """
     Structure (NDJSON):
+
         Each line of the NDJSON is a JSON object:
             {
-                "id",
-                "name",
-                "createdAt",
-                "updatedAt"
+                "id": "MNnC56w2",
+                "name": "A First Book of Morphy: 1-60: Frisco Del Rosario",
+                "createdAt": 1598560719723,
+                "updatedAt": 1791147542693,
             }
 
     Invariants:

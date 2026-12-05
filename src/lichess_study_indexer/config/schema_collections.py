@@ -9,6 +9,7 @@ Purpose:
 class CollectionsSchema:
     """
     Structure:
+
         {
             "collection_types": [
                 {
@@ -28,10 +29,10 @@ class CollectionsSchema:
 
            "collections": [
                {
-                   "collection_name",
-                   "type",
-                   "study_ids",
-                   "comment"
+                   "collection_name": "My Studies",
+                   "type": "collection",
+                   "study_ids": [aaaaaa, bbbbbb, ...],
+                   "comment": null
                },
                ...
            ]

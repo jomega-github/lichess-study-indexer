@@ -9,19 +9,17 @@ Purpose:
 
 class StudyInfoBabySchema:
     """
-    Schema for study_info_baby.json.
-
     Structure:
 
         {
             "studies": [
                 {
-                    "id",
-                    "name",
-                    "createdAt",
-                    "updatedAt",
-                    "owner",
-                    "visibility"
+                    "id": "MNnC56w2",
+                    "owner": "jomega",
+                    "name": "A First Book of Morphy: 1-60: Frisco Del Rosario",
+                    "createdAt": 1598560719723,
+                    "updatedAt": 1791147542693,
+                    "visibility": "PUBLIC"
                 },
                 ...
             ]

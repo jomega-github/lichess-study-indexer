@@ -9,8 +9,6 @@ Purpose:
 
 class DeadStudiesSchema:
     """
-    Schema for dead_studies.json.
-
     Structure:
 
         {

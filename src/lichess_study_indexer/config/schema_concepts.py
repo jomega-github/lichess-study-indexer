@@ -10,20 +10,20 @@ import re
 
 class ConceptsSchema:
     """
-    Schema for concepts.json.
-
     Structure:
 
         {
             "concepts": [
                 {
-                    "name",
-                    "type",
-                    "group",
-                    "alias_hit_label",
-                    "definition",
-                    "aliases"
-                }
+                    "name": "Fork",
+                    "type": "normal",
+                    "group": "Named Tactical Pattern",
+                    "alias_hit_label": "Tactical Morif",
+                    "definition": 
+          "A tactic where one piece attacks two or more targets simultaneously."
+                    "aliases": ["fork", "forkable", "forked", "forking", "forks",
+                                "fork trick"]
+                },
                 ...
             ]
         }
