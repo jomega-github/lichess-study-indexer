@@ -34,7 +34,7 @@ from lichess_study_indexer.config.validation import (
     validate_type,
     validate_top_level_key,
     validate_string_list,
-    validate_studies_list,
+    validate_studies_ids,
 )
 
 
@@ -69,7 +69,7 @@ def main() -> None:
         root = load_dead_studies()
 
         dead_studies = validate_structure(root, path)
-        validate_studies_list(dead_studies, path)
+        validate_studies_ids(dead_studies, "dead studies", path)
 
         print(f"{path} validation passed.")
 

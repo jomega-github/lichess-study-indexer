@@ -43,7 +43,8 @@ from lichess_study_indexer.config.schema_auth import (
 )
 
 from lichess_study_indexer.config.schema_studies_list import (
-    StudiesListSchema
+    StudiesListSchema,
+    extract_study_ids,
 )
 
 from lichess_study_indexer.config.visibility import (
@@ -322,7 +323,8 @@ def build_outputs() -> None:
     owned_ids = set(owned_meta.keys())
     public_ids = set(load_owned_public_study_ids())
     dead_ids = set(load_dead_studies())
-    requested_ids = load_studies_list()[StudiesListSchema.TopLevel.KEY]
+    requested_study_records = load_studies_list()[StudiesListSchema.TopLevel.KEY]
+    requested_ids = extract_study_ids(requested_study_records)
 
     merged: list[dict[str, Any]] = []
     pgn_output: list[str] = []

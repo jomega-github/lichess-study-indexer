@@ -44,8 +44,8 @@ from lichess_study_indexer.config.repositories import (
 from lichess_study_indexer.config.validation import (
     validate_type,
     validate_top_level_key,
-    validate_string_list,
-    validate_studies_list,
+    validate_list_of_objects,
+    validate_study_records,
 )
 
 
@@ -62,9 +62,12 @@ def validate_structure(
         path,
     )
 
-    validate_string_list(
+    validate_list_of_objects(
         studies_list,
-        "study list",
+        StudiesListSchema.Struct.REQUIRED_KEYS,
+        StudiesListSchema.Struct.OPTIONAL_KEYS,
+        StudiesListSchema.Struct.KEY_TYPES,
+        "studies list",
         path,
     )
 
@@ -72,15 +75,28 @@ def validate_structure(
 
 
 def validate_invariants(
-        studies: list[str],
-        path: Path
+        studies: list[dict[str, Any]],
+        path: Path,
 ) -> None:
+    if not studies:
+        raise ValueError(
+            f"In {path}, at least one study is required."
+        )
+
     seen = set()
 
-    for s in studies:
-        if s in seen:
-            raise RuntimeError(f"In {path}, duplicate study ID '{s}' found.")
-        seen.add(s)
+    for study in studies:
+        study_id = study[
+            StudiesListSchema.Struct.STUDY_ID
+        ]
+
+        if study_id in seen:
+            raise RuntimeError(
+                f"In {path}, duplicate study ID "
+                f"'{study_id}' found."
+            )
+
+        seen.add(study_id)
 
 
 def main() -> None:
@@ -99,15 +115,18 @@ def main() -> None:
                   f"{owned_path}.")
 
             owned = load_owned_studies_list()
-            ids = [obj[StudyRecordsSchema.Struct.ID] for obj in owned]
 
-            if len(ids) == 0:
-                raise RuntimeError(
-                    f"{owned_path} contains no studies. "
-                    f"Cannot create {studies_list_file}"
-                )
+            studies = [
+                {
+                    StudiesListSchema.Struct.STUDY_ID:
+                    obj[StudyRecordsSchema.Struct.ID]
+                }
+                for obj in owned
+            ]
 
-            data = {StudiesListSchema.TopLevel.KEY: ids}
+            data = {
+                StudiesListSchema.TopLevel.KEY: studies
+            }
 
             write_studies_list(data)
 
@@ -121,7 +140,7 @@ def main() -> None:
         root = load_studies_list()
 
         studies = validate_structure(root, path)
-        validate_studies_list(studies, path)
+        validate_study_records(studies, "studies", path)
         validate_invariants(studies, path)
 
         print(f"{path} is valid.")

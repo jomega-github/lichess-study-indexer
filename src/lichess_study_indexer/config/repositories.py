@@ -469,11 +469,14 @@ def write_lichess_openings(data: dict[str, list[dict[str, Any]]]) -> None:
 def write_opening_epd_map(data: dict[str, str]) -> None:
     write_json(opening_epd_map_path(), data)
 
+
 def write_collections(data: dict[str, Any]) -> None:
     write_json(collections_path(), data)
 
+
 def write_studies_list(data: dict[str, list[str]]) -> None:
     write_json(studies_list_path(), data)
+
 
 def write_study_info_baby(data: list[dict[str, Any]]) -> None:
     write_json(study_info_baby_path(), data)

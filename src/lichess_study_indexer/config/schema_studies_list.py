@@ -2,8 +2,11 @@
 Schema for studies_list.json.
 
 Purpose:
-    Defines the list of studies that the user wants indexed.
+    Defines the list of studies that the user wants indexed, along
+    with each study's owner.
 """
+
+from typing import Any
 
 
 class StudiesListSchema:
@@ -12,19 +15,58 @@ class StudiesListSchema:
 
     Structure:
         {
-            "studies": [ "abcdefgh", "ijklmnop", ... ]
+            "studies": [
+                {
+                    "study_id": "abcdefgh",
+                    "owner": "the_owner",
+                },
+                {
+                    "study_id": "ijklmnop",
+                },
+                ...
+            ]
         }
 
     Invariants:
         - top-level key must exist.
-        - value of top-level key must be a list of study ids.
-        - list must be non-empty.
-        - all study ids must not contain leading or trailing whitespace.
-        - each item must match regex STUDY_ID_REGEX in constants.py.
-        - no duplicates.
+        - value of top-level key must be a list.
+        - There must be at least one study.
+        - all strings must not contain leading or trailing whitespace.
+        - all string values must be non-empty.
+        - each study id must match regex STUDY_ID_REGEX in constants.py.
+        - study_id values must be unique.
         - no other top-level keys allowed.
     """
 
     class TopLevel:
         KEY = "studies"
         VALUE_TYPE = list
+
+    class Struct:
+        STUDY_ID = "study_id"
+        OWNER = "owner"
+
+        # Required keys
+        REQUIRED_KEYS =  {
+            STUDY_ID,
+        }
+
+        # Optional keys
+        OPTIONAL_KEYS = {
+            OWNER,
+        }
+
+        # Expected Python types
+        KEY_TYPES = {
+            STUDY_ID: str,
+            OWNER: str,
+        }
+
+
+def extract_study_ids(
+        studies: list[dict[str, Any]],
+) -> list[str]:
+    return [
+        study[StudiesListSchema.Struct.STUDY_ID]
+        for study in studies
+    ]
