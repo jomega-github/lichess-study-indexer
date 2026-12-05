@@ -30,11 +30,6 @@ from lichess_study_indexer.config.schema_dead_studies import (
     DeadStudiesSchema,
 )
 
-from lichess_study_indexer.config.constants import (
-    STUDY_ID_LENGTH,
-    STUDY_ID_REGEX,
-)
-
 from lichess_study_indexer.config.validation import (
     validate_type,
     validate_top_level_key,
