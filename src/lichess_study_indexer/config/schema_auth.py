@@ -16,8 +16,8 @@ class AuthSchema:
 
         {
             "auth": {
-                "username",
-                "api_token"
+                "username": "my_username",
+                "api_token": "my_api_token"
             }
         }
 
