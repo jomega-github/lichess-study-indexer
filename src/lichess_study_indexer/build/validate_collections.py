@@ -50,7 +50,7 @@ from lichess_study_indexer.config.validation import (
 )
 
 
-def validate_structure(root: dict[str, Any], path: Path) -> None:
+def validate_structure(root: Any, path: Path) -> None:
     validate_type(root, dict, "root object", path)
 
     validate_keys(
