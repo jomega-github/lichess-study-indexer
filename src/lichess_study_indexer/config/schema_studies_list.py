@@ -36,6 +36,12 @@ class StudiesListSchema:
         - each study id must match regex STUDY_ID_REGEX in constants.py.
         - study_id values must be unique.
         - no other top-level keys allowed.
+        - owner (optional)
+          If omitted, the study is assumed to be owned by USERNAME.
+          If present, owner specifies the study owner.
+          Ownership is user-supplied metadata and is not validated
+          against Lichess because no authoritative API is available
+          for all study visibility cases.
     """
 
     class TopLevel:
