@@ -51,7 +51,7 @@ from lichess_study_indexer.build.opening_classifier_epd import (
     classify_opening_epd
 )
 
-from lichess_study_indexer.config.schema_pgn_tag import (
+from lichess_study_indexer.config.pgn_tag import (
     PgnTagSchema,
 )
 

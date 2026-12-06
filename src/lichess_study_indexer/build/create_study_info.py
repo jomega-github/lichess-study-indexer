@@ -29,7 +29,7 @@ from lichess_study_indexer.config.schema_auth import (
     AuthSchema,
 )
 
-from lichess_study_indexer.config.schema_pgn_tag import (
+from lichess_study_indexer.config.pgn_tag import (
     PgnTagSchema,
 )
 

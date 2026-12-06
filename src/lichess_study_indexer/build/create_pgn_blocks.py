@@ -39,7 +39,7 @@ from lichess_study_indexer.config.chapter_type import (
     ChapterType,
 )
 
-from lichess_study_indexer.config.schema_pgn_tag import (
+from lichess_study_indexer.config.pgn_tag import (
     PgnTagSchema,
 )
 

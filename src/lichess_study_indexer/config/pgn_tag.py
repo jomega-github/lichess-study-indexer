@@ -1,5 +1,5 @@
 """
-Schema for PGN tags.
+PGN tag definitions.
 
 Purpose:
     Defines the PGN tags interpreted by the References Project.
