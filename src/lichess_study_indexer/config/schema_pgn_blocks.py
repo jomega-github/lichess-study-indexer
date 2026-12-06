@@ -34,7 +34,12 @@ class PgnBlocksSchema:
                     "has_moves": true,
                     "is_annotated_chapter": false,
                     "chapter_type": "game",
-                    "mainline_normalized": "e4 h6 d4 a5 Bd3 b6 Ne2 e6 O-O Ba6 c4 Nf6 e5 Nh7 f4 Be7 Ng3 d5 Qg4 O-O Nh5 g5 fxg5 hxg5 Bxh7+ Kh8 Nf6 dxc4 Bc2 Qxd4+ Qxd4 Bc5 Qxc5 bxc5 Bxg5 Nc6 Rf3 Kg7 Bh6+ Kxh6 Rh3+ Kg5 Rh5+ Kf4 Kf2 Rg8 g3+ Rxg3 hxg3#",
+                    "mainline_normalized": "e4 h6 d4 a5 Bd3 b6 Ne2 e6 O-O Ba6
+                                            c4 Nf6 e5 Nh7 f4 Be7 Ng3 d5 Qg4 O-O
+                                            Nh5 g5 fxg5 hxg5 Bxh7+ Kh8 Nf6 dxc4
+                                            Bc2 Qxd4+ Qxd4 Bc5 Qxc5 bxc5 Bxg5
+                                            Nc6 Rf3 Kg7 Bh6+ Kxh6 Rh3+ Kg5 Rh5+
+                                            Kf4 Kf2 Rg8 g3+ Rxg3 hxg3#",
                     "mainline_hash": "4b4840d5910a173325ba997565b98ac48c2d1b93"
                 },
                 ...
@@ -96,3 +101,13 @@ class PgnBlocksSchema:
 
         # Per-item type for pgn_tags
         PGN_TAG_ITEM_TYPE = str
+
+
+def extract_tag_fields(tag_lines: list[str]) -> dict[str, str]:
+    fields: dict[str, str] = {}
+    for line in tag_lines:
+        inner = line.strip()[1:-1]
+        key, val = inner.split(" ", 1)
+        val = val.strip().strip('"')
+        fields[key] = val
+    return fields
