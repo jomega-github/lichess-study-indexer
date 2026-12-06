@@ -34,19 +34,20 @@ from lichess_study_indexer.config.schema_pgn_tag import (
 )
 
 from lichess_study_indexer.config.schema_pgn_blocks import (
-    PgnBlocksSchema
+    PgnBlocksSchema,
+    extract_tag_fields,
 )
 
 from lichess_study_indexer.config.schema_study_info_baby import (
-    StudyInfoBabySchema
+    StudyInfoBabySchema,
 )
 
 from lichess_study_indexer.config.schema_study_info import (
-    StudyInfoSchema
+    StudyInfoSchema,
 )
 
 from lichess_study_indexer.config.schema_study_classification import (
-    StudyClassificationSchema
+    StudyClassificationSchema,
 )
 
 
@@ -66,16 +67,6 @@ def dbg(*args):
             # Fallback for Windows console
             safe = [ascii(a) for a in args]
             print(*safe)
-
-
-def extract_tag_fields(tag_lines: list[str]) -> list[tuple]:
-    fields = []
-    for line in tag_lines:
-        inner = line.strip()[1:-1]
-        key, val = inner.split(" ", 1)
-        val = val.strip().strip('"')
-        fields.append((key, val))
-    return fields
 
 
 def extract_study_id_from_url(url: str) -> str:
@@ -222,7 +213,7 @@ def build_chapters_by_study(
         tag_fields = extract_tag_fields(block[PgnBlocksSchema.Struct.PGN_TAGS])
 
         chapter_url = None
-        for key, val in tag_fields:
+        for key, val in tag_fields.items():
             if key == PgnTagSchema.Tag.CHAPTERURL:
                 chapter_url = val
                 break
@@ -246,12 +237,12 @@ def build_chapters_by_study(
         # Complicated by Lichess setting "Event" if it was not set in
         # the original chapter on Lichess!
         # Pass 1: Copy all tags.
-        for key, val in tag_fields:
+        for key, val in tag_fields.items():
             chapter_dict[key] = val
 
         # Pass 2: Determine which tags actually occurred.
         occurring_tags = set()
-        for key, val in tag_fields:
+        for key, val in tag_fields.items():
             if (
                     key == PgnTagSchema.Tag.EVENT
                     and is_lichess_generated_event(chapter_dict)
