@@ -21,6 +21,7 @@ lichess_study_indexer = [
 [tool.pylint.messages_control]
 disable = [
     "missing-function-docstring",
+    "duplicate-code",
 ]
 
 [project.scripts]
