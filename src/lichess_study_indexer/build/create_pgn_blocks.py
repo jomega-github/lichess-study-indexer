@@ -27,7 +27,8 @@ from lichess_study_indexer.config.repositories import (
 )
 
 from lichess_study_indexer.config.schema_pgn_blocks import (
-    PgnBlocksSchema
+    PgnBlocksSchema,
+    extract_tag_fields,
 )
 
 from lichess_study_indexer.config.schema_odds_game_fens import (
@@ -36,6 +37,10 @@ from lichess_study_indexer.config.schema_odds_game_fens import (
 
 from lichess_study_indexer.config.chapter_type import (
     ChapterType,
+)
+
+from lichess_study_indexer.config.schema_pgn_tag import (
+    PgnTagSchema,
 )
 
 # ---------------------------------------------------------------------------
@@ -47,16 +52,14 @@ DEBUG_DUMP = False
 
 RESULT_TOKENS = {"1-0", "0-1", "1/2-1/2", "*"}
 
-LICHESS_VARIANTS = {
-    "Chess960",
-    "Three-check",
-    "Crazyhouse",
-    "King of the Hill",
-    "Antichess",
-    "Atomic",
-    "Horde",
-    "Racing Kings",
-}
+RESULT_PATTERN = "|".join(
+    re.escape(token)
+    for token in sorted(
+        RESULT_TOKENS,
+        key=len,
+        reverse=True,
+    )
+)
 
 COMMAND_PATTERNS = [
     # Win/Draw commands
@@ -97,19 +100,9 @@ def dbg(*args):
             print(*safe)
 
 
-def extract_tag_fields(tag_lines: list[str]) -> dict[str, str]:
-    fields: dict[str, str] = {}
-    for line in tag_lines:
-        inner = line.strip()[1:-1]
-        key, val = inner.split(" ", 1)
-        val = val.strip().strip('"')
-        fields[key] = val
-    return fields
-
-
 def is_pure_termination_comment(c: str) -> bool:
     return bool(re.match(
-        r"^\s*(1-0|0-1|1/2-1/2|\*)\s*"
+        rf"^\s*(?:{RESULT_PATTERN})\s*"
         r"(Black resigns\.?|White resigns\.?|Draw agreed\.?|Game drawn\.?|Stalemate\.?)?\s*$",
         c.strip(),
         flags=re.IGNORECASE
@@ -150,12 +143,13 @@ def clean_comment(comment: str) -> str:
     # Remove [RYCW ...] and similar bracketed codes
     # comment = re.sub(r"\[[A-Za-z]{3,}\b.*?\]", " ", comment)
 
-    # Remove separator dashes.
+    # Remove separator dashes. This is the dash that separates the
+    # moves from initial comments.
     comment = re.sub(r"\s+-\s+", " ", comment)
 
     # Remove termination string.
     comment = re.sub(
-        r"^\s*(?:1-0|0-1|1/2-1/2|\*).*$",
+        rf"^\s*(?:{RESULT_PATTERN}).*$",
         " ",
         comment,
         flags=re.IGNORECASE,
@@ -194,7 +188,7 @@ def determine_chapter_type(
         return ChapterType.NO_MOVES
     if setup == "1" and fen and fen in odds_fens:
         return ChapterType.ODDS_GAME
-    if variant in LICHESS_VARIANTS:
+    if variant in ChapterType.LICHESS_VARIANTS:
         return variant
     if setup == "1":
         return ChapterType.GAME_FRAGMENT
@@ -344,10 +338,10 @@ def build_mainline_hash(
         return None
 
     # Build identity string from tags + mainline
-    white = tag_fields.get("White", "")
-    black = tag_fields.get("Black", "")
-    site = tag_fields.get("Site", "")
-    date = tag_fields.get("Date", "")
+    white = tag_fields.get(PgnTagSchema.Tag.WHITE, "")
+    black = tag_fields.get(PgnTagSchema.Tag.BLACK, "")
+    site = tag_fields.get(PgnTagSchema.Tag.SITE, "")
+    date = tag_fields.get(PgnTagSchema.Tag.DATE, "")
 
     identity = (
         f"{white}|"
@@ -483,9 +477,9 @@ def parse_blocks(lines: list[str], odds_fens: set) -> list[dict[str, Any]]:
         annotated = is_annotated_chapter(collapsed)
         chapter_type = determine_chapter_type(
             has_moves,
-            tag_fields.get("SetUp", ""),
-            tag_fields.get("FEN", ""),
-            tag_fields.get("Variant", ""),
+            tag_fields.get(PgnTagSchema.Tag.SETUP, ""),
+            tag_fields.get(PgnTagSchema.Tag.FEN, ""),
+            tag_fields.get(PgnTagSchema.Tag.VARIANT, ""),
             odds_fens,
         )
 
