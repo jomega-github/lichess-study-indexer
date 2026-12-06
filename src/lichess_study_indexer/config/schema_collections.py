@@ -26,7 +26,6 @@ class CollectionsSchema:
                 },
                 ...
             ],
-
            "collections": [
                {
                    "collection_name": "My Studies",
