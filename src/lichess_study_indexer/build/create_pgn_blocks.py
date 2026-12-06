@@ -151,7 +151,15 @@ def clean_comment(comment: str) -> str:
     # comment = re.sub(r"\[[A-Za-z]{3,}\b.*?\]", " ", comment)
 
     # Remove separator dashes.
-    comment = re.sub(r"\s*-\s*", " ", comment)
+    comment = re.sub(r"\s+-\s+", " ", comment)
+
+    # Remove termination string.
+    comment = re.sub(
+        r"^\s*(?:1-0|0-1|1/2-1/2|\*).*$",
+        " ",
+        comment,
+        flags=re.IGNORECASE,
+    )
 
     # Collapse whitespace
     comment = re.sub(r"\s+", " ", comment).strip()
