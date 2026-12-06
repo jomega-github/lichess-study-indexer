@@ -31,7 +31,7 @@ reference documents generated from those files.
 
 ## Requirements
 
-- Python 3.x
+- Python 3.9 or later.
 - A shell capable of running Python commands (PowerShell, Command Prompt,etc.)
 
 ## Installation
