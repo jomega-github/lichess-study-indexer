@@ -24,22 +24,57 @@ The project provides tooling for:
 - Producing study and concept metrics.
 - Creating glossary, table-of-contents, concept-index, player-index,
   and opening-index outputs.
+- Producing validated JSON outputs suitable for further analysis.
+
+The primary outputs of the pipeline are validated JSON files and
+reference documents generated from those files.
+
+## Requirements
+
+- Python 3.x
+- A shell capable of running Python commands (PowerShell, Command Prompt,etc.)
 
 ## Installation
 
+Clone the repository:
+
+```bash
+git clone https://github.com/yourname/lichess-study-indexer.git
+cd lichess-study-indexer
+```
+
+Install the package:
 ```bash
 pip install -e .
 ```
 
-## Project Structure
+## Workspace Requirements
+
+The workspace directory must be created outside of the cloned
+`lichess-study-indexer` repository.
+
+Pipeline commands will refuse to run from within the package
+directory tree.
+
+Example:
 
 ```text
-src/lichess_study_indexer/
-    build/              Build and processing commands.
-    config/             Configuration files, schemas, and validation utilities.
-    config_templates/   Template configuration files.
+C:\Projects\
+├── lichess-study-indexer\
+└── workspace\
+```
 
-scripts/                Command wrappers.
+## Quick Start
+
+```bash
+cd workspace
+initialize_workspace
+```
+
+Edit `config/auth.json` and provide your Lichess username and API token.
+
+```bash
+build_verify
 ```
 
 ## Design Principles
@@ -54,8 +89,9 @@ The project is built around several core principles:
 
 ## Status
 
-This repository should be considered experimental software intended
-for use by the project author and early testers.
+This project is intended for the project author and early testers.
+
+It should not yet be considered production-ready software.
 
 Documentation, testing, packaging, and workflow automation are still
 evolving.
