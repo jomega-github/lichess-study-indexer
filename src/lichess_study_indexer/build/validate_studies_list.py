@@ -45,7 +45,7 @@ from lichess_study_indexer.config.validation import (
     validate_type,
     validate_top_level_key,
     validate_list_of_objects,
-    validate_study_records,
+    validate_studies_list_entries,
 )
 
 
@@ -140,7 +140,7 @@ def main() -> None:
         root = load_studies_list()
 
         studies = validate_structure(root, path)
-        validate_study_records(studies, "studies", path)
+        validate_studies_list_entries(studies, "studies", path)
         validate_invariants(studies, path)
 
         print(f"{path} is valid.")

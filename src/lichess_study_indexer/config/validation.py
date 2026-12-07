@@ -207,7 +207,7 @@ def validate_studies_ids(
         )
 
 
-def validate_study_record(
+def validate_studies_list_entry(
         study: dict[str, Any],
         description: str,
         path: Path,
@@ -233,7 +233,7 @@ def validate_study_record(
         )
 
 
-def validate_study_records(
+def validate_studies_list_entries(
         studies: list[dict[str, Any]],
         description: str,
         path: Path,
@@ -246,7 +246,7 @@ def validate_study_records(
     )
 
     for index, study in enumerate(studies):
-        validate_study_record(
+        validate_studies_list_entry(
             study,
             f"{description}[{index}]",
             path,
