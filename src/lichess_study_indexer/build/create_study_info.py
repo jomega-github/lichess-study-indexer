@@ -10,6 +10,7 @@ representation.
 """
 
 import re
+from pathlib import Path
 from typing import Any
 
 from lichess_study_indexer.config.workspace import (
@@ -23,6 +24,7 @@ from lichess_study_indexer.config.repositories import (
     load_study_info_baby,
     study_info_path,
     write_study_info,
+    pgn_blocks_path,
 )
 
 from lichess_study_indexer.config.schema_auth import (
@@ -69,12 +71,12 @@ def dbg(*args):
             print(*safe)
 
 
-def extract_study_id_from_url(url: str) -> str:
+def extract_study_id_from_url(url: str, path: Path) -> str:
     url = url.replace("https://", "").replace("http://", "")
     url = url.rstrip("/")
     parts = url.split("/")
     if len(parts) < 4 or parts[1] != "study":
-        raise ValueError(f"Invalid ChapterURL: {url}")
+        raise ValueError(f"In {path}, Invalid ChapterURL: {url}")
     return parts[2]
 
 
@@ -190,7 +192,7 @@ def is_wip_study(
 
 
 def is_lichess_generated_event(
-    chapter_dict: dict[str, Any],
+        chapter_dict: dict[str, Any],
 ) -> bool:
     event_value = chapter_dict[PgnTagSchema.Tag.EVENT]
     study_name = chapter_dict[PgnTagSchema.Tag.STUDYNAME]
@@ -202,7 +204,8 @@ def is_lichess_generated_event(
 
 
 def build_chapters_by_study(
-    pgn_blocks: list[dict[str, Any]],
+        pgn_blocks: list[dict[str, Any]],
+        path: Path,
 ) -> dict[str, list[dict[str, Any]]]:
     chapters_by_study: dict[str, list[dict[str, Any]]] = {}
     current_study_id = None
@@ -219,10 +222,11 @@ def build_chapters_by_study(
                 break
 
         if chapter_url is None:
-            raise ValueError(f"Missing {PgnTagSchema.Tag.CHAPTERURL} "
+            raise ValueError(f"In {path}, missing "
+                             f"{PgnTagSchema.Tag.CHAPTERURL} "
                              f"tag in block {idx}")
 
-        study_id = extract_study_id_from_url(chapter_url)
+        study_id = extract_study_id_from_url(chapter_url, path)
 
         if study_id != current_study_id:
             current_study_id = study_id
@@ -371,6 +375,7 @@ def main() -> None:
         # Build the chapters by study.
         chapters_by_study = build_chapters_by_study(
             pgn_blocks,
+            pgn_blocks_path(),
         )
 
         # Load the study_info_baby.
