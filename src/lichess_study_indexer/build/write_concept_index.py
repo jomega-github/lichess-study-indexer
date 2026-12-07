@@ -16,7 +16,6 @@ by collection.
 """
 
 import argparse
-import re
 from pathlib import Path
 from typing import Any, Optional
 
@@ -62,6 +61,8 @@ from lichess_study_indexer.config.schema_indentation import (
 
 from lichess_study_indexer.config.schema_concepts import (
     ConceptsSchema,
+    normalize_text,
+    generate_alias_variants,
 )
 
 from lichess_study_indexer.config.pgn_tag import (
@@ -85,44 +86,6 @@ INDENT_STUDY = "study"
 INDENT_STUDY_ATTR = "study_attr"
 INDENT_CHAPTER = "chapter"
 INDENT_CHAPTER_ATTR = "chapter_attr"
-
-
-# ------------------------------------------------------------
-# Normalization + alias variant generator (canonical)
-# ------------------------------------------------------------
-
-
-def normalize_text(s: str) -> str:
-    s = s.lower()
-    s = s.replace("\u00a0", " ")
-    s = s.replace("\u200b", "")
-    s = s.replace("\u200c", "")
-    s = s.replace("\u200d", "")
-    s = s.replace("vs.", "vs")
-    s = s.replace("versus", "vs")
-    s = re.sub(r"\s+", " ", s)
-    return s.strip()
-
-
-def generate_alias_variants(alias: str) -> set[str]:
-    variants: set[str] = set()
-    base = normalize_text(alias)
-    variants.add(base)
-
-    if "vs" in base:
-        variants.add(base.replace("vs", "vs."))
-        variants.add(base.replace("vs", "versus"))
-
-    if "versus" in base:
-        variants.add(base.replace("versus", "vs"))
-        variants.add(base.replace("versus", "vs."))
-
-    variants.add(base.replace(".", ""))
-    variants.add(base.replace(",", ""))
-    variants.add(base.replace(":", ""))
-
-    variants = {normalize_text(v) for v in variants}
-    return variants
 
 
 def make_indent_fn(indentation: dict[str, Any], show_collections: bool):
