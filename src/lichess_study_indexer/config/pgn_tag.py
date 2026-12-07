@@ -14,6 +14,7 @@ Notes:
 # PGN tags interpreted by the References Project
 # ---------------------------------------------------------------------------
 
+
 class PgnTagSchema:
     class Tag:
         ANNOTATOR = "Annotator"

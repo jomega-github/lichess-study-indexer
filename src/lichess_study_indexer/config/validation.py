@@ -128,6 +128,7 @@ def validate_non_empty_list(
             f"In {path}, {description} must not be empty."
         )
 
+
 def validate_top_level_key(
         root: dict[str, Any],
         key: str,

@@ -149,5 +149,6 @@ def main() -> None:
         print(f"Error: {exc}")
         raise SystemExit(1) # pylint: disable=raise-missing-from
 
+
 if __name__ == "__main__":
     main()

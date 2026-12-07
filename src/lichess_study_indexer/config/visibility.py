@@ -18,6 +18,7 @@ Notes:
     - Lichess Unlisted maps to PRIVATE.
 """
 
+
 class Visibility:
     """References Project visibility values."""
 

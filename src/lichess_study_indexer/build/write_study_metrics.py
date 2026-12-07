@@ -92,13 +92,6 @@ UNIQUE_PRIVATE_PLAYER_TYPE_ANNOTATED = "unique_private_player_type_annotated"
 PCT_UNIQUE_PRIVATE_PLAYER_TYPE_ANNOTATED = "pct_unique_private_player_type_annotated"
 
 
-
-
-
-
-
-
-
 def percentage(
         numerator: int,
         denominator: int,
@@ -653,3 +646,7 @@ def main():
     except Exception as exc:
         print(f"Error: {exc}")
         raise SystemExit(1) # pylint: disable=raise-missing-from
+
+
+if __name__ == "__main__":
+    main()

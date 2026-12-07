@@ -40,6 +40,7 @@ from lichess_study_indexer.config.validation import (
     validate_top_level_key,
 )
 
+
 def validate_structure(
         root: Any,
         path: Path,

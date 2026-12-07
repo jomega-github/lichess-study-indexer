@@ -8,6 +8,7 @@ Purpose:
 
 import re
 
+
 class ConceptsSchema:
     """
     Structure:

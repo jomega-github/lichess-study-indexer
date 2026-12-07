@@ -91,6 +91,7 @@ from lichess_study_indexer.config.schema_study_records import (
 # Local helper functions
 # ---------------------------------------------------------------------------
 
+
 def load_json(path: Path) -> Any:
     if not path.exists():
         raise FileNotFoundError(

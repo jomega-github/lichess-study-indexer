@@ -21,7 +21,6 @@ corpus and preserves the study ordering defined within each
 collection.
 """
 
-
 from typing import Any
 
 from lichess_study_indexer.config.workspace import (

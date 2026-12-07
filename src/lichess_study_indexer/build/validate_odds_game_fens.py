@@ -46,6 +46,7 @@ from lichess_study_indexer.config.validation import (
     validate_string_list,
 )
 
+
 def validate_structure(
         root: Any,
         path: Path,

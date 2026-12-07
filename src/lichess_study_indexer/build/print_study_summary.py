@@ -38,5 +38,6 @@ def main():
             print(f"{study_url} | {name} | {owner} | {visibility} "
                   f"| {annotated} | {is_wip} | {is_clone} | {study_type}")
 
+
 if __name__ == "__main__":
     main()

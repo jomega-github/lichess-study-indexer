@@ -75,11 +75,6 @@ def load_alias_map_single(concepts_root: dict[str, Any]) -> dict[str, str]:
     return alias_map_single
 
 
-# ---------------------------------------------------------------------------
-# Build alias regex
-# ---------------------------------------------------------------------------
-
-
 def build_alias_regex(alias_map_single: dict[str, str]) -> re.Pattern:
     path = concepts_path()
     if not alias_map_single:
@@ -95,11 +90,6 @@ def build_alias_regex(alias_map_single: dict[str, str]) -> re.Pattern:
     pattern = r"\b(" + "|".join(re.escape(a) for a in aliases) + r")(?=[^a-zA-Z]|$)"
 
     return re.compile(pattern)
-
-
-# ---------------------------------------------------------------------------
-# Enrichment
-# ---------------------------------------------------------------------------
 
 
 def enrich_study_info(
@@ -147,11 +137,6 @@ def enrich_study_info(
         enriched.append(new_study)
 
     return enriched
-
-
-# ---------------------------------------------------------------------------
-# Main
-# ---------------------------------------------------------------------------
 
 
 def main() -> None:

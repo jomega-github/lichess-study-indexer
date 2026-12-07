@@ -205,6 +205,7 @@ def validate_no_ambiguous_surname_mappings(
         )
     return warnings
 
+
 def validate_identity_invariants(
         names: dict[str, Any],
 ) -> list[str]:

@@ -29,6 +29,7 @@ LICHESS_NAME = "lichess_name"
 SAN = "san"
 FEN = "fen"
 
+
 def assert_legal_sequence(
     mainline_san: str,
     initial_fen: Optional[str] = None,
@@ -94,7 +95,7 @@ def classify_opening_epd(
 def main():
     epd_map = load_opening_epd_map()
 
-# Multiple test sequences
+    # Multiple test sequences
     tests = [
         # Standard opening, clean SAN
         {
