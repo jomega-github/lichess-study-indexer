@@ -116,7 +116,7 @@ def validate_invariants(
 
         if type_name in valid_types:
             raise RuntimeError(
-                f"Duplicate collection type '{type_name}' in {path}."
+                f"In {path}, duplicate collection type '{type_name}'."
             )
 
         valid_types.add(type_name)
@@ -141,8 +141,7 @@ def validate_invariants(
 
         if collection_name in collection_names:
             raise RuntimeError(
-                f"Duplicate collection name '{collection_name}' "
-                f"in {path}."
+                f"In {path}, duplicate collection name '{collection_name}'."
             )
 
         collection_names.add(collection_name)
@@ -160,8 +159,8 @@ def validate_invariants(
 
         if type_name not in valid_types:
             raise RuntimeError(
-                f"Unknown collection type '{type_name}' "
-                f"in collection '{collection_name}' in {path}."
+                f"In {path}, unknown collection type '{type_name}' "
+                f"in collection '{collection_name}'."
             )
 
         study_ids = coll[
@@ -170,7 +169,7 @@ def validate_invariants(
 
         if len(study_ids) == 0:
             raise RuntimeError(
-                f"Collection '{collection_name}' in {path} "
+                f"In {path}, collection '{collection_name}' "
                 f"must contain at least one study ID."
             )
 
@@ -179,7 +178,7 @@ def validate_invariants(
         for sid in study_ids:
             if not isinstance(sid, str):
                 raise RuntimeError(
-                    f"Study ID '{sid}' in {path} "
+                    f"In {path}, study ID '{sid}' "
                     f"must be a string."
                 )
 
@@ -191,8 +190,8 @@ def validate_invariants(
 
             if sid in seen:
                 raise RuntimeError(
-                    f"Duplicate study ID '{sid}' in "
-                    f"collection '{collection_name}' in {path}."
+                    f"In {path}, duplicate study ID '{sid}' in "
+                    f"collection '{collection_name}'."
                 )
 
             seen.add(sid)
@@ -224,9 +223,9 @@ def validate_cross_file(
         ]:
             if sid not in valid_ids:
                 raise RuntimeError(
-                    f"Collection "
+                    f"In {path}, collection "
                     f"'{coll[CollectionsSchema.CollectionStruct.COLLECTION_NAME]}' "
-                    f"in {path} references unknown study ID '{sid}'."
+                    f"references unknown study ID '{sid}'."
                 )
 
             covered.add(sid)
@@ -237,8 +236,8 @@ def validate_cross_file(
         missing_list = ", ".join(sorted(missing))
 
         raise RuntimeError(
-            f"The following studies are not listed in any "
-            f"collection in {path}: {missing_list}"
+            f"In {path}, the following studies are not listed in any "
+            f"collection: {missing_list}"
         )
 
 
