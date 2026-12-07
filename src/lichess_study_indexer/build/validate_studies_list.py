@@ -26,7 +26,8 @@ from lichess_study_indexer.config.workspace import (
 )
 
 from lichess_study_indexer.config.schema_studies_list import (
-    StudiesListSchema
+    StudiesListSchema,
+    validate_studies_list_entries,
 )
 
 from lichess_study_indexer.config.schema_study_records import (
@@ -45,7 +46,6 @@ from lichess_study_indexer.config.validation import (
     validate_type,
     validate_top_level_key,
     validate_list_of_objects,
-    validate_studies_list_entries,
 )
 
 

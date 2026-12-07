@@ -6,7 +6,14 @@ Purpose:
     with each study's owner.
 """
 
+from pathlib import Path
 from typing import Any
+
+from lichess_study_indexer.config.validation import (
+    validate_type,
+    validate_study_id,
+    validate_string,
+)
 
 
 class StudiesListSchema:
@@ -67,6 +74,52 @@ class StudiesListSchema:
             STUDY_ID: str,
             OWNER: str,
         }
+
+
+def validate_studies_list_entry(
+        study: dict[str, Any],
+        description: str,
+        path: Path,
+) -> None:
+    validate_type(
+        study,
+        dict,
+        description,
+        path,
+    )
+
+    validate_study_id(
+        study[StudiesListSchema.Struct.STUDY_ID],
+        f"{description}.study_id",
+        path,
+    )
+
+    if "owner" in study:
+        validate_string(
+            study[StudiesListSchema.Struct.OWNER],
+            f"{description}.owner",
+            path,
+        )
+
+
+def validate_studies_list_entries(
+        studies: list[dict[str, Any]],
+        description: str,
+        path: Path,
+) -> None:
+    validate_type(
+        studies,
+        list,
+        description,
+        path,
+    )
+
+    for index, study in enumerate(studies):
+        validate_studies_list_entry(
+            study,
+            f"{description}[{index}]",
+            path,
+        )
 
 
 def extract_study_ids(
