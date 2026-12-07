@@ -16,14 +16,22 @@ import re
 from dataclasses import dataclass
 from typing import Any, Optional
 
-from lichess_study_indexer.config.workspace import (
+from lichess_study_indexer.infrastructure.workspace import (
     check_cwd,
 )
 
-from lichess_study_indexer.config.repositories import (
+from lichess_study_indexer.infrastructure.repositories import (
     load_all_studies_pgn,
     load_odds_game_fens,
     pgn_blocks_path,
+)
+
+from lichess_study_indexer.domain.chapter_type import (
+    ChapterType,
+)
+
+from lichess_study_indexer.domain.pgn_tag import (
+    PgnTagSchema,
 )
 
 from lichess_study_indexer.config.schema_pgn_blocks import (
@@ -33,14 +41,6 @@ from lichess_study_indexer.config.schema_pgn_blocks import (
 
 from lichess_study_indexer.config.schema_odds_game_fens import (
     OddsGameFensSchema
-)
-
-from lichess_study_indexer.config.chapter_type import (
-    ChapterType,
-)
-
-from lichess_study_indexer.config.pgn_tag import (
-    PgnTagSchema,
 )
 
 

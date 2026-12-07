@@ -20,7 +20,7 @@ verification of opening classification behavior.
 from typing import Optional
 import chess
 
-from lichess_study_indexer.config.repositories import (
+from lichess_study_indexer.infrastructure.repositories import (
     load_opening_epd_map,
 )
 

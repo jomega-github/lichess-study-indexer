@@ -35,8 +35,9 @@ directory constants.
 
 from pathlib import Path
 
-# Directory containing this file (config/)
-CONFIG_DIR = Path(__file__).resolve().parent
+# Directory containing this file (infrastructure/)
+INFRASTRUCTURE_DIR = Path(__file__).resolve().parent
+CONFIG_DIR = INFRASTRUCTURE_DIR.parent / "config"
 
 # Directory containing config_templates/
 TEMPLATE_DIR = CONFIG_DIR.parent / "config_templates"

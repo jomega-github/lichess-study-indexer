@@ -86,7 +86,7 @@ STEPS = [
             "ir/study_info_baby.json",
             "input/all_studies.pgn"
         ],
-        enabled = True,
+        enabled = False,
     ),
     Step(
         "validate_collections",

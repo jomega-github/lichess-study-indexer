@@ -19,11 +19,11 @@ import argparse
 from pathlib import Path
 from typing import Any, Optional
 
-from lichess_study_indexer.config.workspace import (
+from lichess_study_indexer.infrastructure.workspace import (
     check_cwd,
 )
 
-from lichess_study_indexer.config.repositories import (
+from lichess_study_indexer.infrastructure.repositories import (
     load_auth,
     collections_path,
     load_collections_path,
@@ -65,7 +65,7 @@ from lichess_study_indexer.config.schema_concepts import (
     generate_alias_variants,
 )
 
-from lichess_study_indexer.config.pgn_tag import (
+from lichess_study_indexer.domain.pgn_tag import (
     PgnTagSchema,
 )
 

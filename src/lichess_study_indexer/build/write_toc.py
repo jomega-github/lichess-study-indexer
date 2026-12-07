@@ -23,15 +23,19 @@ collection.
 
 from typing import Any
 
-from lichess_study_indexer.config.workspace import (
+from lichess_study_indexer.infrastructure.workspace import (
     check_cwd,
 )
 
-from lichess_study_indexer.config.repositories import (
+from lichess_study_indexer.infrastructure.repositories import (
     load_auth,
     load_collections,
     load_study_info_baby,
     toc_path,
+)
+
+from lichess_study_indexer.domain.visibility import (
+    Visibility,
 )
 
 from lichess_study_indexer.config.schema_auth import (
@@ -40,10 +44,6 @@ from lichess_study_indexer.config.schema_auth import (
 
 from lichess_study_indexer.config.schema_collections import (
     CollectionsSchema,
-)
-
-from lichess_study_indexer.config.visibility import (
-    Visibility,
 )
 
 from lichess_study_indexer.config.schema_study_info_baby import (

@@ -18,20 +18,22 @@ Validation failures are fatal.
 from pathlib import Path
 from typing import Any
 
-from lichess_study_indexer.config.workspace import (
+from lichess_study_indexer.infrastructure.workspace import (
     check_cwd,
 )
 
-from lichess_study_indexer.config.repositories import (
+from lichess_study_indexer.infrastructure.repositories import (
     indentation_path,
     load_indentation,
+)
+
+from lichess_study_indexer.infrastructure.constants import (
+    ASCII_MAX,
 )
 
 from lichess_study_indexer.config.schema_indentation import (
     IndentationSchema,
 )
-
-from lichess_study_indexer.config.constants import ASCII_MAX
 
 from lichess_study_indexer.config.validation import (
     validate_type,

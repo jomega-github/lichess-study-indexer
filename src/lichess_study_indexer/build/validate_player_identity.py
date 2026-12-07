@@ -19,11 +19,11 @@ Validation failures are fatal.
 from pathlib import Path
 from typing import Any
 
-from lichess_study_indexer.config.workspace import (
+from lichess_study_indexer.infrastructure.workspace import (
     check_cwd,
 )
 
-from lichess_study_indexer.config.repositories import (
+from lichess_study_indexer.infrastructure.repositories import (
     player_identity_path,
     load_player_identity,
 )

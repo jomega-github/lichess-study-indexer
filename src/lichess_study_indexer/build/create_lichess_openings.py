@@ -10,11 +10,11 @@ in the format defined by LichessOpeningsSchema.
 
 import re
 
-from lichess_study_indexer.config.workspace import (
+from lichess_study_indexer.infrastructure.workspace import (
     check_cwd,
 )
 
-from lichess_study_indexer.config.repositories import (
+from lichess_study_indexer.infrastructure.repositories import (
     lichess_openings_tsv_path,
     write_lichess_openings,
 )

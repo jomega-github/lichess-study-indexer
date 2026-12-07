@@ -17,19 +17,16 @@ Validation failures are fatal.
 from pathlib import Path
 from typing import Any
 
-from lichess_study_indexer.config.workspace import (
+from lichess_study_indexer.infrastructure.workspace import (
     check_cwd,
 )
 
-from lichess_study_indexer.config.repositories import (
+from lichess_study_indexer.infrastructure.repositories import (
     odds_game_fens_path,
     load_odds_game_fens,
 )
-from lichess_study_indexer.config.schema_odds_game_fens import (
-    OddsGameFensSchema
-)
 
-from lichess_study_indexer.config.constants import (
+from lichess_study_indexer.infrastructure.constants import (
     FEN_RANK_COUNT,
     FEN_FIELD_COUNT,
     FEN_STARTING_FULLMOVE,
@@ -39,6 +36,11 @@ from lichess_study_indexer.config.constants import (
     FEN_NO_EN_PASSANT_VALUE,
     FEN_RANK_DELIMITER,
 )
+
+from lichess_study_indexer.config.schema_odds_game_fens import (
+    OddsGameFensSchema
+)
+
 
 from lichess_study_indexer.config.validation import (
     validate_type,

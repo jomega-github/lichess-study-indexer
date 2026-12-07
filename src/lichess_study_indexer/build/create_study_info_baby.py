@@ -19,11 +19,11 @@ from typing import Any, Optional
 import requests
 from requests.exceptions import RequestException
 
-from lichess_study_indexer.config.workspace import (
+from lichess_study_indexer.infrastructure.workspace import (
     check_cwd,
 )
 
-from lichess_study_indexer.config.repositories import (
+from lichess_study_indexer.infrastructure.repositories import (
     load_auth,
     load_owned_studies_list,
     load_owned_public_study_ids,
@@ -34,28 +34,7 @@ from lichess_study_indexer.config.repositories import (
     write_study_info_baby,
 )
 
-from lichess_study_indexer.config.schema_study_records import (
-    StudyRecordsSchema,
-)
-
-from lichess_study_indexer.config.schema_auth import (
-    AuthSchema,
-)
-
-from lichess_study_indexer.config.schema_studies_list import (
-    StudiesListSchema,
-    extract_study_ids,
-)
-
-from lichess_study_indexer.config.visibility import (
-    Visibility,
-)
-
-from lichess_study_indexer.config.schema_study_info_baby import (
-    StudyInfoBabySchema
-)
-
-from lichess_study_indexer.config.constants import (
+from lichess_study_indexer.infrastructure.constants import (
     TOKEN_HEADER_PREFIX,
     HTTP_HEADER_AUTHORIZATION,
     HTTP_HEADER_ACCEPT,
@@ -71,6 +50,27 @@ from lichess_study_indexer.config.constants import (
     PGN_EXCEPTION_BACKOFF_SECONDS,
     PGN_MAX_ATTEMPTS,
     REQUEST_TIMEOUT_SECONDS,
+)
+
+from lichess_study_indexer.domain.visibility import (
+    Visibility,
+)
+
+from lichess_study_indexer.config.schema_study_records import (
+    StudyRecordsSchema,
+)
+
+from lichess_study_indexer.config.schema_auth import (
+    AuthSchema,
+)
+
+from lichess_study_indexer.config.schema_studies_list import (
+    StudiesListSchema,
+    extract_study_ids,
+)
+
+from lichess_study_indexer.config.schema_study_info_baby import (
+    StudyInfoBabySchema
 )
 
 

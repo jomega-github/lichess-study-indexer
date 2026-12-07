@@ -32,7 +32,7 @@ Non-responsibilities:
 from pathlib import Path
 import shutil
 
-from lichess_study_indexer.config.paths import (
+from lichess_study_indexer.infrastructure.paths import (
     USER_CONFIG_DIRNAME,
     USER_INPUT_DIRNAME,
     USER_IR_DIRNAME,
@@ -49,11 +49,11 @@ from lichess_study_indexer.config.paths import (
 # Note that __file__ is the full path to workspace.py.
 #
 # In the GitHub tree we have __file__ equal to
-# .../GitHub/lichess-study-indexer/src/lichess_study_indexer/config/workspace.py
+# .../GitHub/lichess-study-indexer/src/lichess_study_indexer/infrastructure/workspace.py
 # PROJECT_ROOT = .../GitHub/lichess-study-indexer/
 #
 # In the install tree we have __file__ equal to
-# ..../Lib/site-packages/lichess_study_indexer/config/workspace.py
+# ..../Lib/site-packages/lichess_study_indexer/infrastructure/workspace.py
 # PROJECT_ROOT = .../Lib
 PROJECT_ROOT = Path(__file__).resolve().parents[3]      # lichess-study-indexer
 

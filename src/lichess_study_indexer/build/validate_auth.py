@@ -21,20 +21,16 @@ from typing import Any
 
 import requests
 
-from lichess_study_indexer.config.workspace import (
+from lichess_study_indexer.infrastructure.workspace import (
     check_cwd,
 )
 
-from lichess_study_indexer.config.repositories import (
+from lichess_study_indexer.infrastructure.repositories import (
     auth_path,
     load_auth,
 )
 
-from lichess_study_indexer.config.schema_auth import (
-    AuthSchema,
-)
-
-from lichess_study_indexer.config.constants import (
+from lichess_study_indexer.infrastructure.constants import (
     TOKEN_HEADER_PREFIX,
     HTTP_ACCEPT_JSON,
     HTTP_HEADER_ACCEPT,
@@ -45,6 +41,10 @@ from lichess_study_indexer.config.constants import (
     HTTP_STATUS_NOT_FOUND,
     HTTP_STATUS_UNAUTHORIZED,
     REQUEST_TIMEOUT_SECONDS,
+)
+
+from lichess_study_indexer.config.schema_auth import (
+    AuthSchema,
 )
 
 from lichess_study_indexer.config.validation import (

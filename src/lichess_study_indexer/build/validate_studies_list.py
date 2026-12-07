@@ -21,8 +21,16 @@ Validation failures are fatal.
 from pathlib import Path
 from typing import Any
 
-from lichess_study_indexer.config.workspace import (
+from lichess_study_indexer.infrastructure.workspace import (
     check_cwd,
+)
+
+from lichess_study_indexer.infrastructure.repositories import (
+    load_owned_studies_list,
+    load_studies_list,
+    studies_list_path,
+    owned_studies_list_path,
+    write_studies_list,
 )
 
 from lichess_study_indexer.config.schema_studies_list import (
@@ -32,14 +40,6 @@ from lichess_study_indexer.config.schema_studies_list import (
 
 from lichess_study_indexer.config.schema_study_records import (
     StudyRecordsSchema,
-)
-
-from lichess_study_indexer.config.repositories import (
-    load_owned_studies_list,
-    load_studies_list,
-    studies_list_path,
-    owned_studies_list_path,
-    write_studies_list,
 )
 
 from lichess_study_indexer.config.validation import (

@@ -15,11 +15,11 @@ PGN comments.
 import re
 from typing import Any
 
-from lichess_study_indexer.config.workspace import (
+from lichess_study_indexer.infrastructure.workspace import (
     check_cwd,
 )
 
-from lichess_study_indexer.config.repositories import (
+from lichess_study_indexer.infrastructure.repositories import (
     load_study_info,
     load_pgn_blocks,
     concepts_path,

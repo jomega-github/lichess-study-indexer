@@ -16,15 +16,25 @@ from typing import Any
 
 import requests
 
-from lichess_study_indexer.config.workspace import (
+from lichess_study_indexer.infrastructure.workspace import (
     check_cwd,
 )
 
-from lichess_study_indexer.config.repositories import (
+from lichess_study_indexer.infrastructure.repositories import (
     load_auth,
     owned_studies_list_path,
     load_owned_studies_list,
     write_owned_studies_list,
+)
+
+from lichess_study_indexer.infrastructure.constants import (
+    TOKEN_HEADER_PREFIX,
+    HTTP_ACCEPT_NDJSON,
+    HTTP_HEADER_ACCEPT,
+    HTTP_HEADER_AUTHORIZATION,
+    LICHESS_STUDIES_BY_USER_ENDPOINT,
+    HTTP_STATUS_OK,
+    REQUEST_TIMEOUT_SECONDS,
 )
 
 from lichess_study_indexer.config.schema_auth import (
@@ -33,16 +43,6 @@ from lichess_study_indexer.config.schema_auth import (
 
 from lichess_study_indexer.config.schema_study_records import (
     validate_study_record,
-)
-
-from lichess_study_indexer.config.constants import (
-    TOKEN_HEADER_PREFIX,
-    HTTP_ACCEPT_NDJSON,
-    HTTP_HEADER_ACCEPT,
-    HTTP_HEADER_AUTHORIZATION,
-    LICHESS_STUDIES_BY_USER_ENDPOINT,
-    HTTP_STATUS_OK,
-    REQUEST_TIMEOUT_SECONDS,
 )
 
 

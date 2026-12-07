@@ -13,11 +13,11 @@ This mapping is used for position-based opening classification.
 from typing import Any
 import chess
 
-from lichess_study_indexer.config.workspace import (
+from lichess_study_indexer.infrastructure.workspace import (
     check_cwd,
 )
 
-from lichess_study_indexer.config.repositories import (
+from lichess_study_indexer.infrastructure.repositories import (
     load_lichess_openings,
     opening_epd_map_path,
     write_opening_epd_map,

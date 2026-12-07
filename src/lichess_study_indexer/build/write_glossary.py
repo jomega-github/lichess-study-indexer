@@ -21,11 +21,11 @@ not include metrics or internal analysis.
 
 from typing import Any
 
-from lichess_study_indexer.config.workspace import (
+from lichess_study_indexer.infrastructure.workspace import (
     check_cwd,
 )
 
-from lichess_study_indexer.config.repositories import (
+from lichess_study_indexer.infrastructure.repositories import (
     load_auth,
     load_concepts,
     glossary_path,

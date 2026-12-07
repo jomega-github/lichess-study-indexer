@@ -12,16 +12,16 @@ is used by later pipeline stages that require opening data.
 from pathlib import Path
 from urllib.request import urlopen
 
-from lichess_study_indexer.config.workspace import (
+from lichess_study_indexer.infrastructure.workspace import (
     check_cwd,
 )
 
-from lichess_study_indexer.config.repositories import (
+from lichess_study_indexer.infrastructure.repositories import (
     lichess_openings_tsv_path,
     downloads_dir_path,
 )
 
-from lichess_study_indexer.config.constants import (
+from lichess_study_indexer.infrastructure.constants import (
     TSV_BASE_URL,
     TSV_OPENING_SHARDS,
 )

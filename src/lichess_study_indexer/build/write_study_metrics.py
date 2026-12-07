@@ -22,17 +22,21 @@ separately and include both raw and deduplicated
 
 from pathlib import Path
 
-from lichess_study_indexer.config.workspace import (
+from lichess_study_indexer.infrastructure.workspace import (
     check_cwd,
 )
 
-from lichess_study_indexer.config.repositories import (
+from lichess_study_indexer.infrastructure.repositories import (
     load_study_info_concepts,
     study_metrics_path,
 )
 
-from lichess_study_indexer.config.visibility import (
+from lichess_study_indexer.domain.visibility import (
     Visibility,
+)
+
+from lichess_study_indexer.domain.chapter_type import (
+    ChapterType,
 )
 
 from lichess_study_indexer.config.schema_study_info_concepts import (
@@ -41,10 +45,6 @@ from lichess_study_indexer.config.schema_study_info_concepts import (
 
 from lichess_study_indexer.config.schema_player_identity import (
     looks_like_player,
-)
-
-from lichess_study_indexer.config.chapter_type import (
-    ChapterType,
 )
 
 # Constants for local dictionary key access.

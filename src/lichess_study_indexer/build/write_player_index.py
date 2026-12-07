@@ -26,11 +26,11 @@ import argparse
 from pathlib import Path
 from typing import Any, Optional
 
-from lichess_study_indexer.config.workspace import (
+from lichess_study_indexer.infrastructure.workspace import (
     check_cwd,
 )
 
-from lichess_study_indexer.config.repositories import (
+from lichess_study_indexer.infrastructure.repositories import (
     player_index_path,
     opening_index_path,
     load_player_identity,
@@ -51,11 +51,11 @@ from lichess_study_indexer.build.opening_classifier_epd import (
     classify_opening_epd
 )
 
-from lichess_study_indexer.config.pgn_tag import (
+from lichess_study_indexer.domain.pgn_tag import (
     PgnTagSchema,
 )
 
-from lichess_study_indexer.config.chapter_type import (
+from lichess_study_indexer.domain.chapter_type import (
     ChapterType,
 )
 

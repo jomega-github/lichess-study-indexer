@@ -19,11 +19,11 @@ import json
 from pathlib import Path
 from typing import Any
 
-from lichess_study_indexer.config.workspace import (
+from lichess_study_indexer.infrastructure.workspace import (
     discover_working_directory,
 )
 
-from lichess_study_indexer.config.serialization import (
+from lichess_study_indexer.infrastructure.serialization import (
     read_json,
     write_json,
     read_ndjson,
@@ -31,7 +31,7 @@ from lichess_study_indexer.config.serialization import (
     read_text,
 )
 
-from lichess_study_indexer.config.paths import (
+from lichess_study_indexer.infrastructure.paths import (
     USER_CONFIG_DIRNAME,
     USER_INPUT_DIRNAME,
     USER_IR_DIRNAME,

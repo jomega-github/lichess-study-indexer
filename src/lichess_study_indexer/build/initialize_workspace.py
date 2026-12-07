@@ -13,7 +13,7 @@ This module prepares a new lichess-study-indexer workspace
 for subsequent build and validation scripts.
 """
 
-from lichess_study_indexer.config.workspace import (
+from lichess_study_indexer.infrastructure.workspace import (
     check_cwd,
     create_workspace_dirs,
     initialize_auth_file,

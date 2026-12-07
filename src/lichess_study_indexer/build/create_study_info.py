@@ -13,11 +13,11 @@ import re
 from pathlib import Path
 from typing import Any
 
-from lichess_study_indexer.config.workspace import (
+from lichess_study_indexer.infrastructure.workspace import (
     check_cwd,
 )
 
-from lichess_study_indexer.config.repositories import (
+from lichess_study_indexer.infrastructure.repositories import (
     load_auth,
     load_pgn_blocks,
     load_study_classification,
@@ -27,12 +27,12 @@ from lichess_study_indexer.config.repositories import (
     pgn_blocks_path,
 )
 
-from lichess_study_indexer.config.schema_auth import (
-    AuthSchema,
+from lichess_study_indexer.domain.pgn_tag import (
+    PgnTagSchema,
 )
 
-from lichess_study_indexer.config.pgn_tag import (
-    PgnTagSchema,
+from lichess_study_indexer.config.schema_auth import (
+    AuthSchema,
 )
 
 from lichess_study_indexer.config.schema_pgn_blocks import (

@@ -9,7 +9,7 @@ and last update timestamp.
 
 from typing import Any
 
-from lichess_study_indexer.config.constants import (
+from lichess_study_indexer.infrastructure.constants import (
     STUDY_ID_LENGTH,
     STUDY_ID_REGEX,
 )
