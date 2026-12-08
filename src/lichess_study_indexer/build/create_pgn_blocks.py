@@ -32,11 +32,11 @@ from lichess_study_indexer.domain.chapter_type import (
 
 from lichess_study_indexer.domain.pgn_tag import (
     PgnTagSchema,
+    extract_tag_fields,
 )
 
 from lichess_study_indexer.config.schema_pgn_blocks import (
     PgnBlocksSchema,
-    extract_tag_fields,
 )
 
 from lichess_study_indexer.config.schema_odds_game_fens import (

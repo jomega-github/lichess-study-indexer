@@ -28,6 +28,11 @@ from lichess_study_indexer.infrastructure.repositories import (
     write_study_info_concepts,
 )
 
+from lichess_study_indexer.infrastructure.concept_utils import (
+    normalize_text,
+    generate_alias_variants,
+)
+
 from lichess_study_indexer.config.schema_study_info import (
     StudyInfoSchema
 )
@@ -38,8 +43,6 @@ from lichess_study_indexer.config.schema_pgn_blocks import (
 
 from lichess_study_indexer.config.schema_concepts import (
     ConceptsSchema,
-    normalize_text,
-    generate_alias_variants,
 )
 
 from lichess_study_indexer.config.schema_study_info_concepts import (

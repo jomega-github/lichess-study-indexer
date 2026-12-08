@@ -1,4 +1,37 @@
+"""
+Concept-related utility functions.
+
+This module contains helper functions used when processing concepts,
+aliases, and concept matching data within the References Project.
+
+Semantics:
+- Functions in this module operate on concept names, aliases, and
+  concept-related text.
+- These functions encapsulate reusable concept-processing behavior.
+- Functions in this module do not define concept schemas or perform
+  validation of concept files.
+
+Responsibilities:
+- Provide concept-related utility functions.
+- Normalize concept text.
+- Generate alias variants.
+- Support concept matching and lookup operations.
+
+Non-responsibilities:
+- Defining concept schemas.
+- Repository logic.
+- File I/O.
+- Validation of user-authored files.
+- Report generation.
+
+Guideline:
+When functionality concerns reusable concept text processing,
+normalization, alias handling, or concept matching behavior, it
+should live in this module.
+"""
+
 import re
+
 
 def normalize_text(s: str) -> str:
     s = s.lower()

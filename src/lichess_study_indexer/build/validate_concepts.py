@@ -27,9 +27,12 @@ from lichess_study_indexer.infrastructure.repositories import (
     load_concepts,
 )
 
+from lichess_study_indexer.infrastructure.concept_utils import (
+    generate_alias_variants,
+)
+
 from lichess_study_indexer.config.schema_concepts import (
     ConceptsSchema,
-    generate_alias_variants,
 )
 
 from lichess_study_indexer.config.validation import (

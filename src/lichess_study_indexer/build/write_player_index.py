@@ -38,9 +38,12 @@ from lichess_study_indexer.infrastructure.repositories import (
     load_study_info_concepts,
 )
 
+from lichess_study_indexer.domain.player_utils import (
+    looks_like_player,
+)
+
 from lichess_study_indexer.config.schema_player_identity import (
     PlayerIdentitySchema,
-    looks_like_player,
 )
 
 from lichess_study_indexer.config.schema_study_info_concepts import (

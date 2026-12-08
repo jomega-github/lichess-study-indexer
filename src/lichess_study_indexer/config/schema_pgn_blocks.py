@@ -101,13 +101,3 @@ class PgnBlocksSchema:
 
         # Per-item type for pgn_tags
         PGN_TAG_ITEM_TYPE = str
-
-
-def extract_tag_fields(tag_lines: list[str]) -> dict[str, str]:
-    fields: dict[str, str] = {}
-    for line in tag_lines:
-        inner = line.strip()[1:-1]
-        key, val = inner.split(" ", 1)
-        val = val.strip().strip('"')
-        fields[key] = val
-    return fields

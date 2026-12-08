@@ -39,13 +39,14 @@ from lichess_study_indexer.domain.chapter_type import (
     ChapterType,
 )
 
+from lichess_study_indexer.domain.player_utils import (
+    looks_like_player,
+)
+
 from lichess_study_indexer.config.schema_study_info_concepts import (
     StudyInfoConceptsSchema,
 )
 
-from lichess_study_indexer.config.schema_player_identity import (
-    looks_like_player,
-)
 
 # Constants for local dictionary key access.
 STUDY_TYPE_COUNTS = "study_type_counts"

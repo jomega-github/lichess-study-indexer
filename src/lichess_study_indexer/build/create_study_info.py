@@ -29,6 +29,7 @@ from lichess_study_indexer.infrastructure.repositories import (
 
 from lichess_study_indexer.domain.pgn_tag import (
     PgnTagSchema,
+    extract_tag_fields,
 )
 
 from lichess_study_indexer.config.schema_auth import (
@@ -37,7 +38,6 @@ from lichess_study_indexer.config.schema_auth import (
 
 from lichess_study_indexer.config.schema_pgn_blocks import (
     PgnBlocksSchema,
-    extract_tag_fields,
 )
 
 from lichess_study_indexer.config.schema_study_info_baby import (

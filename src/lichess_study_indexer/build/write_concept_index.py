@@ -39,6 +39,11 @@ from lichess_study_indexer.infrastructure.repositories import (
     output_dir_path,
 )
 
+from lichess_study_indexer.infrastructure.concept_utils import (
+    normalize_text,
+    generate_alias_variants,
+)
+
 from lichess_study_indexer.config.schema_auth import (
     AuthSchema,
 )
@@ -61,8 +66,6 @@ from lichess_study_indexer.config.schema_indentation import (
 
 from lichess_study_indexer.config.schema_concepts import (
     ConceptsSchema,
-    normalize_text,
-    generate_alias_variants,
 )
 
 from lichess_study_indexer.domain.pgn_tag import (
