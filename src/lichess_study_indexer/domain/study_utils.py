@@ -37,8 +37,6 @@ from lichess_study_indexer.config.schema_studies_list import (
 )
 
 
-
-
 def extract_study_ids(
         studies: list[dict[str, Any]],
 ) -> list[str]:
