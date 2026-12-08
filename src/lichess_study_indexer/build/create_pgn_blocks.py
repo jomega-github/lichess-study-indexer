@@ -26,6 +26,10 @@ from lichess_study_indexer.infrastructure.repositories import (
     pgn_blocks_path,
 )
 
+from lichess_study_indexer.infrastructure.debug_utils import (
+    dbg,
+)
+
 from lichess_study_indexer.domain.chapter_type import (
     ChapterType,
 )
@@ -79,16 +83,6 @@ COMMAND_PATTERNS = [
     # Your move / your turn
     r"\byour\s+(?:move|turn)\b",
 ]
-
-
-def dbg(*args):
-    if DEBUG_DUMP:
-        try:
-            print(*args)
-        except Exception: # pylint: disable=broad-exception-caught
-            # Fallback for Windows console
-            safe = [ascii(a) for a in args]
-            print(*safe)
 
 
 def is_pure_termination_comment(c: str) -> bool:
@@ -153,18 +147,19 @@ def clean_comment(comment: str) -> str:
 
 
 def is_annotated_chapter(comment: str) -> bool:
-    dbg("is_annotated_chapter: RAW COMMENT = ", ascii(comment))
+    dbg(DEBUG_DUMP, "is_annotated_chapter: RAW COMMENT = ", ascii(comment))
     if not isinstance(comment, str):
-        dbg("is_annotated_chapter: Not a string. Returning False.")
+        dbg(DEBUG_DUMP, "is_annotated_chapter: Not a string. Returning False.")
         return False
 
     cleaned = clean_comment(comment)
-    dbg("is_annotated_chapter: cleaned = ", ascii(cleaned))
+    dbg(DEBUG_DUMP, "is_annotated_chapter: cleaned = ", ascii(cleaned))
     if not cleaned:
-        dbg("is_annotated_chapter: cleaned is empty. Returning False.")
+        dbg(DEBUG_DUMP, "is_annotated_chapter: cleaned is empty. "
+            "Returning False.")
         return False
 
-    dbg("is_annotated_chapter: Returning True")
+    dbg(DEBUG_DUMP, "is_annotated_chapter: Returning True")
     return True
 
 

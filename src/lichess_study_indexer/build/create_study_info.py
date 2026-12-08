@@ -27,6 +27,10 @@ from lichess_study_indexer.infrastructure.repositories import (
     pgn_blocks_path,
 )
 
+from lichess_study_indexer.infrastructure.debug_utils import (
+    dbg,
+)
+
 from lichess_study_indexer.domain.pgn_tag import (
     PgnTagSchema,
     extract_tag_fields,
@@ -63,16 +67,6 @@ DEBUG_DUMP = False
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
-
-
-def dbg(*args):
-    if DEBUG_DUMP:
-        try:
-            print(*args)
-        except Exception: # pylint: disable=broad-exception-caught
-            # Fallback for Windows console
-            safe = [ascii(a) for a in args]
-            print(*safe)
 
 
 def normalize_name(
@@ -181,7 +175,8 @@ def is_wip_study(
         result = bool(re.search(fr"\[.*?{marker}.*?\]", first_comment,
                       flags=re.IGNORECASE))
         if result:
-            dbg("is_wip_study:", result, "first_comment:", ascii(first_comment))
+            dbg(DEBUG_DUMP, "is_wip_study:", result,
+                "first_comment:", ascii(first_comment))
             return result
     return False
 
@@ -322,7 +317,8 @@ def expand_study_info(
             for ch in chapters
         )
 
-        dbg("\nEvaluating study:", baby[StudyInfoBabySchema.Struct.ID],
+        dbg(DEBUG_DUMP, "\nEvaluating study:",
+            baby[StudyInfoBabySchema.Struct.ID],
             ascii(baby[StudyInfoBabySchema.Struct.NAME]))
 
         normalized_name = normalize_name(
