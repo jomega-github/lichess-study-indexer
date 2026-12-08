@@ -32,6 +32,10 @@ from lichess_study_indexer.domain.pgn_tag import (
     extract_tag_fields,
 )
 
+from lichess_study_indexer.domain.study_utils import (
+    extract_study_id_from_chapter_url,
+)
+
 from lichess_study_indexer.config.schema_auth import (
     AuthSchema,
 )
@@ -69,15 +73,6 @@ def dbg(*args):
             # Fallback for Windows console
             safe = [ascii(a) for a in args]
             print(*safe)
-
-
-def extract_study_id_from_url(url: str, path: Path) -> str:
-    url = url.replace("https://", "").replace("http://", "")
-    url = url.rstrip("/")
-    parts = url.split("/")
-    if len(parts) < 4 or parts[1] != "study":
-        raise ValueError(f"In {path}, Invalid ChapterURL: {url}")
-    return parts[2]
 
 
 def normalize_name(
@@ -226,7 +221,7 @@ def build_chapters_by_study(
                              f"{PgnTagSchema.Tag.CHAPTERURL} "
                              f"tag in block {idx}")
 
-        study_id = extract_study_id_from_url(chapter_url, path)
+        study_id = extract_study_id_from_chapter_url(chapter_url, path)
 
         if study_id != current_study_id:
             current_study_id = study_id
