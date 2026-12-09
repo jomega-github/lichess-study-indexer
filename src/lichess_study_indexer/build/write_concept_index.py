@@ -750,10 +750,12 @@ def main():
 
         indent = make_indent_fn(indentation, args.show_collections)
 
-        output_path = concept_index_path()
+        concept_index_output_path = concept_index_path(args.only_collection)
+        concept_metrics_output_path = concept_metrics_path(args.only_collection)
+
         write_index(
             username,
-            output_path,
+            concept_index_output_path,
             concepts,
             concept_hits,
             allowed_collections,
@@ -761,15 +763,14 @@ def main():
             args.show_all_studies,
             args.show_collections,
         )
-        print(f"Wrote {output_path}")
+        print(f"Wrote {concept_index_output_path}")
 
-        metrics_path = concept_metrics_path()
         write_concept_metrics(
-            metrics_path,
+            concept_metrics_output_path,
             concepts,
             concept_hits
         )
-        print(f"Wrote {metrics_path}")
+        print(f"Wrote {concept_metrics_output_path}")
 
     except Exception as exc:
         print(f"Error: {exc}")

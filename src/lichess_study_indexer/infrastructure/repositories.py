@@ -17,7 +17,7 @@ Non-responsibilities:
 
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, Optional
 
 from lichess_study_indexer.infrastructure.workspace import (
     discover_working_directory,
@@ -157,6 +157,33 @@ def downloads_dir_path() -> Path:
     return downloads_path("")
 
 
+# ---------------------------------------------------------------------------
+# Helper functions for scripts that use a --only argument
+# ---------------------------------------------------------------------------
+
+def create_only_suffix(collection_name: str) -> str:
+    return (
+        collection_name
+        .replace(" ", "-")
+        .replace(".", "")
+        .replace(":", "")
+    )
+
+
+def create_only_output_path(
+    path: Path,
+    collection_name: Optional[str],
+) -> Path:
+    if collection_name is None:
+        return path
+
+    safe_name = create_only_suffix(collection_name)
+
+    return path.with_name(
+        f"{path.stem}-{safe_name}{path.suffix}"
+    )
+
+
 # -----------------------------------------------------------------------
 # Paths with fallbacks to the GitHub versions
 # -----------------------------------------------------------------------
@@ -229,12 +256,18 @@ def toc_path() -> Path:
     return output_path(TOC_FILENAME)
 
 
-def concept_index_path() -> Path:
-    return output_path(CONCEPT_INDEX_FILENAME)
+def concept_index_path(collection_name: Optional[str] = None) -> Path:
+    return create_only_output_path(
+        output_path(CONCEPT_INDEX_FILENAME),
+        collection_name,
+    )
 
 
-def concept_metrics_path() -> Path:
-    return metrics_path(CONCEPT_METRICS_FILENAME)
+def concept_metrics_path(collection_name: Optional[str] = None) -> Path:
+    return create_only_output_path(
+        output_path(CONCEPT_METRICS_FILENAME),
+        collection_name,
+    )
 
 
 def study_metrics_path() -> Path:
