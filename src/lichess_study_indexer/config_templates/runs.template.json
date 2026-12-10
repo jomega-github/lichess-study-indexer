@@ -1,0 +1,12 @@
+{
+    "runs": [
+        {
+            "name": "public",
+	    "enabled": true
+            "include_private": false
+            "include_study_labels": [],
+            "include_collection_types": [],
+            "include_collections": []
+        }
+    ]
+}
