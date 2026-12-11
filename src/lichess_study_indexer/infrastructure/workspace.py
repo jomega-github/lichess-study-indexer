@@ -123,3 +123,7 @@ def initialize_auth_file() -> None:
         "Click Create.\n"
         "Record the token somewhere private.\n"
     )
+    raise SystemExit(
+        "Created config/auth.json. "
+        "Edit the file and rerun initialize_workspace."
+    )
