@@ -19,10 +19,6 @@ import json
 from pathlib import Path
 from typing import Any, Optional
 
-from lichess_study_indexer.infrastructure.workspace import (
-    discover_working_directory,
-)
-
 from lichess_study_indexer.infrastructure.serialization import (
     read_json,
     write_json,
@@ -182,6 +178,24 @@ def create_only_output_path(
     return path.with_name(
         f"{path.stem}-{safe_name}{path.suffix}"
     )
+
+
+# -----------------------------------------------------------------------
+# Discover the working directory
+# -----------------------------------------------------------------------
+
+
+def discover_working_directory(start: Path) -> Path:
+    current = start.resolve()
+
+    for parent in [current] + list(current.parents):
+        config_dir = parent / "config"
+        if config_dir.exists():
+            # Valid user workspace
+            return parent
+
+    # No valid workspace found
+    return start
 
 
 # -----------------------------------------------------------------------
@@ -477,6 +491,10 @@ def load_all_studies_pgn() -> str:
 # ---------------------------------------------------------------------------
 # Write functions
 # ---------------------------------------------------------------------------
+
+
+def write_auth(data: dict) -> None:
+    write_json(auth_path(), data)
 
 
 def write_owned_studies_list(owned_studies_list: list[dict[str, Any]]) -> None:
