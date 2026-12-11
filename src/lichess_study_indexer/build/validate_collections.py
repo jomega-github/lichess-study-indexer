@@ -1,22 +1,11 @@
 #!/usr/bin/env python3
 
 """
-Create and validate collections.json.
+Validate collections.json.
 
-Reads:
-    - study_info_baby.json
-    - collections.json (if present)
+This module validates the structure and invariants of collections.json.
 
-Writes:
-    - collections.json (if missing)
-
-If collections.json does not exist, this module creates an
-initial file containing a default collection that references
-all studies from study_info_baby.json.
-
-If collections.json exists, this module validates its
-structure, invariants, and cross-file references against
-study_info_baby.json.
+The validator exits with a non-zero status if any check fails.
 """
 
 from pathlib import Path
@@ -28,20 +17,12 @@ from lichess_study_indexer.infrastructure.workspace import (
 
 from lichess_study_indexer.infrastructure.repositories import (
     load_collections,
-    load_study_info_baby,
-    study_info_baby_path,
     collections_path,
-    write_collections,
 )
 
 from lichess_study_indexer.config.schema_collections import (
     CollectionsSchema,
 )
-
-from lichess_study_indexer.config.schema_study_info_baby import (
-    StudyInfoBabySchema,
-)
-
 
 from lichess_study_indexer.config.validation import (
     validate_string,
@@ -198,117 +179,11 @@ def validate_invariants(
             seen.add(sid)
 
 
-def validate_cross_file(
-    collections_data: dict[str, Any],
-    study_info_data: dict[str, Any],
-    path: Path,
-) -> None:
-    collections = collections_data[
-        CollectionsSchema.TopLevel.COLLECTIONS
-    ]
-
-    studies = study_info_data[
-        StudyInfoBabySchema.TopLevel.KEY
-    ]
-
-    valid_ids = {
-        entry[StudyInfoBabySchema.Struct.ID]
-        for entry in studies
-    }
-
-    covered: set[str] = set()
-
-    for coll in collections:
-        for sid in coll[
-            CollectionsSchema.CollectionStruct.STUDY_IDS
-        ]:
-            if sid not in valid_ids:
-                raise RuntimeError(
-                    f"In {path}, collection "
-                    f"'{coll[CollectionsSchema.CollectionStruct.COLLECTION_NAME]}' "
-                    f"references unknown study ID '{sid}'."
-                )
-
-            covered.add(sid)
-
-    missing = valid_ids - covered
-
-    if missing:
-        missing_list = ", ".join(sorted(missing))
-
-        raise RuntimeError(
-            f"In {path}, the following studies are not listed in any "
-            f"collection: {missing_list}"
-        )
-
-
 def main() -> None:
     try:
         check_cwd()
 
         collections_file = collections_path()
-        study_info_baby_file = study_info_baby_path()
-
-        # ------------------------------------------------------------
-        # Auto-create collections_path if missing
-        # ------------------------------------------------------------
-        if not collections_file.exists():
-            print(
-                f"{collections_file} not found. "
-                f"Creating it from {study_info_baby_file}."
-            )
-
-            study_info_data = load_study_info_baby()
-
-            ids = [
-                entry[StudyInfoBabySchema.Struct.ID]
-                for entry in study_info_data[
-                    StudyInfoBabySchema.TopLevel.KEY
-                ]
-            ]
-
-            if len(ids) == 0:
-                raise RuntimeError(
-                    f"{study_info_baby_file} contains no studies. "
-                    f"Cannot create {collections_file}."
-                )
-
-            data = {
-                CollectionsSchema.TopLevel.COLLECTION_TYPES: [
-                    {
-                        CollectionsSchema.CollectionTypeStruct.TYPE:
-                            "collection",
-
-                        CollectionsSchema.CollectionTypeStruct.DISPLAY_IN_TOC:
-                            True,
-                    }
-                ],
-
-                CollectionsSchema.TopLevel.COLLECTIONS: [
-                    {
-                        CollectionsSchema.CollectionStruct.COLLECTION_NAME:
-                            "My Studies",
-
-                        CollectionsSchema.CollectionStruct.TYPE:
-                            "collection",
-
-                        CollectionsSchema.CollectionStruct.STUDY_IDS:
-                            ids,
-
-                        CollectionsSchema.CollectionStruct.COMMENT:
-                            None,
-                    }
-                ],
-            }
-
-            write_collections(data)
-
-            print(f"Wrote {collections_file}")
-            return
-
-        # ------------------------------------------------------------
-        # Validate existing collections
-        # ------------------------------------------------------------
         collections_data = load_collections()
 
         validate_structure(
@@ -318,14 +193,6 @@ def main() -> None:
 
         validate_invariants(
             collections_data,
-            collections_file,
-        )
-
-        study_info_data = load_study_info_baby()
-
-        validate_cross_file(
-            collections_data,
-            study_info_data,
             collections_file,
         )
 

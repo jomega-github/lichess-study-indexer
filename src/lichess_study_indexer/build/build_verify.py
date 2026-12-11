@@ -28,6 +28,24 @@ STEPS = [
         ],
     ),
     Step(
+        "fetch_owned_studies_list",
+        [
+            "input/owned_studies_list.ndjson",
+        ],
+    ),
+    Step(
+        "initialize_collections_file",
+        [
+            "config/collections.json",
+        ],
+    ),
+    Step(
+        "validate_collections",
+        [
+            "config/collections.json",
+        ],
+    ),
+    Step(
         "validate_indentation",
         [
         ],
@@ -63,12 +81,6 @@ STEPS = [
         ],
     ),
     Step(
-        "fetch_owned_studies_list",
-        [
-            "input/owned_studies_list.ndjson",
-        ],
-    ),
-    Step(
         "fetch_owned_public_studies_list",
         [
             "input/owned_public_studies_list.ndjson",
@@ -87,12 +99,6 @@ STEPS = [
             "input/all_studies.pgn"
         ],
         enabled = False,
-    ),
-    Step(
-        "validate_collections",
-        [
-            "config/collections.json",
-        ],
     ),
     Step(
         "create_pgn_blocks",

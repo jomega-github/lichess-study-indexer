@@ -55,11 +55,6 @@ class CollectionsSchema:
             - there must be at least one study_id.
             - study_ids must not have duplicates in a collection.
         - it is permitted to have a study id in multiple collections.
-    Cross-file validation:
-        - These ensures full coverage and prevents typos or stale IDs.
-        - each study id must refer to a study present in the corpus.
-        - every study present in the corpus must appear in at least
-          one collection.
     """
 
     # ------------------------------------------------------------

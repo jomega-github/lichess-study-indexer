@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lichess-study-indexer"
-version = "0.1.0"
+version = "0.1.1"
 description = "Tools for indexing, validating, and processing Lichess studies."
 authors = [
     { name = "Joe", email = "jomegaemail-github@yahoo.com" }
@@ -55,3 +55,4 @@ opening_classifier_epd = "lichess_study_indexer.build.opening_classifier_epd:mai
 write_player_index = "lichess_study_indexer.build.write_player_index:main"
 print_study_summary = "lichess_study_indexer.build.print_study_summary:main"
 build_verify = "lichess_study_indexer.build.build_verify:main"
+initialize_collections_file = "lichess_study_indexer.build.initialize_collections_file:main"
