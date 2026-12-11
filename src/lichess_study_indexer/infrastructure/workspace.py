@@ -1,36 +1,45 @@
 """
-Workspace discovery and initialization.
+Workspace initialization.
 
-This module provides functions for locating, validating, and
-initializing a user workspace. A workspace is a directory tree
-containing the configuration, input, intermediate, output, metrics,
-downloads, and log directories used by the References Project.
+This module provides functions for validating the current execution
+location, creating the standard workspace directory structure, and
+initializing required workspace files.
+
+A workspace is a directory tree containing the configuration, input,
+intermediate, output, metrics, downloads, and log directories used by
+the References Project.
 
 Semantics:
-- A workspace is identified by the presence of a config directory.
 - Users must run project scripts from a workspace outside the package
   installation tree and outside the GitHub source tree.
 - Workspace initialization creates the standard directory structure and
   any required starter files.
+- Workspace discovery and repository path resolution are handled by
+  repositories.py.
 - Workspace management is separate from repositories, serialization,
   and validation.
 
 Responsibilities:
-- Discover a user workspace.
 - Prevent execution from the package or source tree.
 - Create workspace directories.
 - Initialize required workspace files.
 
 Non-responsibilities:
+- Discovering a workspace.
 - Reading project data files.
-- Writing project data files.
+- Writing project data files, except for initializing required
+  workspace files.
 - Validation.
 - Repository logic.
 - Business logic.
 """
 
 from pathlib import Path
-import shutil
+
+from lichess_study_indexer.infrastructure.repositories import (
+    auth_path,
+    write_auth,
+)
 
 from lichess_study_indexer.infrastructure.paths import (
     USER_CONFIG_DIRNAME,
@@ -40,8 +49,6 @@ from lichess_study_indexer.infrastructure.paths import (
     USER_METRICS_DIRNAME,
     USER_OUTPUT_DIRNAME,
     USER_DOWNLOADS_DIRNAME,
-    AUTH_FILENAME,
-    AUTH_TEMPLATE_PATH,
 )
 
 # To keep the user from running the scripts inside the GitHub or Python install
@@ -56,19 +63,6 @@ from lichess_study_indexer.infrastructure.paths import (
 # ..../Lib/site-packages/lichess_study_indexer/infrastructure/workspace.py
 # PROJECT_ROOT = .../Lib
 PROJECT_ROOT = Path(__file__).resolve().parents[3]      # lichess-study-indexer
-
-
-def discover_working_directory(start: Path) -> Path:
-    current = start.resolve()
-
-    for parent in [current] + list(current.parents):
-        config_dir = parent / "config"
-        if config_dir.exists():
-            # Valid user workspace
-            return parent
-
-    # No valid workspace found
-    return start
 
 
 def check_cwd() -> None:
@@ -100,28 +94,31 @@ def create_workspace_dirs() -> None:
 
 def initialize_auth_file() -> None:
     """
-    Copy AUTH_TEMPLATE_PATH to the working directory's
-    config directory unless AUTH_FILENAME already exists there.
+    Create auth.json in the workspace config directory if it does not
+    already exist.
     """
-    working_dir = Path.cwd()
-    config_dir = working_dir / USER_CONFIG_DIRNAME
-    destination_path = config_dir / AUTH_FILENAME
-
-    if destination_path.exists():
+    if auth_path().exists():
         return
 
-    shutil.copy2(AUTH_TEMPLATE_PATH, destination_path)
+    auth_data = {
+        "auth": {
+            "username": "YOUR_LICHESS_USERNAME",
+            "api_token": "YOUR_LICHESS_API_TOKEN",
+        }
+    }
+
+    write_auth(auth_data)
 
     print(
         "Please obtain a Lichess API token and edit the file\n"
-        f"{destination_path}.\n"
+        f"{auth_path()}.\n"
         "Login to Lichess.\n"
         "Under your account name, Preferences, API access tokens,\n"
         "\"generate a personal access token\" link.\n"
         "https://lichess.org/account/oauth/token\n"
         "Click the blue + sign - upper right.\n"
         "Create a Token description.\n"
-        "Click the Read private studies and broadcasts.\n"
+        "Click Read private studies and broadcasts.\n"
         "I recommend checking only that.\n"
         "Click Create.\n"
         "Record the token somewhere private.\n"
