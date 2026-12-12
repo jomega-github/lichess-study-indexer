@@ -56,6 +56,10 @@ from lichess_study_indexer.domain.visibility import (
     Visibility,
 )
 
+from lichess_study_indexer.domain.study_utils import (
+    extract_study_ids,
+)
+
 from lichess_study_indexer.config.schema_study_records import (
     StudyRecordsSchema,
 )
@@ -66,7 +70,6 @@ from lichess_study_indexer.config.schema_auth import (
 
 from lichess_study_indexer.config.schema_studies_list import (
     StudiesListSchema,
-    extract_study_ids,
 )
 
 from lichess_study_indexer.config.schema_study_info_baby import (
