@@ -46,6 +46,18 @@ STEPS = [
         ],
     ),
     Step(
+        "create_studies_list.py",
+        [
+            "ir/studies_list.json",
+        ],
+    ),
+    Step(
+        "validate_studies_list",
+        [
+            "config/studies_list.json",
+        ],
+    ),
+    Step(
         "validate_indentation",
         [
         ],
@@ -84,12 +96,6 @@ STEPS = [
         "fetch_owned_public_studies_list",
         [
             "input/owned_public_studies_list.ndjson",
-        ],
-    ),
-    Step(
-        "validate_studies_list",
-        [
-            "config/studies_list.json",
         ],
     ),
     Step(
