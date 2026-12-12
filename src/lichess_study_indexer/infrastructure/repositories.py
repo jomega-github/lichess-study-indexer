@@ -83,6 +83,11 @@ from lichess_study_indexer.config.schema_study_records import (
     StudyRecordsSchema,
 )
 
+from lichess_study_indexer.config.schema_collections import (
+    CollectionsSchema,
+)
+
+
 # ---------------------------------------------------------------------------
 # Local helper functions
 # ---------------------------------------------------------------------------
@@ -255,7 +260,7 @@ def auth_path() -> Path:
 
 
 def studies_list_path() -> Path:
-    return config_path(STUDIES_LIST_FILENAME)
+    return ir_path(STUDIES_LIST_FILENAME)
 
 
 def collections_path() -> Path:
@@ -409,7 +414,7 @@ def load_auth() -> dict[str, Any]:
     return read_json(auth_path())
 
 
-def load_studies_list() -> dict[str, Any]:
+def load_studies_list() -> dict[str, list[dict[str,Any]]]:
     return read_json(studies_list_path())
 
 
@@ -464,6 +469,27 @@ def load_owned_studies_list() -> list[dict[str, Any]]:
 def load_owned_study_ids() -> list[str]:
     raw = load_owned_studies_list()
     return [obj[StudyRecordsSchema.Struct.ID] for obj in raw]
+
+
+def load_collection_study_ids() -> list[str]:
+    collections_data = load_collections()
+
+    study_ids = []
+    seen = set()
+
+    for collection in collections_data[
+        CollectionsSchema.TopLevel.COLLECTIONS
+    ]:
+        for study_id in collection[
+            CollectionsSchema.CollectionStruct.STUDY_IDS
+        ]:
+            if study_id in seen:
+                continue
+
+            seen.add(study_id)
+            study_ids.append(study_id)
+
+    return study_ids
 
 
 def load_owned_public_studies_list() -> list[dict[str, Any]]:
@@ -526,7 +552,7 @@ def write_collections(data: dict[str, Any]) -> None:
     write_json(collections_path(), data)
 
 
-def write_studies_list(data: dict[str, list[str]]) -> None:
+def write_studies_list(data: dict[str, list[dict[str,Any]]]) -> None:
     write_json(studies_list_path(), data)
 
 
