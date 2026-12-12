@@ -46,7 +46,7 @@ STEPS = [
         ],
     ),
     Step(
-        "create_studies_list.py",
+        "create_studies_list",
         [
             "ir/studies_list.json",
         ],
