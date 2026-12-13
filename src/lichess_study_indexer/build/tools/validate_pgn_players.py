@@ -209,7 +209,7 @@ def build_entries_for_name(
         surname = extract_surname(name)
         matches: List[str] = []
 
-        for key, canon in canonical_full.items():
+        for key, _ in canonical_full.items():
             key_surname = extract_surname(key)
             if key_surname == surname:
                 matches.append(key)
