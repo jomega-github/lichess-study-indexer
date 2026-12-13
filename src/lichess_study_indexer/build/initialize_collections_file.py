@@ -22,7 +22,7 @@ from lichess_study_indexer.config.schema_collections import (
 )
 
 from lichess_study_indexer.config.schema_study_records import (
-    get_study_ids_list,
+    get_study_records_study_ids_list,
 )
 
 
@@ -42,7 +42,7 @@ def main() -> None:
         )
 
         raw = load_owned_studies_list()
-        ids = get_study_ids_list(raw)
+        ids = get_study_records_study_ids_list(raw)
 
         if len(ids) == 0:
             raise RuntimeError(

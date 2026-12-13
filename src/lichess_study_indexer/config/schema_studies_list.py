@@ -121,3 +121,11 @@ def validate_studies_list_entries(
             f"{description}[{index}]",
             path,
         )
+
+
+def get_studies_list_study_ids_list(root: dict[str,Any]) -> list[str]:
+    studies = root[StudiesListSchema.TopLevel.KEY]
+    return [
+        study[StudiesListSchema.Struct.STUDY_ID]
+        for study in studies
+    ]

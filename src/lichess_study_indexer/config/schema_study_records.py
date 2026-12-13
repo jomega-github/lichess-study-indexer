@@ -109,5 +109,5 @@ def validate_study_record(record: dict[str, Any]) -> None:
             f"alphanumeric characters."
         )
 
-def get_study_ids_list(raw: dict[str,str]) -> list[str]:
+def get_study_records_study_ids_list(raw: dict[str,str]) -> list[str]:
     return [obj[StudyRecordsSchema.Struct.ID] for obj in raw]

@@ -56,13 +56,9 @@ from lichess_study_indexer.domain.visibility import (
     Visibility,
 )
 
-from lichess_study_indexer.domain.study_utils import (
-    extract_study_ids,
-)
-
 from lichess_study_indexer.config.schema_study_records import (
     StudyRecordsSchema,
-    get_study_ids_list,
+    get_study_records_study_ids_list,
 )
 
 from lichess_study_indexer.config.schema_auth import (
@@ -70,7 +66,7 @@ from lichess_study_indexer.config.schema_auth import (
 )
 
 from lichess_study_indexer.config.schema_studies_list import (
-    StudiesListSchema,
+    get_studies_list_study_ids_list,
 )
 
 from lichess_study_indexer.config.schema_study_info_baby import (
@@ -325,10 +321,12 @@ def build_outputs() -> None:
     }
 
     owned_ids = set(owned_meta.keys())
-    public_ids = set(get_study_ids_list(load_owned_public_studies_list()))
+    public_ids = set(
+        get_study_records_study_ids_list(load_owned_public_studies_list())
+    )
     dead_ids = set(load_dead_studies())
-    requested_study_records = load_studies_list()[StudiesListSchema.TopLevel.KEY]
-    requested_ids = extract_study_ids(requested_study_records)
+    load_studies_list_file = load_studies_list()
+    requested_ids = get_studies_list_study_ids_list(load_studies_list_file)
 
     merged: list[dict[str, Any]] = []
     pgn_output: list[str] = []

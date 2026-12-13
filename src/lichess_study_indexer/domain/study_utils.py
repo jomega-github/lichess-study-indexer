@@ -37,15 +37,6 @@ from lichess_study_indexer.config.schema_studies_list import (
 )
 
 
-def extract_study_ids(
-        studies: list[dict[str, Any]],
-) -> list[str]:
-    return [
-        study[StudiesListSchema.Struct.STUDY_ID]
-        for study in studies
-    ]
-
-
 def extract_study_id_from_chapter_url(chapter_url: str, path: Path) -> str:
     url = chapter_url.replace("https://", "").replace("http://", "")
     url = url.rstrip("/")

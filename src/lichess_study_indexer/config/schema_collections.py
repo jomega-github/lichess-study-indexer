@@ -8,6 +8,7 @@ Purpose:
 
 from typing import Any
 
+
 class CollectionsSchema:
     """
     Structure:
@@ -127,7 +128,7 @@ class CollectionsSchema:
             COMMENT: (str, type(None)),
         }
 
-def get_collection_study_ids_list(root: dict[str,Any]) -> list[str]:
+def get_collections_study_ids_list(root: dict[str,Any]) -> list[str]:
     study_ids = []
     seen = set()
 
