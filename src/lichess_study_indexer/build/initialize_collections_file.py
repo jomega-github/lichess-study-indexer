@@ -13,12 +13,16 @@ from lichess_study_indexer.infrastructure.workspace import (
 from lichess_study_indexer.infrastructure.repositories import (
     collections_path,
     owned_studies_list_path,
-    load_owned_study_ids,
+    load_owned_studies_list,
     write_collections,
 )
 
 from lichess_study_indexer.config.schema_collections import (
     CollectionsSchema,
+)
+
+from lichess_study_indexer.config.schema_study_records import (
+    get_study_ids_list,
 )
 
 
@@ -37,7 +41,8 @@ def main() -> None:
             f"Creating it from {owned_studies_list_file}."
         )
 
-        ids = load_owned_study_ids()
+        raw = load_owned_studies_list()
+        ids = get_study_ids_list(raw)
 
         if len(ids) == 0:
             raise RuntimeError(
