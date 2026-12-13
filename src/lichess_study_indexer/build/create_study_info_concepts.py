@@ -28,7 +28,7 @@ from lichess_study_indexer.infrastructure.repositories import (
     write_study_info_concepts,
 )
 
-from lichess_study_indexer.infrastructure.concept_utils import (
+from lichess_study_indexer.domain.concept_utils import (
     normalize_text,
     generate_alias_variants,
 )
