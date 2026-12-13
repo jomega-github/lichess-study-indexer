@@ -6,6 +6,8 @@ Purpose:
 """
 # pylint: disable=too-few-public-methods,missing-class-docstring
 
+from typing import Any
+
 class CollectionsSchema:
     """
     Structure:
@@ -124,3 +126,21 @@ class CollectionsSchema:
             STUDY_IDS: list,
             COMMENT: (str, type(None)),
         }
+
+def get_collection_study_ids_list(root: dict[str,Any]) -> list[str]:
+    study_ids = []
+    seen = set()
+
+    for collection in root[
+        CollectionsSchema.TopLevel.COLLECTIONS
+    ]:
+        for study_id in collection[
+            CollectionsSchema.CollectionStruct.STUDY_IDS
+        ]:
+            if study_id in seen:
+                continue
+
+            seen.add(study_id)
+            study_ids.append(study_id)
+
+    return study_ids
