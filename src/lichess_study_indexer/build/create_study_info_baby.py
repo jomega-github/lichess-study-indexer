@@ -26,7 +26,7 @@ from lichess_study_indexer.infrastructure.workspace import (
 from lichess_study_indexer.infrastructure.repositories import (
     load_auth,
     load_owned_studies_list,
-    load_owned_public_study_ids,
+    load_owned_public_studies_list,
     load_dead_studies,
     load_studies_list,
     study_info_baby_path,
@@ -62,6 +62,7 @@ from lichess_study_indexer.domain.study_utils import (
 
 from lichess_study_indexer.config.schema_study_records import (
     StudyRecordsSchema,
+    get_study_ids_list,
 )
 
 from lichess_study_indexer.config.schema_auth import (
@@ -324,7 +325,7 @@ def build_outputs() -> None:
     }
 
     owned_ids = set(owned_meta.keys())
-    public_ids = set(load_owned_public_study_ids())
+    public_ids = set(get_study_ids_list(load_owned_public_studies_list()))
     dead_ids = set(load_dead_studies())
     requested_study_records = load_studies_list()[StudiesListSchema.TopLevel.KEY]
     requested_ids = extract_study_ids(requested_study_records)
