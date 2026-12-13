@@ -5,7 +5,7 @@ Purpose:
     Defines basic study metadata, including ownership and
     visibility information.
 """
-
+# pylint: disable=too-few-public-methods,missing-class-docstring
 
 class StudyInfoBabySchema:
     """

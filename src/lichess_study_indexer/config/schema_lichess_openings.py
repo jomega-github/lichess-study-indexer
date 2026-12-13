@@ -5,7 +5,7 @@ Purpose:
     Defines the Lichess opening names, their ECO codes, and their move
     signatures.
 """
-
+# pylint: disable=too-few-public-methods,missing-class-docstring
 
 class LichessOpeningsSchema:
     """

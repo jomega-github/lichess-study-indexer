@@ -4,7 +4,7 @@ Schema for collections.json.
 Purpose:
     Organize studies into named collections of user defined ordered study ids.
 """
-
+# pylint: disable=too-few-public-methods,missing-class-docstring
 
 class CollectionsSchema:
     """

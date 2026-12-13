@@ -7,7 +7,7 @@ Purpose:
     labels, and classification patterns used to identify book,
     instructional, opening, and other study types.
 """
-
+# pylint: disable=too-few-public-methods,missing-class-docstring
 
 class StudyClassificationSchema:
     """

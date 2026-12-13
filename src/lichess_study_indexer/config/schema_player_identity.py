@@ -5,7 +5,7 @@ Purpose:
     Defines canonical player identities, name variants, amateur
     player names, and names ignored during processing.
 """
-
+# pylint: disable=too-few-public-methods,missing-class-docstring
 
 class PlayerIdentitySchema:
     """

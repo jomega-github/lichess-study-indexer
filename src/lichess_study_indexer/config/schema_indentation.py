@@ -4,7 +4,7 @@ Schema for indentation.json.
 Purpose:
     Controls indentation behavior for concept index rendering.
 """
-
+# pylint: disable=too-few-public-methods,missing-class-docstring
 
 class IndentationSchema:
     """

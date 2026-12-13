@@ -5,6 +5,7 @@ Purpose:
     Defines the list of studies that the user wants indexed, along
     with each study's owner.
 """
+# pylint: disable=too-few-public-methods,missing-class-docstring
 
 from pathlib import Path
 from typing import Any

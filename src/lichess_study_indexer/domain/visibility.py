@@ -19,6 +19,7 @@ Notes:
 """
 
 
+# pylint: disable=too-few-public-methods
 class Visibility:
     """References Project visibility values."""
 

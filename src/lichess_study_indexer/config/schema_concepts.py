@@ -5,7 +5,7 @@ Purpose:
     Define the list of chess concepts including their names, types,
     groups, definitions, alias hit labels and aliases.
 """
-
+# pylint: disable=too-few-public-methods,missing-class-docstring
 
 class ConceptsSchema:
     """

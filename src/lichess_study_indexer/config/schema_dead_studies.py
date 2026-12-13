@@ -5,7 +5,7 @@ Purpose:
     Identify any studies that cannot be read from Lichess despite having
     access. Such studies are essentially "dead".
 """
-
+# pylint: disable=too-few-public-methods,missing-class-docstring
 
 class DeadStudiesSchema:
     """

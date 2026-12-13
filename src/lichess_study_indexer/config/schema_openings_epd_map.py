@@ -5,7 +5,7 @@ Purpose:
     Maps EPD positions to authoritative Lichess opening names.
 
 """
-
+# pylint: disable=too-few-public-methods,missing-class-docstring
 
 class OpeningEpdMapSchema:
     """

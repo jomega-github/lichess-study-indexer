@@ -5,7 +5,7 @@ Purpose:
     Contains parsed chapter PGN data and related metadata for all
     study chapters.
 """
-
+# pylint: disable=too-few-public-methods,missing-class-docstring
 
 class PgnBlocksSchema:
     """

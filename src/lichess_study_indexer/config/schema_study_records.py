@@ -6,6 +6,7 @@ Defines the metadata fields associated with studies,
 including the study id, study name, creation timestamp,
 and last update timestamp.
 """
+# pylint: disable=too-few-public-methods,missing-class-docstring
 
 from typing import Any
 

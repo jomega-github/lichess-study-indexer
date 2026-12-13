@@ -4,6 +4,7 @@ Schema for auth.json.
 Purpose:
     Define Lichess user name and API token for read access to studies.
 """
+# pylint: disable=too-few-public-methods,missing-class-docstring
 
 import re
 

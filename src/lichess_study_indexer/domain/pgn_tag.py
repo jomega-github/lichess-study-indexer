@@ -15,8 +15,11 @@ Notes:
 # ---------------------------------------------------------------------------
 
 
+# pylint: disable=too-few-public-methods
 class PgnTagSchema:
+    """References Project PGN tag handling."""
     class Tag:
+        """References Project PGN tags."""
         ANNOTATOR = "Annotator"
         BLACK = "Black"
         BLACKCOUNTRY = "BlackCountry"

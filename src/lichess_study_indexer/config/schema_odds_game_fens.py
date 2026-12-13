@@ -4,7 +4,7 @@ Schema for odds_game_fens.json.
 Purpose:
     Defines the odds game FENs for the player indexer.
 """
-
+# pylint: disable=too-few-public-methods,missing-class-docstring
 
 class OddsGameFensSchema:
     """

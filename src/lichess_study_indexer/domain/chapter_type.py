@@ -15,7 +15,9 @@ Notes:
 """
 
 
+# pylint: disable=too-few-public-methods
 class ChapterType:
+    """References Project chapter types."""
     GAME = "game"                     # a normal game chapter.
     # A game fragment is a chapter with moves that begins from a PGN-defined
     # starting position (Setup == "1"), excluding odds games and Lichess variants.
