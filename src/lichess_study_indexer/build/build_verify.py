@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+
+"""
+Build the entire pipeline and optionally compare it to a baseline.
+"""
+# pylint: disable=too-few-public-methods,missing-class-docstring
+
 from pathlib import Path
 import filecmp
 import subprocess
@@ -204,7 +210,8 @@ def verify_file(
             "-u",
             str(old_file),
             str(new_file),
-        ]
+        ],
+        check=True,
     )
 
     raise SystemExit(1)
@@ -217,7 +224,8 @@ def run_step(
     print(f"Running {step.command}...")
 
     result = subprocess.run(
-        [step.command]
+        [step.command],
+        check=True,
     )
 
     if result.returncode:
