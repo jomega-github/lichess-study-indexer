@@ -20,7 +20,7 @@ from lichess_study_indexer.infrastructure.workspace import (
 
 from lichess_study_indexer.infrastructure.repositories import (
     studies_list_path,
-    load_collection_study_ids,
+    load_collections,
     write_studies_list,
 )
 
@@ -28,8 +28,13 @@ from lichess_study_indexer.config.schema_studies_list import (
     StudiesListSchema,
 )
 
+from lichess_study_indexer.config.schema_collections import (
+    get_collection_study_ids_list,
+)
+
 def create_studies_list() -> None:
-    study_ids = load_collection_study_ids()
+    collections_data = load_collections()
+    study_ids = get_collection_study_ids_list(collections_data)
 
     data = {
         StudiesListSchema.TopLevel.KEY: [
