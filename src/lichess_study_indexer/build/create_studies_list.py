@@ -29,12 +29,12 @@ from lichess_study_indexer.config.schema_studies_list import (
 )
 
 from lichess_study_indexer.config.schema_collections import (
-    get_collection_study_ids_list,
+    get_collections_study_ids_list,
 )
 
 def create_studies_list() -> None:
     collections_data = load_collections()
-    study_ids = get_collection_study_ids_list(collections_data)
+    study_ids = get_collections_study_ids_list(collections_data)
 
     data = {
         StudiesListSchema.TopLevel.KEY: [
