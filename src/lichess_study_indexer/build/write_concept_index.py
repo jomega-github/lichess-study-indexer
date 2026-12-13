@@ -611,13 +611,6 @@ def get_args():
         )
     )
 
-    # Restrict to one collection
-    parser.add_argument(
-        "--only",
-        dest="only_collection",
-        help="Restrict output to a single collection."
-    )
-
     return parser.parse_args()
 
 
@@ -750,8 +743,8 @@ def main():
 
         indent = make_indent_fn(indentation, args.show_collections)
 
-        concept_index_output_path = concept_index_path(args.only_collection)
-        concept_metrics_output_path = concept_metrics_path(args.only_collection)
+        concept_index_output_path = concept_index_path()
+        concept_metrics_output_path = concept_metrics_path()
 
         write_index(
             username,
