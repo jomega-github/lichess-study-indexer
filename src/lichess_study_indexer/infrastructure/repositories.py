@@ -7,17 +7,22 @@ functions instead of directly constructing file paths or invoking
 serialization helpers.
 
 Responsibilities:
+- Own storage.
 - Hide file locations.
 - Handle fallback logic where required.
-- Expose validated project data.
 
 Non-responsibilities:
 - This module does not perform validation.
+- Should not expose validated project data.
+Exposing project data is either in domain utilities or schemas.
+Domain utilities own operations on concepts that span multiple schemas.
+Schema-specific helper functions exist only when they truly depend on
+one schema's exact structure.
 """
 
 import json
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 from lichess_study_indexer.infrastructure.serialization import (
     read_json,
@@ -69,22 +74,6 @@ from lichess_study_indexer.infrastructure.paths import (
     OPENING_EPD_MAP_FILENAME,
     PLAYER_INDEX_FILENAME,
     OPENING_INDEX_FILENAME,
-)
-
-from lichess_study_indexer.config.schema_dead_studies import (
-    DeadStudiesSchema,
-)
-
-from lichess_study_indexer.config.schema_odds_game_fens import (
-    OddsGameFensSchema,
-)
-
-from lichess_study_indexer.config.schema_study_records import (
-    StudyRecordsSchema,
-)
-
-from lichess_study_indexer.config.schema_collections import (
-    CollectionsSchema,
 )
 
 
@@ -177,7 +166,7 @@ def discover_working_directory(start: Path) -> Path:
 
 
 # -----------------------------------------------------------------------
-# Paths with fallbacks to the GitHub versions
+# Paths with fallbacks to the References Project versions
 # -----------------------------------------------------------------------
 
 
@@ -325,11 +314,11 @@ def opening_epd_map_path() -> Path:
 # ---------------------------------------------------------------------------
 
 
-def load_indentation() -> dict[str, Any]:
+def load_indentation() -> Any:
     return load_json(indentation_path())
 
 
-def load_indentation_path(path: Path) -> dict[str, Any]:
+def load_indentation_path(path: Path) -> Any:
     if path.exists():
         return read_json(path)
     indentation_file = indentation_path()
@@ -338,29 +327,19 @@ def load_indentation_path(path: Path) -> dict[str, Any]:
     return read_json(indentation_file)
 
 
-def load_dead_studies() -> dict[str, Any]:
+def load_dead_studies() -> Any:
     return load_json(dead_studies_path())
 
 
-def load_dead_studies_set() -> set[str]:
-    root = load_dead_studies()
-    return set(root[DeadStudiesSchema.TopLevel.KEY])
-
-
-def load_odds_game_fens() -> dict[str, Any]:
+def load_odds_game_fens() -> Any:
     return load_json(odds_game_fens_path())
 
 
-def load_odds_game_fens_list() -> list[str]:
-    root = load_odds_game_fens()
-    return root[OddsGameFensSchema.TopLevel.KEY]
-
-
-def load_concepts() -> dict[str, Any]:
+def load_concepts() -> Any:
     return load_json(concepts_path())
 
 
-def load_concepts_path(path: Path) -> dict[str, Any]:
+def load_concepts_path(path: Path) -> Any:
     if path.exists():
         return read_json(path)
     concepts_file = concepts_path()
@@ -369,27 +348,27 @@ def load_concepts_path(path: Path) -> dict[str, Any]:
     return read_json(concepts_file)
 
 
-def load_player_identity() -> dict[str, Any]:
+def load_player_identity() -> Any:
     return load_json(player_identity_path())
 
 
-def load_study_classification() -> dict[str, Any]:
+def load_study_classification() -> Any:
     return load_json(study_classification_path())
 
 
-def load_auth() -> dict[str, Any]:
+def load_auth() -> Any:
     return read_json(auth_path())
 
 
-def load_studies_list() -> dict[str, list[dict[str,Any]]]:
+def load_studies_list() -> Any:
     return read_json(studies_list_path())
 
 
-def load_collections() -> dict[str, Any]:
+def load_collections() -> Any:
     return read_json(collections_path())
 
 
-def load_collections_path(path: Path) -> dict[str, Any]:
+def load_collections_path(path: Path) -> Any:
     if path.exists():
         return read_json(path)
     raise FileNotFoundError(
@@ -397,75 +376,44 @@ def load_collections_path(path: Path) -> dict[str, Any]:
     )
 
 
-def load_study_info_baby() -> dict[str, Any]:
+def load_study_info_baby() -> Any:
     return read_json(study_info_baby_path())
 
 
-def load_study_info() -> dict[str, Any]:
+def load_study_info() -> Any:
     return read_json(study_info_path())
 
 
-def load_study_info_concepts() -> dict[str, Any]:
+def load_study_info_concepts() -> Any:
     return read_json(study_info_concepts_path())
 
 
-def load_study_info_concepts_path(path: Path) -> dict[str, Any]:
+def load_study_info_concepts_path(path: Path) -> Any:
     return read_json(path)
 
 
-def load_pgn_blocks() -> dict[str, Any]:
+def load_pgn_blocks() -> Any:
     return read_json(pgn_blocks_path())
 
 
-def load_concept_stats() -> dict[str, Any]:
+def load_concept_stats() -> Any:
     return read_json(concept_stats_path())
 
 
-def load_lichess_openings() -> dict[str, Any]:
+def load_lichess_openings() -> Any:
     return read_json(lichess_openings_path())
 
 
-def load_opening_epd_map() -> dict[str, str]:
+def load_opening_epd_map() -> Any:
     return read_json(opening_epd_map_path())
 
 
-def load_owned_studies_list() -> list[dict[str, Any]]:
+def load_owned_studies_list() -> Any:
     return read_ndjson(owned_studies_list_path())
 
 
-def load_owned_study_ids() -> list[str]:
-    raw = load_owned_studies_list()
-    return [obj[StudyRecordsSchema.Struct.ID] for obj in raw]
-
-
-def load_collection_study_ids() -> list[str]:
-    collections_data = load_collections()
-
-    study_ids = []
-    seen = set()
-
-    for collection in collections_data[
-        CollectionsSchema.TopLevel.COLLECTIONS
-    ]:
-        for study_id in collection[
-            CollectionsSchema.CollectionStruct.STUDY_IDS
-        ]:
-            if study_id in seen:
-                continue
-
-            seen.add(study_id)
-            study_ids.append(study_id)
-
-    return study_ids
-
-
-def load_owned_public_studies_list() -> list[dict[str, Any]]:
+def load_owned_public_studies_list() -> Any:
     return read_ndjson(owned_public_studies_list_path())
-
-
-def load_owned_public_study_ids() -> list[str]:
-    raw = load_owned_public_studies_list()
-    return [obj[StudyRecordsSchema.Struct.ID] for obj in raw]
 
 
 # ---------------------------------------------------------------------------
@@ -486,42 +434,41 @@ def load_all_studies_pgn() -> str:
 # ---------------------------------------------------------------------------
 
 
-def write_auth(data: dict) -> None:
+def write_auth(data: Any) -> None:
     write_json(auth_path(), data)
 
 
-def write_owned_studies_list(owned_studies_list: list[dict[str, Any]]) -> None:
+def write_owned_studies_list(owned_studies_list: Any) -> None:
     write_ndjson(owned_studies_list_path(), owned_studies_list)
 
 
-def write_owned_public_studies_list(
-        owned_public_studies_list: list[dict[str, Any]]) -> None:
+def write_owned_public_studies_list(owned_public_studies_list: Any) -> None:
     write_ndjson(owned_public_studies_list_path(), owned_public_studies_list)
 
 
-def write_study_info(data: dict[str, list[dict[str, Any]]]) -> None:
+def write_study_info(data: Any) -> None:
     write_json(study_info_path(), data)
 
 
-def write_study_info_concepts(data: dict[str, list[dict[str, Any]]]) -> None:
+def write_study_info_concepts(data: Any) -> None:
     write_json(study_info_concepts_path(), data)
 
 
-def write_lichess_openings(data: dict[str, list[dict[str, Any]]]) -> None:
+def write_lichess_openings(data: Any) -> None:
     write_json(lichess_openings_path(), data)
 
 
-def write_opening_epd_map(data: dict[str, str]) -> None:
+def write_opening_epd_map(data: Any) -> None:
     write_json(opening_epd_map_path(), data)
 
 
-def write_collections(data: dict[str, Any]) -> None:
+def write_collections(data: Any) -> None:
     write_json(collections_path(), data)
 
 
-def write_studies_list(data: dict[str, list[dict[str,Any]]]) -> None:
+def write_studies_list(data: Any) -> None:
     write_json(studies_list_path(), data)
 
 
-def write_study_info_baby(data: list[dict[str, Any]]) -> None:
+def write_study_info_baby(data: Any) -> None:
     write_json(study_info_baby_path(), data)
