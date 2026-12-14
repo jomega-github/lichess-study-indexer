@@ -21,7 +21,7 @@ def report_validation_error(
         description: str,
         message: str,
 ) -> None:
-    raise ValidationError(
+    raise ValueError(
         f"In {path}, {description}: {message}"
     )
 
