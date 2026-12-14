@@ -9,6 +9,9 @@ Purpose:
 """
 # pylint: disable=too-few-public-methods,missing-class-docstring
 
+from typing import Any
+
+
 class StudyClassificationSchema:
     """
     Structure:
@@ -137,3 +140,13 @@ class StudyClassificationSchema:
             INSTRUCTIONAL: str,
             OTHER: str,
         }
+
+
+def get_study_type_label_names(root: dict[str, Any]) -> list[str]:
+    labels = root[
+        StudyClassificationSchema.TopLevel.STUDY_RULES
+    ][
+        StudyClassificationSchema.Rules.STUDY_TYPE_LABELS
+    ]
+
+    return list(labels.values())
