@@ -74,6 +74,8 @@ from lichess_study_indexer.infrastructure.paths import (
     OPENING_EPD_MAP_FILENAME,
     PLAYER_INDEX_FILENAME,
     OPENING_INDEX_FILENAME,
+    RUNS_FILENAME,
+    RUNS_PATH,
 )
 
 
@@ -212,6 +214,13 @@ def study_classification_path() -> Path:
     return STUDY_CLASSIFICATION_PATH
 
 
+def runs_path() -> Path:
+    user_path = config_path(RUNS_FILENAME)
+    if user_path.exists():
+        return user_path
+    return RUNS_PATH
+
+
 # -----------------------------------------------------------------------
 # Paths with no fallbacks to the GitHub versions
 # -----------------------------------------------------------------------
@@ -312,6 +321,10 @@ def opening_epd_map_path() -> Path:
 # Paths that have fallbacks use load_json(), which checks for existence,
 # and those that do not have fallbacks use read_json() or read_ndjson.
 # ---------------------------------------------------------------------------
+
+
+def load_runs() -> Any:
+    return load_json(runs_path())
 
 
 def load_indentation() -> Any:
