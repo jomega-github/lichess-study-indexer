@@ -145,3 +145,20 @@ def get_collections_study_ids_list(root: dict[str,Any]) -> list[str]:
             study_ids.append(study_id)
 
     return study_ids
+
+
+def get_collections_type_names(root: dict[str, Any]) -> list[str]:
+    return [
+        collection_type[CollectionsSchema.CollectionTypeStruct.TYPE]
+        for collection_type in root[
+            CollectionsSchema.TopLevel.COLLECTION_TYPES
+        ]
+    ]
+
+def get_collections_collection_names(root: dict[str, Any]) -> list[str]:
+    return [
+        collection[CollectionsSchema.CollectionStruct.COLLECTION_NAME]
+        for collection in root[
+                CollectionsSchema.TopLevel.COLLECTIONS
+        ]
+    ]
