@@ -46,8 +46,6 @@ from lichess_study_indexer.infrastructure.paths import (
     USER_INPUT_DIRNAME,
     USER_IR_DIRNAME,
     USER_LOGS_DIRNAME,
-    USER_METRICS_DIRNAME,
-    USER_OUTPUT_DIRNAME,
     USER_DOWNLOADS_DIRNAME,
 )
 
@@ -83,8 +81,6 @@ def create_workspace_dirs() -> None:
         (working_dir / USER_INPUT_DIRNAME).mkdir(exist_ok=True)
         (working_dir / USER_IR_DIRNAME).mkdir(exist_ok=True)
         (working_dir / USER_DOWNLOADS_DIRNAME).mkdir(exist_ok=True)
-        (working_dir / USER_METRICS_DIRNAME).mkdir(exist_ok=True)
-        (working_dir / USER_OUTPUT_DIRNAME).mkdir(exist_ok=True)
         (working_dir / USER_LOGS_DIRNAME).mkdir(exist_ok=True)
         print("Workspace directories created.")
     except OSError as exc:
