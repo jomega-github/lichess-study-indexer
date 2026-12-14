@@ -16,6 +16,16 @@ from lichess_study_indexer.infrastructure.constants import (
 )
 
 
+def report_validation_error(
+        path: Path,
+        description: str,
+        message: str,
+) -> None:
+    raise ValidationError(
+        f"In {path}, {description}: {message}"
+    )
+
+
 def validate_type(
     value: Any,
     expected_type: Any,
