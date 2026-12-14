@@ -1,0 +1,211 @@
+"""
+Schema for runs.json.
+
+Purpose:
+    Define the list of runs including their names, whether they are
+    enabled, whether to include private studies, and lists of filters
+    including study_lables, collection_types, and collections.
+"""
+# pylint: disable=too-few-public-methods,missing-class-docstring
+
+import re
+
+from pathlib import Path
+from typing import Any
+
+from lichess_study_indexer.config.validation import (
+    report_validation_error,
+)
+
+
+class RunsSchema:
+    """
+    Structure:
+
+        {
+            "runs": [
+                {
+                    "name": "public",
+                    "enabled": true
+                    "include_private": false
+                    "include_study_labels": [],
+                    "include_collection_types": [],
+                    "include_collections": []
+                },
+                {
+                    "name": "all",
+                    "enabled": true
+                    "include_private": true
+                    "include_study_labels": [],
+                    "include_collection_types": [],
+                    "include_collections": []
+                },
+                {
+                    "name": "endgames",
+                    "enabled": true
+                    "include_private": false,
+                    "include_study_labels": [],
+                    "include_collection_types": [],
+                    "include_collections": [
+                        "Endgames"
+                    ]
+                }
+            ]
+        }
+
+
+    Invariants:
+        - top-level key must exist.
+        - there must be at least one run.
+        - all the keys in the runs object are required.
+        - all string values must not contain leading or trailing whitespace.
+        - all string values must be non empty if required.
+          run names are required. The three lists may be empty.
+        - the run names will become directory names so it is required that
+          they contain only alphanumeric characters or "_" or "-".
+          Also the followning names are forbidden whether upper or lower case:
+          CON, PRN, AUX, NUL, COM1, COM2, ... COM9, LPT1, LPT2, ..., LPT9
+        - Any study label specified must be one of those from
+          the schema_study_classification.py class Labels.
+        - Any collection type specified must be one of those from
+          the list of collection types defined in collections.json.
+        - Any collection specified must be one of those from
+          the list of collection names in collections.json.
+    """
+
+    # ------------------------------------------------------------
+    # Top-level key
+    # ------------------------------------------------------------
+    class TopLevel:
+        KEY = "runs"
+        VALUE_TYPE = list
+
+    # ------------------------------------------------------------
+    # Struct
+    # ------------------------------------------------------------
+    class Struct:
+        # The name of the run.
+        NAME = "name"
+        # Do this run if true, otherwise do not.
+        ENABLED = "enabled"
+        # Process both PUBLIC and PRIVATE studies, if true, otherwise only
+        # process PUBLIC.
+        INCLUDE_PRIVATE = "include_private"
+        # List of system-defined study types labels.
+        # See schema_study_classification.py class Labels.
+        # Empty list means all study types.
+        INCLUDE_STUDY_LABELS = "include_study_labels"
+        # List of collection types defined in collections.json.
+        # Empty list means all collection types.
+        INCLUDE_COLLECTION_TYPES = "include_collection_types"
+        # List of collection names defined in collections.json.
+        # Empty list means all collections.
+        INCLUDE_COLLECTIONS = "include_collections"
+
+        # Required keys
+        REQUIRED_KEYS = {
+            NAME,
+            ENABLED,
+            INCLUDE_PRIVATE,
+            INCLUDE_STUDY_LABELS,
+            INCLUDE_COLLECTION_TYPES,
+            INCLUDE_COLLECTIONS,
+        }
+
+        # Optional keys (none)
+        OPTIONAL_KEYS = set()
+
+        # Expected Python types
+        KEY_TYPES = {
+            NAME: str,
+            ENABLED: bool,
+            INCLUDE_PRIVATE: bool,
+            INCLUDE_STUDY_LABELS: list,
+            INCLUDE_COLLECTION_TYPES: list,
+            INCLUDE_COLLECTIONS: list,
+        }
+
+        RUN_NAME_RE = re.compile(r"^[A-Za-z0-9_-]+$")
+        RESERVED_NAMES = {
+            "CON", "PRN", "AUX", "NUL",
+            "COM1", "COM2", "COM3", "COM4", "COM5",
+            "COM6", "COM7", "COM8", "COM9",
+            "LPT1", "LPT2", "LPT3", "LPT4", "LPT5",
+            "LPT6", "LPT7", "LPT8", "LPT9",
+        }
+
+
+# pylint: disable=too-many-arguments,too-many-positional-arguments
+def validate_runs_entry(
+        run: dict[str, Any],
+        study_labels: list[str],
+        collection_types: list[str],
+        collection_names: list[str],
+        description: str,
+        path: Path,
+) -> None:
+    run_name = run[RunsSchema.Struct.NAME]
+
+    if not RunsSchema.Struct.RUN_NAME_RE.fullmatch(run_name):
+        report_validation_error(
+            path,
+            f"{description}.{RunsSchema.Struct.NAME}",
+            (
+                "Run names may contain only letters, digits, "
+                "underscores, and hyphens."
+            ),
+        )
+
+    if run_name.upper() in RunsSchema.Struct.RESERVED_NAMES:
+        report_validation_error(
+            path,
+            f"{description}.{RunsSchema.Struct.NAME}",
+            (
+                f"'{run_name}' is a reserved Windows device name."
+            ),
+        )
+
+    for label in run[RunsSchema.Struct.INCLUDE_STUDY_LABELS]:
+        if label not in study_labels:
+            report_validation_error(
+                path,
+                f"{description}.{RunsSchema.Struct.INCLUDE_STUDY_LABELS}",
+                f"Unknown study label '{label}'.",
+            )
+
+    for collection_type in run[
+            RunsSchema.Struct.INCLUDE_COLLECTION_TYPES]:
+        if collection_type not in collection_types:
+            report_validation_error(
+                path,
+                f"{description}.{RunsSchema.Struct.INCLUDE_COLLECTION_TYPES}",
+                f"Unknown collection type '{collection_type}'.",
+            )
+
+    for collection_name in run[
+            RunsSchema.Struct.INCLUDE_COLLECTIONS]:
+        if collection_name not in collection_names:
+            report_validation_error(
+                path,
+                f"{description}.{RunsSchema.Struct.INCLUDE_COLLECTIONS}",
+                f"Unknown collection '{collection_name}'.",
+            )
+
+# pylint: disable=too-many-arguments,too-many-positional-arguments
+def validate_runs_entries(
+        runs: list[dict[str, Any]],
+        study_labels: list[str],
+        collection_types: list[str],
+        collection_names: list[str],
+        description: str,
+        path: Path,
+) -> None:
+    for index, run in enumerate(runs):
+        validate_runs_entry(
+            run,
+            study_labels,
+            collection_types,
+            collection_names,
+            f"{description}[{index}]",
+            path,
+        )
