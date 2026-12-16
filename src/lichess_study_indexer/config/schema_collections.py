@@ -148,17 +148,17 @@ def get_collections_study_ids_list(root: dict[str,Any]) -> list[str]:
 
 
 def get_collections_type_names(root: dict[str, Any]) -> list[str]:
+    collection_types = root[CollectionsSchema.TopLevel.COLLECTION_TYPES]
+
     return [
         collection_type[CollectionsSchema.CollectionTypeStruct.TYPE]
-        for collection_type in root[
-            CollectionsSchema.TopLevel.COLLECTION_TYPES
-        ]
+        for collection_type in collection_types
     ]
 
 def get_collections_collection_names(root: dict[str, Any]) -> list[str]:
+    collections = root[CollectionsSchema.TopLevel.COLLECTIONS]
+
     return [
         collection[CollectionsSchema.CollectionStruct.COLLECTION_NAME]
-        for collection in root[
-                CollectionsSchema.TopLevel.COLLECTIONS
-        ]
+        for collection in collections
     ]
