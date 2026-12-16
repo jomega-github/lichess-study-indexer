@@ -39,6 +39,8 @@ from pathlib import Path
 from lichess_study_indexer.infrastructure.repositories import (
     auth_path,
     write_auth,
+    run_path,
+    load_runs,
 )
 
 from lichess_study_indexer.infrastructure.paths import (
@@ -46,7 +48,14 @@ from lichess_study_indexer.infrastructure.paths import (
     USER_INPUT_DIRNAME,
     USER_IR_DIRNAME,
     USER_LOGS_DIRNAME,
+    USER_METRICS_DIRNAME,
+    USER_OUTPUT_DIRNAME,
     USER_DOWNLOADS_DIRNAME,
+    USER_RUNS_DIRNAME,
+)
+
+from lichess_study_indexer.config.schema_runs import (
+    get_runs_name_list,
 )
 
 # To keep the user from running the scripts inside the GitHub or Python install
@@ -82,10 +91,35 @@ def create_workspace_dirs() -> None:
         (working_dir / USER_IR_DIRNAME).mkdir(exist_ok=True)
         (working_dir / USER_DOWNLOADS_DIRNAME).mkdir(exist_ok=True)
         (working_dir / USER_LOGS_DIRNAME).mkdir(exist_ok=True)
+        (working_dir / USER_METRICS_DIRNAME).mkdir(exist_ok=True)
+        (working_dir / USER_OUTPUT_DIRNAME).mkdir(exist_ok=True)
+        (working_dir / USER_RUNS_DIRNAME).mkdir(exist_ok=True)
         print("Workspace directories created.")
     except OSError as exc:
         print(f"ERROR: Could not create directory: {exc}")
         raise SystemExit(1) from exc
+
+
+def create_runs_dirs() -> None:
+    root = load_runs()
+    runs_names = get_runs_name_list(root)
+    for run_name in runs_names:
+        try:
+            run_path_filename = run_path(run_name)
+            print(f"Creating run directory {run_path}")
+            run_path_filename.mkdir(exist_ok=True)
+
+            output_path = run_path_filename / USER_OUTPUT_DIRNAME
+            print(f"Creating output directory {output_path}")
+            output_path.mkdir(exist_ok=True)
+
+            metrics_path = run_path_filename / USER_METRICS_DIRNAME
+            print(f"Creating metrics directory {metrics_path}")
+            metrics_path.mkdir(exist_ok=True)
+
+        except OSError as exc:
+            print(f"ERROR: Could not create directory: {exc}")
+            raise SystemExit(1) from exc
 
 
 def initialize_auth_file() -> None:
