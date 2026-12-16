@@ -65,6 +65,7 @@ class RunsSchema:
           they contain only alphanumeric characters or "_" or "-".
           Also the followning names are forbidden whether upper or lower case:
           CON, PRN, AUX, NUL, COM1, COM2, ... COM9, LPT1, LPT2, ..., LPT9
+        - run names must be unique.
         - Any study label specified must be one of those from
           the schema_study_classification.py class Labels.
         - Any collection type specified must be one of those from
@@ -95,7 +96,7 @@ class RunsSchema:
         # See schema_study_classification.py class Labels.
         # Empty list means all study types.
         INCLUDE_STUDY_LABELS = "include_study_labels"
-        # List of collection types defined in collections.json.
+        # List of collection type names defined in collections.json.
         # Empty list means all collection types.
         INCLUDE_COLLECTION_TYPES = "include_collection_types"
         # List of collection names defined in collections.json.
@@ -191,6 +192,7 @@ def validate_runs_entry(
                 f"Unknown collection '{collection_name}'.",
             )
 
+
 # pylint: disable=too-many-arguments,too-many-positional-arguments
 def validate_runs_entries(
         runs: list[dict[str, Any]],
@@ -209,3 +211,12 @@ def validate_runs_entries(
             f"{description}[{index}]",
             path,
         )
+
+
+def get_runs_name_list(root: dict[str,Any]) -> list[str]:
+    runs = root[RunsSchema.TopLevel.KEY]
+
+    return [
+        run[RunsSchema.Struct.NAME]
+        for run in runs
+    ]
