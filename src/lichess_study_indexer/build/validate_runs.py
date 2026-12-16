@@ -46,6 +46,7 @@ from lichess_study_indexer.config.validation import (
     validate_type,
     validate_top_level_key,
     validate_list_of_objects,
+    report_validation_error,
 )
 
 
@@ -85,6 +86,20 @@ def validate_invariants(
         raise ValueError(
             f"In {path}, at least one run is required."
         )
+
+    seen: set[str] = set()
+
+    for run in runs:
+        run_name = run[RunsSchema.Struct.NAME]
+
+        if run_name in seen:
+            report_validation_error(
+                path,
+                RunsSchema.TopLevel.KEY,
+                f"Duplicate run name '{run_name}'.",
+            )
+
+        seen.add(run_name)
 
     validate_runs_entries(
         runs,
