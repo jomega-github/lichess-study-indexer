@@ -60,7 +60,7 @@ STEPS = [
     Step(
         "validate_studies_list",
         [
-            "config/studies_list.json",
+            "ir/studies_list.json",
         ],
     ),
     Step(
@@ -153,6 +153,7 @@ STEPS = [
         [
             "output/toc.md",
         ],
+        enabled = False,
     ),
     Step(
         "write_concept_index",
@@ -160,6 +161,7 @@ STEPS = [
             "output/concept_index.md",
             "metrics/concept_metrics.md",
         ],
+        enabled = False,
     ),
     Step(
         "write_player_index",
@@ -167,12 +169,14 @@ STEPS = [
             "output/player_index.md",
             "output/opening_index.md",
         ],
+        enabled = False,
     ),
     Step(
         "write_study_metrics",
         [
             "metrics/study_metrics.md",
         ],
+        enabled = False,
     ),
 ]
 
