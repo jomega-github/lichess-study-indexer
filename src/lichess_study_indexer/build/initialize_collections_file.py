@@ -34,6 +34,7 @@ def main() -> None:
         owned_studies_list_file = owned_studies_list_path()
 
         if collections_file.exists():
+            print(f"{collections_file} found.")
             return
 
         print(
