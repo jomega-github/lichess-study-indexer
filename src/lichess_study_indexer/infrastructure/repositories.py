@@ -40,6 +40,7 @@ from lichess_study_indexer.infrastructure.paths import (
     USER_METRICS_DIRNAME,
     USER_OUTPUT_DIRNAME,
     USER_DOWNLOADS_DIRNAME,
+    USER_RUNS_DIRNAME,
     AUTH_FILENAME,
     INDENTATION_FILENAME,
     INDENTATION_PATH,
@@ -55,6 +56,7 @@ from lichess_study_indexer.infrastructure.paths import (
     OWNED_PUBLIC_STUDIES_LIST_FILENAME,
     OWNED_STUDIES_PGN_FILENAME,
     STUDIES_LIST_FILENAME,
+    STUDIES_LIST_FILTERED_FILENAME,
     COLLECTIONS_FILENAME,
     ALL_STUDIES_PGN_FILENAME,
     STUDY_INFO_BABY_FILENAME,
@@ -230,8 +232,17 @@ def auth_path() -> Path:
     return config_path(AUTH_FILENAME)
 
 
+def run_path(run_name: str) -> Path:
+    working_dir = discover_working_directory(Path.cwd())
+    return working_dir / USER_RUNS_DIRNAME / run_name
+
+
 def studies_list_path() -> Path:
     return ir_path(STUDIES_LIST_FILENAME)
+
+
+def studies_list_filtered_path(run_name: str) -> Path:
+    return run_path(run_name) / STUDIES_LIST_FILTERED_FILENAME
 
 
 def collections_path() -> Path:
@@ -377,6 +388,10 @@ def load_studies_list() -> Any:
     return read_json(studies_list_path())
 
 
+def load_studies_list_filtered(run_name) -> Any:
+    return read_json(studies_list_filtered_path(run_name))
+
+
 def load_collections() -> Any:
     return read_json(collections_path())
 
@@ -481,6 +496,10 @@ def write_collections(data: Any) -> None:
 
 def write_studies_list(data: Any) -> None:
     write_json(studies_list_path(), data)
+
+
+def write_studies_list_filtered(data: Any, run_name: str) -> None:
+    write_json(studies_list_filtered_path(run_name), data)
 
 
 def write_study_info_baby(data: Any) -> None:
