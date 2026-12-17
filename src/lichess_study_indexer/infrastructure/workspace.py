@@ -41,7 +41,6 @@ from lichess_study_indexer.infrastructure.repositories import (
     auth_path,
     write_auth,
     run_path,
-    load_runs,
 )
 
 from lichess_study_indexer.infrastructure.paths import (
