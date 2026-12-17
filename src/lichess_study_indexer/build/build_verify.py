@@ -170,6 +170,12 @@ CORPUS_STEPS = [
         [
             "output/glossary.md",
         ],
+    Step(
+        "write_study_metrics",
+        [
+            "metrics/study_metrics.md",
+        ],
+        enabled = False,
     ),
 ]
 
@@ -179,7 +185,7 @@ RUN_STEPS = [
         [
             "output/toc.md",
         ],
-        enabled = False,
+        enabled = True,
     ),
     Step(
         "write_concept_index",
@@ -195,14 +201,7 @@ RUN_STEPS = [
             "output/player_index.md",
             "output/opening_index.md",
         ],
-        enabled = False,
-    ),
-    Step(
-        "write_study_metrics",
-        [
-            "metrics/study_metrics.md",
-        ],
-        enabled = False,
+        enabled = True,
     ),
 ]
 
