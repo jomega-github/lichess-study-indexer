@@ -220,3 +220,11 @@ def get_runs_name_list(root: dict[str,Any]) -> list[str]:
         run[RunsSchema.Struct.NAME]
         for run in runs
     ]
+
+def get_runs_enabled_list(root: dict[str,Any]) -> list[dict[str, Any]]:
+    runs = root[RunsSchema.TopLevel.KEY]
+    return [
+        run
+        for run in runs
+        if run[RunsSchema.Struct.ENABLED]
+    ]
