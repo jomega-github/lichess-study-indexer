@@ -1,25 +1,25 @@
 #!/usr/bin/env python3
 
 """
-Generate toc.md.
+Generate the table of contents for a selected run.
 
 Reads:
-    - auth.json
     - collections.json
     - study_info_baby.json
+    - runs/<run_name>/studies_list_filtered.json
 
 Writes:
-    - toc.md
+    - runs/<run_name>/output/toc.md
 
-This module generates the public table of contents for the
-study corpus from the collection definitions in
-collections.json. Collections are sorted alphabetically,
-and only studies marked as public are included.
+The filtered studies list determines which studies appear.
+Collections are sorted alphabetically, and studies retain
+their order within each collection.
 
-The output serves as the public entry point into the study
-corpus and preserves the study ordering defined within each
-collection.
+A study may appear in multiple collections.
+Private studies are identified in the output.
 """
+
+import argparse
 
 from typing import Any
 
@@ -28,18 +28,10 @@ from lichess_study_indexer.infrastructure.workspace import (
 )
 
 from lichess_study_indexer.infrastructure.repositories import (
-    load_auth,
     load_collections,
+    load_studies_list_filtered,
     load_study_info_baby,
     toc_path,
-)
-
-from lichess_study_indexer.domain.visibility import (
-    Visibility,
-)
-
-from lichess_study_indexer.config.schema_auth import (
-    AuthSchema,
 )
 
 from lichess_study_indexer.config.schema_collections import (
@@ -50,136 +42,117 @@ from lichess_study_indexer.config.schema_study_info_baby import (
     StudyInfoBabySchema,
 )
 
-
-def build_public_info(
-    studies: list[dict[str, Any]]
-) -> tuple[set[str], dict[str, str]]:
-    public_ids: set[str] = set()
-    id_to_name: dict[str, str] = {}
-
-    for entry in studies:
-        sid = entry[StudyInfoBabySchema.Struct.ID]
-        name = entry[StudyInfoBabySchema.Struct.NAME]
-        visibility = entry[StudyInfoBabySchema.Struct.VISIBILITY]
-
-        id_to_name[sid] = name
-
-        if visibility == Visibility.PUBLIC:
-            public_ids.add(sid)
-
-    return public_ids, id_to_name
+from lichess_study_indexer.domain.visibility import (
+    Visibility,
+)
 
 
-# pylint: disable=too-many-locals
 def write_toc(
-    collection_types: list[dict[str, Any]],
+    run_name: str,
+    filtered_study_ids: list[str],
     collections: list[dict[str, Any]],
-    public_ids: set[str],
-    id_to_name: dict[str, str],
-    username: str,
+    studies: list[dict[str, Any]],
 ) -> None:
-    path = toc_path()
+    path = toc_path(run_name)
 
-    displayed_types: set[str] = set()
+    filtered_ids = set(filtered_study_ids)
 
-    for entry in collection_types:
-        if entry[
-            CollectionsSchema.CollectionTypeStruct.DISPLAY_IN_TOC
-        ]:
-            displayed_types.add(
-                entry[
-                    CollectionsSchema.CollectionTypeStruct.TYPE
-                ]
-            )
+    studies_by_id = {
+        study[StudyInfoBabySchema.Struct.ID]: study
+        for study in studies
+    }
+
+    sorted_collections = sorted(
+        collections,
+        key=lambda collection: collection[
+            CollectionsSchema.CollectionStruct.COLLECTION_NAME
+        ],
+    )
 
     with path.open("w", encoding="utf-8") as f:
-        f.write(f"# {username}'s Studies Table of Contents\n\n")
+        f.write(f"# Studies Table of Contents for run {run_name}\n\n")
 
-        included = [
-            coll
-            for coll in collections
-            if coll[
-                CollectionsSchema.CollectionStruct.TYPE
-            ] in displayed_types
-        ]
-
-        # Sort alphabetically by collection_name
-        included = sorted(
-            included,
-            key=lambda coll: coll[
-                CollectionsSchema.CollectionStruct.COLLECTION_NAME
-            ],
-        )
-
-        for coll in included:
-            coll_name = coll[
+        for collection in sorted_collections:
+            collection_name = collection[
                 CollectionsSchema.CollectionStruct.COLLECTION_NAME
             ]
 
-            study_ids = coll[
+            study_ids = collection[
                 CollectionsSchema.CollectionStruct.STUDY_IDS
             ]
 
-            # Filter to PUBLIC studies only, preserving order
-            public_studies = [
-                sid
-                for sid in study_ids
-                if sid in public_ids
+            included_study_ids = [
+                study_id
+                for study_id in study_ids
+                if study_id in filtered_ids
             ]
 
-            if not public_studies:
+            if not included_study_ids:
                 continue
 
-            f.write(f"## Collection: {coll_name}\n")
+            f.write(f"## Collection: {collection_name}\n")
 
-            for sid in public_studies:
-                study_name = id_to_name[sid]
-                study_url = f"https://lichess.org/study/{sid}"
+            for study_id in included_study_ids:
+                study = studies_by_id[study_id]
 
-                f.write(f"Study: {study_name}\n")
+                study_name = study[
+                    StudyInfoBabySchema.Struct.NAME
+                ]
+
+                visibility = study[
+                    StudyInfoBabySchema.Struct.VISIBILITY
+                ]
+
+                if visibility == Visibility.PRIVATE:
+                    f.write(f"Study[private]: {study_name}\n")
+                else:
+                    f.write(f"Study: {study_name}\n")
+
+                study_url = f"https://lichess.org/study/{study_id}"
                 f.write(f"Study URL: {study_url}\n\n")
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(
+        description="Generate the table of contents for a run."
+    )
+
+    parser.add_argument(
+        "--run",
+        required=True,
+        help="Name of the run.",
+    )
+
+    args = parser.parse_args()
+    run_name = args.run
+
     try:
         check_cwd()
 
-        auth_root = load_auth()
-        auth = auth_root[AuthSchema.TopLevel.KEY]
-        username = auth[AuthSchema.Struct.USERNAME]
+        filtered_study_ids = load_studies_list_filtered(run_name)
 
-        collections_data = load_collections()
-
-        collection_types = collections_data[
-            CollectionsSchema.TopLevel.COLLECTION_TYPES
-        ]
-
-        collections = collections_data[
+        collections_root = load_collections()
+        collections = collections_root[
             CollectionsSchema.TopLevel.COLLECTIONS
         ]
 
-        study_info_baby_data = load_study_info_baby()
-        studies = study_info_baby_data[
+        study_info_baby_root = load_study_info_baby()
+        studies = study_info_baby_root[
             StudyInfoBabySchema.TopLevel.KEY
         ]
 
-        public_ids, id_to_name = build_public_info(
-            studies
-        )
-
         write_toc(
-            collection_types,
+            run_name,
+            filtered_study_ids,
             collections,
-            public_ids,
-            id_to_name,
-            username,
+            studies,
         )
 
-        print(f"Wrote {toc_path()}")
+        print(f"Wrote {toc_path(run_name)}")
 
     except Exception as exc:
         print(f"Error: {exc}")
-        raise SystemExit(1) # pylint: disable=raise-missing-from
+        raise SystemExit(1) from exc
 
 
 if __name__ == "__main__":
