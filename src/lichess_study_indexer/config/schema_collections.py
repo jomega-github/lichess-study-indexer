@@ -17,15 +17,12 @@ class CollectionsSchema:
             "collection_types": [
                 {
                     "type": "course",
-                    "display_in_toc": true
                 },
                 {
                     "type": "collection",
-                    "display_in_toc": true
                 },
                 {
                     "type": "private",
-                    "display_in_toc": false
                 },
                 ...
             ],
@@ -49,7 +46,6 @@ class CollectionsSchema:
         - there must be at least one collection type.
         - for each collection type:
             - "type" is required.
-            - "display_in_toc" is required and must be true or false.
         - collection names must be unique.
         - for each collection:
             - "collection_name", "type", and "study_ids" are required.
@@ -81,13 +77,10 @@ class CollectionsSchema:
     # ------------------------------------------------------------
     class CollectionTypeStruct:
         TYPE = "type"                      # collection type name.
-        DISPLAY_IN_TOC = "display_in_toc"  # whether this collection type
-                                           # appears in the TOC.
 
         # Required keys
         REQUIRED_KEYS = {
             TYPE,
-            DISPLAY_IN_TOC,
         }
 
         # Optional keys
@@ -96,7 +89,6 @@ class CollectionsSchema:
         # Expected Python types
         KEY_TYPES = {
             TYPE: str,
-            DISPLAY_IN_TOC: bool,
         }
 
     # ------------------------------------------------------------
