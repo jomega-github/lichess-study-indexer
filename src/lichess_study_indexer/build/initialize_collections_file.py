@@ -55,10 +55,7 @@ def main() -> None:
             CollectionsSchema.TopLevel.COLLECTION_TYPES: [
                 {
                     CollectionsSchema.CollectionTypeStruct.TYPE:
-                        "collection",
-
-                    CollectionsSchema.CollectionTypeStruct.DISPLAY_IN_TOC:
-                        True,
+                        "collection"
                 }
             ],
 
