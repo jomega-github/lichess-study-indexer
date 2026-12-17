@@ -253,8 +253,8 @@ def glossary_path() -> Path:
     return output_path(GLOSSARY_FILENAME)
 
 
-def toc_path() -> Path:
-    return output_path(TOC_FILENAME)
+def toc_path(run_name: str) -> Path:
+    return run_path(run_name) / USER_OUTPUT_DIRNAME / TOC_FILENAME
 
 
 def concept_index_path() -> Path:
