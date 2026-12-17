@@ -35,6 +35,7 @@ Non-responsibilities:
 """
 
 from pathlib import Path
+from typing import Any
 
 from lichess_study_indexer.infrastructure.repositories import (
     auth_path,
@@ -100,22 +101,20 @@ def create_workspace_dirs() -> None:
         raise SystemExit(1) from exc
 
 
-def create_runs_dirs() -> None:
-    root = load_runs()
+def create_runs_dirs(root: dict[str,Any]) -> None:
     runs_names = get_runs_name_list(root)
     for run_name in runs_names:
         try:
             run_path_filename = run_path(run_name)
-            print(f"Creating run directory {run_path}")
             run_path_filename.mkdir(exist_ok=True)
 
             output_path = run_path_filename / USER_OUTPUT_DIRNAME
-            print(f"Creating output directory {output_path}")
             output_path.mkdir(exist_ok=True)
 
             metrics_path = run_path_filename / USER_METRICS_DIRNAME
-            print(f"Creating metrics directory {metrics_path}")
             metrics_path.mkdir(exist_ok=True)
+
+        print(f"{run_name} workspace directories created.")
 
         except OSError as exc:
             print(f"ERROR: Could not create directory: {exc}")
