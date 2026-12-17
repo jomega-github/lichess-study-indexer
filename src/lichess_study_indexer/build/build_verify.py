@@ -6,8 +6,37 @@ Build the entire pipeline and optionally compare it to a baseline.
 # pylint: disable=too-few-public-methods,missing-class-docstring
 
 from pathlib import Path
+from typing import Optional, Union
 import filecmp
 import subprocess
+import difflib
+
+from lichess_study_indexer.infrastructure.workspace import (
+    create_runs_dirs,
+)
+
+from lichess_study_indexer.infrastructure.repositories import (
+    run_path,
+    load_runs,
+    load_study_info,
+    load_collections,
+    load_studies_list,
+    studies_list_filtered_path,
+    write_studies_list_filtered,
+)
+
+from lichess_study_indexer.config.schema_runs  import (
+    RunsSchema,
+    get_runs_enabled_list,
+)
+
+from lichess_study_indexer.config.schema_studies_list import (
+    get_studies_list_study_ids_list,
+)
+
+from lichess_study_indexer.domain.study_utils import (
+    get_studies_list_filtered,
+)
 
 
 class Step:
@@ -22,7 +51,7 @@ class Step:
         self.enabled = enabled
 
 
-STEPS = [
+CORPUS_STEPS = [
     Step(
         "initialize_workspace",
         [
@@ -53,12 +82,6 @@ STEPS = [
     ),
     Step(
         "create_studies_list",
-        [
-            "ir/studies_list.json",
-        ],
-    ),
-    Step(
-        "validate_studies_list",
         [
             "ir/studies_list.json",
         ],
@@ -148,6 +171,9 @@ STEPS = [
             "output/glossary.md",
         ],
     ),
+]
+
+RUN_STEPS = [
     Step(
         "write_toc",
         [
@@ -180,18 +206,20 @@ STEPS = [
     ),
 ]
 
-def verify_file(
-    step_name: str,
-    output_file: str,
-) -> None:
-    old_file = Path("old") / output_file
-    new_file = Path(output_file)
 
-    if not old_file.exists():
+def verify_file(
+        step_name: str,
+        output_file: Union[str, Path],
+        rootdir: Path,
+) -> None:
+    old_file = rootdir / "old" / output_file
+    new_file = rootdir / output_file
+
+    if not old_file.is_file():
         print(f"Missing baseline file: {old_file}")
         raise SystemExit(1)
 
-    if not new_file.exists():
+    if not new_file.is_file():
         print(f"Missing output file: {new_file}")
         raise SystemExit(1)
 
@@ -208,29 +236,49 @@ def verify_file(
     print(f"File: {output_file}")
     print()
 
-    subprocess.run(
-        [
-            "diff",
-            "-u",
-            str(old_file),
-            str(new_file),
-        ],
-        check=True,
+    with old_file.open(encoding="utf-8", newline="") as file:
+        old_lines = file.readlines()
+
+    with new_file.open(encoding="utf-8", newline="") as file:
+        new_lines = file.readlines()
+
+    differences = difflib.unified_diff(
+        old_lines,
+        new_lines,
+        fromfile=str(old_file),
+        tofile=str(new_file),
     )
 
+    for line in differences:
+        print(line, end="")
+
     raise SystemExit(1)
+
 
 def run_step(
         step: Step,
         verify_outputs: bool,
+        rootdir: Path,
+        run_name: Optional[str] = None,
 ) -> None:
 
     print(f"Running {step.command}...")
 
-    result = subprocess.run(
-        [step.command],
-        check=True,
-    )
+    command = [step.command]
+
+    if run_name is not None:
+        command.extend(["--run", run_name])
+
+    try:
+        result = subprocess.run(
+            [step.command],
+            check=False
+        )
+    except FileNotFoundError:
+        print()
+        print("COMMAND NOT FOUND")
+        print(f"Step: {step.command}")
+        raise SystemExit(1) from None
 
     if result.returncode:
         print()
@@ -239,32 +287,115 @@ def run_step(
         raise SystemExit(result.returncode)
 
     for output_file in step.outputs:
+        new_file = rootdir / output_file
+
+        if not new_file.is_file():
+            print(f"Missing output file: {new_file}")
+            raise SystemExit(1)
+
         if verify_outputs:
             verify_file(
                 step.command,
                 output_file,
+                rootdir,
             )
 
     print("  OK")
 
-def main() -> None:
-    verify_outputs = Path("old").exists()
+
+def do_corpus_steps() -> None:
+    verify_outputs = Path("old").is_dir()
 
     if not verify_outputs:
         print(
             "No old directory found. "
-            "Output verification disabled."
+            "Output verification disabled for corpus steps."
         )
 
-    for step in STEPS:
+    for step in CORPUS_STEPS:
         if not step.enabled:
             print(f"Skipping step {step.command}")
             continue
 
-        run_step(step, verify_outputs)
+        run_step(step, verify_outputs, Path("."))
 
     print()
-    print("All outputs match.")
+    if verify_outputs:
+        print("Corpus steps: All outputs match.")
+    else:
+        print("Corpus steps: Completed without verification.")
+    print()
+
+
+def do_runs_steps() -> None:
+    runs_root = load_runs()
+    study_info_root = load_study_info()
+    collections_root = load_collections()
+    studies_list_root = load_studies_list()
+    studies_list = get_studies_list_study_ids_list(studies_list_root)
+    create_runs_dirs(runs_root)
+    enabled_runs = get_runs_enabled_list(runs_root)
+    for run in enabled_runs:
+        run_name = run[RunsSchema.Struct.NAME]
+        print()
+        print(f"Doing {run_name} steps.")
+        run_rootdir = run_path(run_name)
+        verify_outputs = (run_rootdir / Path("old")).is_dir()
+
+        if not verify_outputs:
+            print(
+                f"No {run_rootdir}/old directory found. "
+                f"Output verification disabled for {run_name} steps."
+            )
+
+        studies_list_filtered = get_studies_list_filtered(
+            studies_list,
+            study_info_root,
+            collections_root,
+            run)
+
+        write_studies_list_filtered(studies_list_filtered, run_name)
+        filtered_path = studies_list_filtered_path(run_name)
+        print(f"Created {filtered_path}")
+
+        if not filtered_path.is_file():
+            print(f"Missing output file: {filtered_path}")
+            raise SystemExit(1)
+
+        output_file = (
+            studies_list_filtered_path(run_name)
+            .relative_to(run_rootdir)
+        )
+
+        if verify_outputs:
+            verify_file(
+                "write_studies_list_filtered",
+                output_file,
+                run_rootdir,
+            )
+
+        for step in RUN_STEPS:
+            if not step.enabled:
+                print(f"Skipping step {step.command}")
+                continue
+
+            run_step(step, verify_outputs, run_rootdir)
+
+        print()
+
+        if verify_outputs:
+            print(f"{run_name}: All outputs match.")
+        else:
+            print(f"{run_name}: Completed without verification.")
+
+
+def main() -> None:
+
+    do_corpus_steps()
+    do_runs_steps()
+
+    print()
+    print("Pipeline completed successfully.")
 
 
 if __name__ == "__main__":
