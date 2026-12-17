@@ -7,18 +7,19 @@ Reads:
     - player_identity.json
     - opening_epd_map.json
     - study_info_concepts.json
+    - runs/<run_name>/studies_list_filtered.json
 
 Writes:
-    - player_index.md
-    - opening_index.md
+    - runs/<run_name>/output/player_index.md
+    - runs/<run_name>/output/opening_index.md
 
-This module generates the player and opening indexes for the
-study corpus. Games are classified by opening, filtered
-according to study and chapter metadata, and written to
-public-facing indexes.
+This module generates the player and opening indexes.  Studies are
+selected according to the specified run.  Games are classified by
+opening and filtered according to chapter metadata.
 
 Duplicate games are identified using mainline hashes and
 assigned duplicate-group identifiers in the generated output.
+
 """
 
 import re
@@ -36,6 +37,7 @@ from lichess_study_indexer.infrastructure.repositories import (
     load_player_identity,
     load_opening_epd_map,
     load_study_info_concepts,
+    load_studies_list_filtered,
 )
 
 from lichess_study_indexer.domain.player_utils import (
@@ -174,8 +176,6 @@ def build_hash_counts(
     hash_counts = {}
 
     for study in study_info_concepts:
-        if study[StudyInfoConceptsSchema.Struct.VISIBILITY] != "PUBLIC":
-            continue
 
         for chapter in study[StudyInfoConceptsSchema.Struct.CHAPTERS]:
             if not chapter_is_eligible(
@@ -314,8 +314,6 @@ def build_index_entries(
     opening_entries = []
 
     for study in study_info_concepts:
-        if study[StudyInfoConceptsSchema.Struct.VISIBILITY] != "PUBLIC":
-            continue
 
         for chapter in study[StudyInfoConceptsSchema.Struct.CHAPTERS]:
             if not chapter_is_eligible(
@@ -409,9 +407,10 @@ def write_player_index(
         player_entries: list[IndexEntry],
         player_index_file: Path,
         max_group: int,
+        run_name: str,
 ) -> None:
     with player_index_file.open("w", encoding="utf-8") as f:
-        f.write("# Player Index\n\n")
+        f.write(f"# Player Index for run {run_name}\n\n")
         f.write("Note: A \"*\" indicates that the game is annotated.\n\n")
         f.write("Note: \"(dup #N)\" indicates the group number of games "
                 "that appear in multiple chapters.\n")
@@ -427,9 +426,10 @@ def write_opening_index(
         opening_entries: list[IndexEntry],
         opening_index_file: Path,
         max_group: int,
+        run_name: str,
 ) -> None:
     with opening_index_file.open("w", encoding="utf-8") as f:
-        f.write("# Opening Index\n\n")
+        f.write(f"# Opening Index for run {run_name}\n\n")
         f.write("Note: A \"*\" indicates that the game is annotated.\n\n")
         f.write("Note: \"(dup #N)\" indicates the group number of games "
                 "that appear in multiple chapters.\n")
@@ -456,6 +456,11 @@ def get_args():
         action="store_true",
         help="Include opening name in player index (default: ECO only)"
     )
+    parser.add_argument(
+        "--run",
+        required=True,
+        help="Name of the run.",
+    )
     return parser.parse_args()
 
 
@@ -468,6 +473,7 @@ def main():
         args = get_args()
         include_fragments = args.include_fragments
         include_opening = args.include_opening
+        run_name = args.run
 
         # Load ignore list.
         identity_root = load_player_identity()
@@ -482,20 +488,30 @@ def main():
         study_info_concepts = study_info_concepts_root[
             StudyInfoConceptsSchema.TopLevel.KEY
         ]
-
+        filtered_study_ids = set(
+            load_studies_list_filtered(run_name)
+        )
+        filtered_studies = [
+            study
+            for study in study_info_concepts
+            if (
+                study[StudyInfoConceptsSchema.Struct.ID]
+                in filtered_study_ids
+            )
+        ]
         # Set output paths.
-        player_index_file = player_index_path()
-        opening_index_file = opening_index_path()
+        player_index_file = player_index_path(run_name)
+        opening_index_file = opening_index_path(run_name)
 
         hash_counts = build_hash_counts(
-            study_info_concepts,
+            filtered_studies,
             ignore_list,
             include_fragments)
 
         dup_group, max_group = build_duplicate_groups(hash_counts)
 
         player_entries, opening_entries = build_index_entries(
-            study_info_concepts,
+            filtered_studies,
             ignore_list,
             opening_db,
             dup_group,
@@ -503,10 +519,20 @@ def main():
             include_opening,
             )
 
-        write_player_index(player_entries, player_index_file, max_group)
+        write_player_index(
+            player_entries,
+            player_index_file,
+            max_group,
+            run_name,
+        )
         print(f"Wrote {player_index_file}")
 
-        write_opening_index(opening_entries, opening_index_file, max_group)
+        write_opening_index(
+            opening_entries,
+            opening_index_file,
+            max_group,
+            run_name,
+        )
         print(f"Wrote {opening_index_file}")
 
     except Exception as exc:
