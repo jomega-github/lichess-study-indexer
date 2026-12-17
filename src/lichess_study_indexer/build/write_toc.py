@@ -47,6 +47,7 @@ from lichess_study_indexer.domain.visibility import (
 )
 
 
+# pylint: disable=too-many-locals
 def write_toc(
     run_name: str,
     filtered_study_ids: list[str],
