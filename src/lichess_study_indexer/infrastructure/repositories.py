@@ -285,16 +285,16 @@ def owned_studies_pgn_path() -> Path:
     return input_path(OWNED_STUDIES_PGN_FILENAME)
 
 
-def player_index_path() -> Path:
-    return output_path(PLAYER_INDEX_FILENAME)
+def player_index_path(run_name: str) -> Path:
+    return run_path(run_name) / USER_OUTPUT_DIRNAME / PLAYER_INDEX_FILENAME
 
 
 def all_studies_pgn_path() -> Path:
     return input_path(ALL_STUDIES_PGN_FILENAME)
 
 
-def opening_index_path() -> Path:
-    return output_path(OPENING_INDEX_FILENAME)
+def opening_index_path(run_name: str) -> Path:
+    return run_path(run_name) / USER_OUTPUT_DIRNAME / OPENING_INDEX_FILENAME
 
 
 def study_info_baby_path() -> Path:
