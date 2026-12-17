@@ -114,7 +114,7 @@ def create_runs_dirs(root: dict[str,Any]) -> None:
             metrics_path = run_path_filename / USER_METRICS_DIRNAME
             metrics_path.mkdir(exist_ok=True)
 
-        print(f"{run_name} workspace directories created.")
+            print(f"{run_name} workspace directories created.")
 
         except OSError as exc:
             print(f"ERROR: Could not create directory: {exc}")
