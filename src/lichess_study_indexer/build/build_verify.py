@@ -170,13 +170,14 @@ CORPUS_STEPS = [
         [
             "output/glossary.md",
         ],
+    ),
     Step(
         "write_study_metrics",
         [
             "metrics/study_metrics.md",
         ],
         enabled = False,
-    ),
+    )
 ]
 
 RUN_STEPS = [
@@ -193,7 +194,7 @@ RUN_STEPS = [
             "output/concept_index.md",
             "metrics/concept_metrics.md",
         ],
-        enabled = False,
+        enabled = True,
     ),
     Step(
         "write_player_index",
@@ -270,7 +271,7 @@ def run_step(
 
     try:
         result = subprocess.run(
-            [step.command],
+            command,
             check=False
         )
     except FileNotFoundError:
@@ -378,7 +379,7 @@ def do_runs_steps() -> None:
                 print(f"Skipping step {step.command}")
                 continue
 
-            run_step(step, verify_outputs, run_rootdir)
+            run_step(step, verify_outputs, run_rootdir, run_name)
 
         print()
 
