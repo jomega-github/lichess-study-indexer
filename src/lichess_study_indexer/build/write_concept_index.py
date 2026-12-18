@@ -47,7 +47,6 @@ from lichess_study_indexer.domain.concept_utils import (
     generate_alias_variants,
 )
 
-
 from lichess_study_indexer.config.schema_collections import (
     CollectionsSchema,
 )
@@ -115,9 +114,11 @@ def build_concept_indexes(
 ) -> tuple[
     dict[str, dict[str, Any]], # concepts
     dict[str, str],            # alias_to_concept
+    dict[str, str],            # variant_to_alias
 ]:
     concepts: dict[str, dict[str, Any]] = {}
     alias_to_concept: dict[str, str] = {}
+    variant_to_alias: dict[str, str] = {}
 
     for entry in concepts_root[ConceptsSchema.TopLevel.KEY]:
         name = entry[ConceptsSchema.Struct.NAME]
@@ -128,30 +129,44 @@ def build_concept_indexes(
         normalized_aliases = sorted(normalize_text(a) for a in aliases)
 
         for alias in aliases:
+            normalized_alias = normalize_text(alias)
+
             for variant in generate_alias_variants(alias):
+                existing_alias = variant_to_alias.get(variant)
+
+                if (
+                        existing_alias is not None
+                        and existing_alias != normalized_alias
+                ):
+                    raise ValueError(
+                        f"Alias variant {variant!r} maps to both "
+                        f"{existing_alias!r} and {normalized_alias!r}"
+                    )
+
                 alias_to_concept[variant] = name
+                variant_to_alias[variant] = normalized_alias
 
         concepts[name] = {
             CONCEPT_ALIASES: normalized_aliases,
             CONCEPT_ALIAS_HIT_LABEL: alias_hit_label,
         }
 
-    return concepts, alias_to_concept
+    return concepts, alias_to_concept, variant_to_alias
 
 
 # ------------------------------------------------------------
-# Build concept → study → chapter mapping
-# The return value looks like this:
+# Build concept -> study -> chapter mapping
+#
 # concept_hits[concept_name] = {
-#     "aliases": ...,
-#     "alias_hit_label": ...,
 #     "studies": {
-#        study_id: {
-#            "study": study,
-#            "chapters": [...]
-#        }
-#    }
+#         study_id: {
+#             "study": study,
+#             "chapters": [...]
+#         }
+#     }
 # }
+#
+# Concept definitions are stored separately in concepts.
 # ------------------------------------------------------------
 
 
@@ -160,14 +175,12 @@ def build_concept_hits(
         alias_to_concept: dict[str, str],
         study_info_concepts: list[dict[str, Any]],
         allowed_study_ids: set[str]
-):
+) -> dict[str, dict[str, Any]]:
     concept_hits = {}
 
-    for cname, cdata in concepts.items():
+    for cname in concepts:
         concept_hits[cname] = {
-            CONCEPT_ALIASES: cdata[CONCEPT_ALIASES],
-            CONCEPT_ALIAS_HIT_LABEL: cdata[CONCEPT_ALIAS_HIT_LABEL],
-            CONCEPT_STUDIES: {}
+            CONCEPT_STUDIES: {},
         }
 
     for study in study_info_concepts:
@@ -180,25 +193,23 @@ def build_concept_hits(
             if not hits:
                 continue
 
-            for alias in hits:
-                if alias not in alias_to_concept:
-                    continue
+            chapter_concepts = {
+                alias_to_concept[alias]
+                for alias in hits
+                if alias in alias_to_concept
+            }
 
-                cname = alias_to_concept[alias]
+            for cname in chapter_concepts:
                 entry = concept_hits[cname][CONCEPT_STUDIES].setdefault(
                     sid,
-                    {CONCEPT_HIT_STUDY: study,
-                     CONCEPT_HIT_CHAPTERS: []}
+                    {
+                        CONCEPT_HIT_STUDY: study,
+                        CONCEPT_HIT_CHAPTERS: [],
+                    },
                 )
                 entry[CONCEPT_HIT_CHAPTERS].append(chapter)
 
     return concept_hits
-
-
-def concept_study_name(hit_data: dict, sid: str) -> str:
-    return hit_data[sid][CONCEPT_HIT_STUDY][
-        StudyInfoConceptsSchema.Struct.NAME
-    ].lower()
 
 
 def write_index(
@@ -206,6 +217,7 @@ def write_index(
         output_path: Path,
         concepts: dict[str, Any],
         concept_hits: dict[str, Any],
+        alias_to_concept: dict[str, str],
         collections_by_name: dict[str, Any],
         indent: dict[str, str],
 ) -> None:
@@ -218,12 +230,8 @@ def write_index(
             if not hits:
                 continue
 
-            aliases = concept_hits[cname][CONCEPT_ALIASES]
-            alias_hit_label = concept_hits[cname][CONCEPT_ALIAS_HIT_LABEL]
-
-            concept_aliases = set(
-                concepts[cname][CONCEPT_ALIASES]
-            )
+            aliases = concepts[cname][CONCEPT_ALIASES]
+            alias_hit_label = concepts[cname][CONCEPT_ALIAS_HIT_LABEL]
 
             f.write(
                 f"{indent[INDENT_CONCEPT_HEADER]}"
@@ -240,9 +248,9 @@ def write_index(
                 f"Appears In:\n\n"
             )
 
-            for collection_name, collection_data in sorted(
+            for collection_name, collection_data in (
                     collections_by_name.items()
-            ):
+                    ):
 
                 study_ids = collection_data[
                     CollectionsSchema.CollectionStruct.STUDY_IDS
@@ -262,22 +270,10 @@ def write_index(
                     f"- Collection: {collection_name}\n"
                 )
 
-                for sid in sorted(
-                    collection_studies,
-                        key=lambda sid, hits=hits:
-                        concept_study_name(hits, sid)
-                ):
+                for sid in collection_studies:
 
                     study = hits[sid][CONCEPT_HIT_STUDY]
-
-                    unique_chapters = {
-                        ch[
-                            PgnTagSchema.Tag.CHAPTERURL
-                        ]: ch
-                        for ch in hits[sid][CONCEPT_HIT_CHAPTERS]
-                    }
-
-                    chapters = list(unique_chapters.values())
+                    chapters = hits[sid][CONCEPT_HIT_CHAPTERS]
 
                     study_url = (
                         f"https://lichess.org/study/"
@@ -319,18 +315,16 @@ def write_index(
                             f"{ch[PgnTagSchema.Tag.CHAPTERURL]}\n"
                         )
 
-                        all_found_aliases = sorted(
-                            ch[
-                                StudyInfoConceptsSchema.ChapterStruct.ALIAS_HITS
-                            ]
-                        )
+                        chapter_aliases = ch[
+                            StudyInfoConceptsSchema.ChapterStruct.ALIAS_HITS
+                        ]
+
+                        all_found_aliases = sorted(chapter_aliases)
 
                         found_aliases = sorted(
                             alias
-                            for alias in ch[
-                                StudyInfoConceptsSchema.ChapterStruct.ALIAS_HITS
-                            ]
-                            if alias in concept_aliases
+                            for alias in chapter_aliases
+                            if alias_to_concept.get(alias) == cname
                         )
 
                         f.write(
@@ -353,8 +347,9 @@ def write_index(
 def write_concept_metrics(
     output_path: Path,
     concepts: dict[str, Any],
-    concept_hits: dict[str, Any]
-):
+    concept_hits: dict[str, Any],
+    variant_to_alias: dict[str, str],
+) -> None:
     with output_path.open("w", encoding="utf-8") as f:
 
         f.write("# Concept Coverage Summary\n\n")
@@ -364,8 +359,10 @@ def write_concept_metrics(
         for cname in sorted(concepts.keys()):
             hits = concept_hits[cname][CONCEPT_STUDIES]
             study_count = len(hits)
-            chapter_count = sum(len(hits[sid][CONCEPT_HIT_CHAPTERS])
-                                for sid in hits)
+            chapter_count = sum(
+                len(hits[sid][CONCEPT_HIT_CHAPTERS])
+                for sid in hits
+            )
             summary_rows.append((cname, study_count, chapter_count))
 
         f.write("| Concept | Studies | Chapters |\n")
@@ -374,14 +371,19 @@ def write_concept_metrics(
         # Summary line (totals)
         total_study_hits = sum(sc for _, sc, _ in summary_rows)
         total_chapter_hits = sum(cc for _, _, cc in summary_rows)
-        f.write(f"| **Concepts** | **{total_study_hits}** | **{total_chapter_hits}** |\n")
+        f.write(
+            f"| **Concepts** | **{total_study_hits}** | "
+            f"**{total_chapter_hits}** |\n"
+        )
 
         for cname, study_count, chapter_count in summary_rows:
             f.write(f"| {cname} | {study_count} | {chapter_count} |\n")
 
         f.write("\n")
 
-        unused_concepts = [c for c, sc, cc in summary_rows if sc == 0]
+        unused_concepts = [
+            c for c, sc, cc in summary_rows if sc == 0
+        ]
 
         f.write("## Concepts With No Hits\n\n")
         if unused_concepts:
@@ -403,11 +405,15 @@ def write_concept_metrics(
 
             alias_counts = {alias: 0 for alias in aliases}
 
-            for sid, entry in hits.items():
+            for entry in hits.values():
                 for ch in entry[CONCEPT_HIT_CHAPTERS]:
-                    for alias in ch[StudyInfoConceptsSchema.ChapterStruct.ALIAS_HITS]:
-                        if alias in alias_counts:
-                            alias_counts[alias] += 1
+                    for alias in ch[
+                        StudyInfoConceptsSchema.ChapterStruct.ALIAS_HITS
+                    ]:
+                        original_alias = variant_to_alias.get(alias)
+
+                        if original_alias in alias_counts:
+                            alias_counts[original_alias] += 1
 
             f.write(f"## {cname}\n\n")
             f.write("| Alias | Hits |\n")
@@ -418,7 +424,9 @@ def write_concept_metrics(
 
             f.write("\n")
 
-            unused_aliases = [a for a, count in alias_counts.items() if count == 0]
+            unused_aliases = [
+                a for a, count in alias_counts.items() if count == 0
+            ]
 
             f.write("### Aliases With No Hits\n")
             if unused_aliases:
@@ -429,7 +437,8 @@ def write_concept_metrics(
 
             f.write("\n")
 
-def get_args():
+
+def get_args() -> argparse.Namespace: 
     parser = argparse.ArgumentParser(
         description="Generate the concept index for a run."
     )
@@ -443,7 +452,7 @@ def get_args():
     return parser.parse_args()
 
 
-def main():
+def main() -> None:
     args = get_args()
     run_name = args.run
 
@@ -478,7 +487,7 @@ def main():
 
         concepts_root = load_concepts()
 
-        concepts, alias_to_concept = build_concept_indexes(
+        concepts, alias_to_concept, variant_to_alias = build_concept_indexes(
             concepts_root
         )
 
@@ -499,6 +508,7 @@ def main():
             concept_index_output_path,
             concepts,
             concept_hits,
+            alias_to_concept,
             collections_by_name,
             indent,
         )
@@ -508,7 +518,8 @@ def main():
         write_concept_metrics(
             concept_metrics_output_path,
             concepts,
-            concept_hits
+            concept_hits,
+            variant_to_alias,
         )
         print(f"Wrote {concept_metrics_output_path}")
 
