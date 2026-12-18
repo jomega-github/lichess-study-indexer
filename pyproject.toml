@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lichess-study-indexer"
-version = "0.1.1"
+version = "0.2.0"
 description = "Tools for indexing, validating, and processing Lichess studies."
 authors = [
     { name = "Joe", email = "jomegaemail-github@yahoo.com" }
