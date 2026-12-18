@@ -257,12 +257,12 @@ def toc_path(run_name: str) -> Path:
     return run_path(run_name) / USER_OUTPUT_DIRNAME / TOC_FILENAME
 
 
-def concept_index_path() -> Path:
-    return output_path(CONCEPT_INDEX_FILENAME)
+def concept_index_path(run_name: str) -> Path:
+    return run_path(run_name) / USER_OUTPUT_DIRNAME / CONCEPT_INDEX_FILENAME
 
 
-def concept_metrics_path() -> Path:
-    return output_path(CONCEPT_METRICS_FILENAME)
+def concept_metrics_path(run_name: str) -> Path:
+    return run_path(run_name) / USER_METRICS_DIRNAME / CONCEPT_METRICS_FILENAME
 
 
 def study_metrics_path() -> Path:
