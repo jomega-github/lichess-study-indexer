@@ -103,39 +103,6 @@ def main() -> None:
     try:
         check_cwd()
 
-        studies_list_file = studies_list_path()
-
-        # ------------------------------------------------------------
-        # Auto-create studies_list_file if missing
-        # ------------------------------------------------------------
-        owned_path = owned_studies_list_path()
-
-        if not studies_list_file.exists():
-            print(f"{studies_list_file} not found. Creating it from "
-                  f"{owned_path}.")
-
-            owned = load_owned_studies_list()
-
-            studies = [
-                {
-                    StudiesListSchema.Struct.STUDY_ID:
-                    obj[StudyRecordsSchema.Struct.ID]
-                }
-                for obj in owned
-            ]
-
-            data = {
-                StudiesListSchema.TopLevel.KEY: studies
-            }
-
-            write_studies_list(data)
-
-            print(f"Wrote {studies_list_file}")
-            return
-
-        # ------------------------------------------------------------
-        # Validate existing file
-        # ------------------------------------------------------------
         path = studies_list_path()
         root = load_studies_list()
 
