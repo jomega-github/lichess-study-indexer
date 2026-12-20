@@ -1,12 +1,12 @@
 {
     "runs": [
         {
-            "name": "public",
-	    "enabled": true,
-            "include_private": false,
-            "include_study_labels": [],
+            "name": "MyPublicStudies",
+            "include_collections": ["My Studies"],
             "include_collection_types": [],
-            "include_collections": []
+            "include_study_labels": [],
+            "enabled": true,
+            "include_private": false
         }
     ]
 }
