@@ -93,25 +93,34 @@ def get_studies_list_filtered(
         for study in studies
     }
 
+    # Determine collection traversal order.
+    if include_collections:
+        collections_by_name = {
+            collection[
+                CollectionsSchema.CollectionStruct.COLLECTION_NAME
+            ]: collection
+            for collection in collections
+        }
+
+        selected_collections = [
+            collections_by_name[collection_name]
+            for collection_name in include_collections
+        ]
+    else:
+        selected_collections = collections
+
     allowed_study_ids = set(studies_list)
     seen_study_ids = set()
     studies_list_filtered = []
 
-    for collection in collections:
+    for collection in selected_collections:
 
         collection_type = collection[
             CollectionsSchema.CollectionStruct.TYPE
         ]
-        collection_name = collection[
-            CollectionsSchema.CollectionStruct.COLLECTION_NAME
-        ]
 
         if (include_collection_types
                 and collection_type not in include_collection_types):
-            continue
-
-        if (include_collections
-                and collection_name not in include_collections):
             continue
 
         for study_id in collection[
@@ -122,8 +131,6 @@ def get_studies_list_filtered(
 
             if study_id in seen_study_ids:
                 continue
-
-            seen_study_ids.add(study_id)
 
             study = studies_by_id[study_id]
 
@@ -142,6 +149,7 @@ def get_studies_list_filtered(
                     and study_visibility == Visibility.PRIVATE):
                 continue
 
+            seen_study_ids.add(study_id)
             studies_list_filtered.append(study_id)
 
     return studies_list_filtered
