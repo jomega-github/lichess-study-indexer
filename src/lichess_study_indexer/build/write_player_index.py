@@ -24,6 +24,7 @@ assigned duplicate-group identifiers in the generated output.
 
 import re
 import argparse
+import json
 from pathlib import Path
 from typing import Any, Optional
 
@@ -40,6 +41,7 @@ from lichess_study_indexer.infrastructure.repositories import (
     load_studies_list_filtered,
     load_runs,
     load_collections,
+    run_path,
 )
 
 from lichess_study_indexer.domain.player_utils import (
@@ -592,6 +594,33 @@ def get_args():
     return parser.parse_args()
 
 
+def write_player_index_status(
+        run_name: str,
+        player_generated: bool,
+        opening_generated: bool,
+) -> None:
+    status_path = (
+        run_path(run_name) / "ir" / "player_index_status.json"
+    )
+
+    status_path.parent.mkdir(parents=True, exist_ok=True)
+
+    status = {
+        "player_index.md": (
+            "generated" if player_generated else "skipped"
+        ),
+        "opening_index.md": (
+            "generated" if opening_generated else "skipped"
+        ),
+    }
+
+    with status_path.open("w", encoding="utf-8") as f:
+        json.dump(status, f, indent=4)
+        f.write("\n")
+
+    print(f"Wrote {status_path}")
+
+
 # pylint: disable=too-many-locals
 def main():
     try:
@@ -725,29 +754,55 @@ def main():
             include_opening,
             )
 
-        write_player_index(
-            player_entries,
-            player_index_file,
-            max_group,
-            run_name,
-            run,
-            studies_by_id,
-            collections_by_study_id,
-            len(selected_collections),
-        )
-        print(f"Wrote {player_index_file}")
+        if not player_entries:
+            print(
+                f"WARNING: Run '{run_name}' has no eligible "
+                "games for the player index."
+            )
 
-        write_opening_index(
-            opening_entries,
-            opening_index_file,
-            max_group,
+        if not opening_entries:
+            print(
+                f"WARNING: Run '{run_name}' has no eligible "
+                "games for the opening index."
+            )
+
+        if player_entries:
+            write_player_index(
+                player_entries,
+                player_index_file,
+                max_group,
+                run_name,
+                run,
+                studies_by_id,
+                collections_by_study_id,
+                len(selected_collections),
+            )
+            print(f"Wrote {player_index_file}")
+        elif player_index_file.is_file():
+            player_index_file.unlink()
+            print(f"Removed stale output: {player_index_file}")
+
+        if opening_entries:
+            write_opening_index(
+                opening_entries,
+                opening_index_file,
+                max_group,
+                run_name,
+                run,
+                studies_by_id,
+                collections_by_study_id,
+                len(selected_collections),
+            )
+            print(f"Wrote {opening_index_file}")
+        elif opening_index_file.is_file():
+            opening_index_file.unlink()
+            print(f"Removed stale output: {opening_index_file}")
+
+        write_player_index_status(
             run_name,
-            run,
-            studies_by_id,
-            collections_by_study_id,
-            len(selected_collections),
+            bool(player_entries),
+            bool(opening_entries),
         )
-        print(f"Wrote {opening_index_file}")
 
     except Exception as exc:
         print(f"Error: {exc}")
