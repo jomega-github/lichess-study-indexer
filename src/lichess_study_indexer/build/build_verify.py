@@ -5,11 +5,12 @@ Build the entire pipeline and optionally compare it to a baseline.
 """
 # pylint: disable=too-few-public-methods,missing-class-docstring
 
-from pathlib import Path
-from typing import Optional, Union
 import filecmp
 import subprocess
 import difflib
+import json
+from pathlib import Path
+from typing import Optional, Union
 
 from lichess_study_indexer.infrastructure.workspace import (
     create_runs_dirs,
@@ -261,6 +262,43 @@ def verify_file(
     raise SystemExit(1)
 
 
+def load_player_index_status(run_rootdir: Path) -> dict[str, str]:
+    status_path = (
+        run_rootdir / "ir" / "player_index_status.json"
+    )
+
+    if not status_path.is_file():
+        raise ValueError(
+            f"Missing player index status file: {status_path}"
+        )
+
+    with status_path.open("r", encoding="utf-8") as f:
+        status = json.load(f)
+
+    expected_keys = {
+        "player_index.md",
+        "opening_index.md",
+    }
+
+    if not isinstance(status, dict):
+        raise ValueError(
+            f"Invalid player index status file: {status_path}"
+        )
+
+    if set(status) != expected_keys:
+        raise ValueError(
+            f"Unexpected entries in player index status: {status_path}"
+        )
+
+    for value in status.values():
+        if value not in ("generated", "skipped"):
+            raise ValueError(
+                f"Invalid player index status value: {value}"
+            )
+
+    return status
+
+
 def run_step(
         step: Step,
         verify_outputs: bool,
@@ -269,6 +307,13 @@ def run_step(
 ) -> None:
 
     print(f"Running {step.command}...")
+
+    if step.command == "write_player_index":
+        status_path = rootdir / "ir" / "player_index_status.json"
+
+        if status_path.is_file():
+            status_path.unlink()
+            print(f"Removed previous status: {status_path}")
 
     command = [step.command]
 
@@ -292,8 +337,36 @@ def run_step(
         print(f"Step: {step.command}")
         raise SystemExit(result.returncode)
 
+    player_index_status = None
+
+    if step.command == "write_player_index":
+        player_index_status = load_player_index_status(rootdir)
+
     for output_file in step.outputs:
         new_file = rootdir / output_file
+
+        if player_index_status is not None:
+            output_name = Path(output_file).name
+            status = player_index_status[output_name]
+
+            if status == "skipped":
+                if new_file.is_file():
+                    print(
+                        f"Unexpected output file for skipped report: "
+                        f"{new_file}"
+                    )
+                    raise SystemExit(1)
+
+                if verify_outputs:
+                    old_file = rootdir / "old" / output_file
+
+                    if old_file.is_file():
+                        print(
+                            f"WARNING: Baseline exists for "
+                            f"intentionally skipped report: {old_file}"
+                        )
+
+                continue
 
         if not new_file.is_file():
             print(f"Missing output file: {new_file}")
@@ -359,6 +432,29 @@ def do_runs_steps() -> None:
             study_info_root,
             collections_root,
             run)
+
+        if not studies_list_filtered:
+            print(
+                f"WARNING: Run '{run_name}' selected no studies. "
+                "Skipping this run."
+            )
+
+            stale_paths = [
+                studies_list_filtered_path(run_name),
+            ]
+
+            for step in RUN_STEPS:
+                for relative_path in step.outputs:
+                    stale_paths.append(
+                        run_rootdir / relative_path
+                    )
+
+            for stale_path in stale_paths:
+                if stale_path.is_file():
+                    stale_path.unlink()
+                    print(f"Removed stale output: {stale_path}")
+
+            continue
 
         write_studies_list_filtered(studies_list_filtered, run_name)
         filtered_path = studies_list_filtered_path(run_name)
