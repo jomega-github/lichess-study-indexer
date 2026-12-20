@@ -322,7 +322,7 @@ def write_index(
 
             sorted_study_ids = sorted(
                 hits,
-                key=lambda sid: hits[sid][CONCEPT_HIT_STUDY][
+                key=lambda sid, hits=hits: hits[sid][CONCEPT_HIT_STUDY][
                     StudyInfoConceptsSchema.Struct.NAME
                 ].casefold(),
             )
@@ -510,7 +510,7 @@ def write_concept_metrics(
             f.write("\n")
 
 
-def get_args() -> argparse.Namespace: 
+def get_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Generate the concept index for a run."
     )
