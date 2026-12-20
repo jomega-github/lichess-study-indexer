@@ -30,16 +30,21 @@ from lichess_study_indexer.infrastructure.workspace import (
 from lichess_study_indexer.infrastructure.repositories import (
     load_collections,
     load_studies_list_filtered,
-    load_study_info_baby,
+    load_study_info,
     toc_path,
+    load_runs,
 )
 
 from lichess_study_indexer.config.schema_collections import (
     CollectionsSchema,
 )
 
-from lichess_study_indexer.config.schema_study_info_baby import (
-    StudyInfoBabySchema,
+from lichess_study_indexer.config.schema_study_info import (
+    StudyInfoSchema,
+)
+
+from lichess_study_indexer.config.schema_runs import (
+    RunsSchema,
 )
 
 from lichess_study_indexer.domain.visibility import (
@@ -50,67 +55,126 @@ from lichess_study_indexer.domain.visibility import (
 # pylint: disable=too-many-locals
 def write_toc(
     run_name: str,
+    run: dict[str, Any],
     filtered_study_ids: list[str],
     collections: list[dict[str, Any]],
     studies: list[dict[str, Any]],
 ) -> None:
     path = toc_path(run_name)
 
-    filtered_ids = set(filtered_study_ids)
+    include_collections = run[
+        RunsSchema.Struct.INCLUDE_COLLECTIONS
+    ]
+    include_collection_types = run[
+        RunsSchema.Struct.INCLUDE_COLLECTION_TYPES
+    ]
+    include_study_labels = run[
+        RunsSchema.Struct.INCLUDE_STUDY_LABELS
+    ]
+    include_private = run[
+        RunsSchema.Struct.INCLUDE_PRIVATE
+    ]
 
     studies_by_id = {
-        study[StudyInfoBabySchema.Struct.ID]: study
+        study[StudyInfoSchema.Struct.ID]: study
         for study in studies
     }
 
-    sorted_collections = sorted(
-        collections,
-        key=lambda collection: collection[
+    # Determine which collections participate in this run.
+    if include_collections:
+        selected_collections = [
+            collection
+            for collection_name in include_collections
+            for collection in collections
+            if collection[
+                CollectionsSchema.CollectionStruct.COLLECTION_NAME
+            ] == collection_name
+        ]
+    else:
+        selected_collections = collections
+
+    if include_collection_types:
+        selected_collections = [
+            collection
+            for collection in selected_collections
+            if collection[
+                CollectionsSchema.CollectionStruct.TYPE
+            ] in include_collection_types
+        ]
+
+    # Build the collection memberships for each selected study.
+    collections_by_study_id = {
+        study_id: []
+        for study_id in filtered_study_ids
+    }
+
+    for collection in selected_collections:
+        collection_name = collection[
             CollectionsSchema.CollectionStruct.COLLECTION_NAME
-        ],
+        ]
+
+        for study_id in collection[
+                CollectionsSchema.CollectionStruct.STUDY_IDS]:
+            if study_id in collections_by_study_id:
+                collections_by_study_id[study_id].append(
+                    collection_name
+                )
+
+    # Sort studies alphabetically by name.
+    sorted_study_ids = sorted(
+        filtered_study_ids,
+        key=lambda study_id: studies_by_id[
+            study_id
+        ][StudyInfoSchema.Struct.NAME].casefold(),
     )
 
     with path.open("w", encoding="utf-8") as f:
-        f.write(f"# Studies Table of Contents for run {run_name}\n\n")
+        f.write(
+            f"# Studies Table of Contents for run {run_name}\n\n"
+        )
 
-        for collection in sorted_collections:
-            collection_name = collection[
-                CollectionsSchema.CollectionStruct.COLLECTION_NAME
+        f.write("Filters:\n")
+        f.write(f"include_collections: {include_collections}\n")
+        f.write(
+            f"include_collection_types: {include_collection_types}\n"
+        )
+        f.write(
+            f"include_study_labels: {include_study_labels}\n"
+        )
+        f.write(f"include_private: {str(include_private).lower()}\n\n")
+
+        for study_id in sorted_study_ids:
+            study = studies_by_id[study_id]
+
+            study_name = study[
+                StudyInfoSchema.Struct.NAME
+            ]
+            visibility = study[
+                StudyInfoSchema.Struct.VISIBILITY
+            ]
+            study_type = study[
+                StudyInfoSchema.Struct.STUDY_TYPE
             ]
 
-            study_ids = collection[
-                CollectionsSchema.CollectionStruct.STUDY_IDS
-            ]
+            study_heading = "Study"
 
-            included_study_ids = [
-                study_id
-                for study_id in study_ids
-                if study_id in filtered_ids
-            ]
+            if visibility == Visibility.PRIVATE:
+                study_heading += "[PRIVATE]"
 
-            if not included_study_ids:
-                continue
+            if len(include_study_labels) > 1:
+                study_heading += f"[{study_type}]"
 
-            f.write(f"## Collection: {collection_name}\n")
+            f.write(f"{study_heading}: {study_name}\n")
 
-            for study_id in included_study_ids:
-                study = studies_by_id[study_id]
+            collection_names = collections_by_study_id[study_id]
 
-                study_name = study[
-                    StudyInfoBabySchema.Struct.NAME
-                ]
+            if len(selected_collections) > 1:
+                f.write(
+                    f"collections: {', '.join(collection_names)}\n"
+                )
 
-                visibility = study[
-                    StudyInfoBabySchema.Struct.VISIBILITY
-                ]
-
-                if visibility == Visibility.PRIVATE:
-                    f.write(f"Study[private]: {study_name}\n")
-                else:
-                    f.write(f"Study: {study_name}\n")
-
-                study_url = f"https://lichess.org/study/{study_id}"
-                f.write(f"Study URL: {study_url}\n\n")
+            study_url = f"https://lichess.org/study/{study_id}"
+            f.write(f"Study URL: {study_url}\n\n")
 
 
 def main() -> None:
@@ -130,6 +194,32 @@ def main() -> None:
     try:
         check_cwd()
 
+        runs_root = load_runs()
+
+        runs = runs_root[RunsSchema.TopLevel.KEY]
+
+        run = None
+
+        for candidate_run in runs:
+            if candidate_run[RunsSchema.Struct.NAME] == run_name:
+                run = candidate_run
+                break
+
+        if run is None:
+            raise ValueError(f"Unknown run: {run_name}")
+
+        run = next(
+            (
+                run
+                for run in runs
+                if run[RunsSchema.Struct.NAME] == run_name
+            ),
+            None,
+        )
+
+        if run is None:
+            raise ValueError(f"Unknown run: {run_name}")
+
         filtered_study_ids = load_studies_list_filtered(run_name)
 
         collections_root = load_collections()
@@ -137,13 +227,14 @@ def main() -> None:
             CollectionsSchema.TopLevel.COLLECTIONS
         ]
 
-        study_info_baby_root = load_study_info_baby()
-        studies = study_info_baby_root[
-            StudyInfoBabySchema.TopLevel.KEY
+        study_info_root = load_study_info()
+        studies = study_info_root[
+            StudyInfoSchema.TopLevel.KEY
         ]
 
         write_toc(
             run_name,
+            run,
             filtered_study_ids,
             collections,
             studies,
