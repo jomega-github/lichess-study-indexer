@@ -299,6 +299,48 @@ def load_player_index_status(run_rootdir: Path) -> dict[str, str]:
     return status
 
 
+def load_concept_index_status(run_rootdir: Path) -> dict[str, str]:
+    status_path = (
+        run_rootdir / "ir" / "concept_index_status.json"
+    )
+
+    if not status_path.is_file():
+        raise ValueError(
+            f"Missing concept index status file: {status_path}"
+        )
+
+    with status_path.open("r", encoding="utf-8") as f:
+        status = json.load(f)
+
+    expected_keys = {
+        "concept_index.md",
+        "concept_metrics.md",
+    }
+
+    if not isinstance(status, dict):
+        raise ValueError(
+            f"Invalid concept index status file: {status_path}"
+        )
+
+    if set(status) != expected_keys:
+        raise ValueError(
+            f"Unexpected entries in concept index status: {status_path}"
+        )
+
+    for value in status.values():
+        if value not in ("generated", "skipped"):
+            raise ValueError(
+                f"Invalid concept index status value: {value}"
+            )
+
+    if status["concept_metrics.md"] != "generated":
+        raise ValueError(
+            "Concept metrics must always be generated."
+        )
+
+    return status
+
+
 def run_step(
         step: Step,
         verify_outputs: bool,
@@ -308,8 +350,16 @@ def run_step(
 
     print(f"Running {step.command}...")
 
+    status_filename = None
+
     if step.command == "write_player_index":
-        status_path = rootdir / "ir" / "player_index_status.json"
+        status_filename = "player_index_status.json"
+
+    elif step.command == "write_concept_index":
+        status_filename = "concept_index_status.json"
+
+    if status_filename is not None:
+        status_path = rootdir / "ir" / status_filename
 
         if status_path.is_file():
             status_path.unlink()
@@ -337,17 +387,20 @@ def run_step(
         print(f"Step: {step.command}")
         raise SystemExit(result.returncode)
 
-    player_index_status = None
+    output_status = None
 
     if step.command == "write_player_index":
-        player_index_status = load_player_index_status(rootdir)
+        output_status = load_player_index_status(rootdir)
+
+    elif step.command == "write_concept_index":
+        output_status = load_concept_index_status(rootdir)
 
     for output_file in step.outputs:
         new_file = rootdir / output_file
 
-        if player_index_status is not None:
+        if output_status is not None:
             output_name = Path(output_file).name
-            status = player_index_status[output_name]
+            status = output_status[output_name]
 
             if status == "skipped":
                 if new_file.is_file():
