@@ -63,6 +63,11 @@ CORPUS_STEPS = [
         ],
     ),
     Step(
+        "validate_study_classification",
+        [
+        ],
+    ),
+    Step(
         "fetch_owned_studies_list",
         [
             "input/owned_studies_list.ndjson",
@@ -71,13 +76,19 @@ CORPUS_STEPS = [
     Step(
         "initialize_collections_file",
         [
-            "config/collections.json",
+            "config/collections.json"
         ],
     ),
     Step(
         "validate_collections",
         [
-            "config/collections.json",
+            "config/collections.json"
+        ],
+    ),
+    Step(
+        "validate_runs",
+        [
+            "config/runs.json"
         ],
     ),
     Step(
@@ -108,11 +119,6 @@ CORPUS_STEPS = [
     ),
     Step(
         "validate_player_identity",
-        [
-        ],
-    ),
-    Step(
-        "validate_study_classification",
         [
         ],
     ),
