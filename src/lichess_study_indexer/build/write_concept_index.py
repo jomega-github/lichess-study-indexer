@@ -25,6 +25,7 @@ the selected run.
 """
 
 import argparse
+import json
 from pathlib import Path
 from typing import Any
 
@@ -41,6 +42,7 @@ from lichess_study_indexer.infrastructure.repositories import (
     concept_index_path,
     concept_metrics_path,
     load_runs,
+    run_path,
 )
 
 from lichess_study_indexer.domain.concept_utils import (
@@ -524,6 +526,30 @@ def get_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
+def write_concept_index_status(
+        run_name: str,
+        concept_index_generated: bool,
+) -> None:
+    status_path = (
+        run_path(run_name) / "ir" / "concept_index_status.json"
+    )
+
+    status_path.parent.mkdir(parents=True, exist_ok=True)
+
+    status = {
+        "concept_index.md": (
+            "generated" if concept_index_generated else "skipped"
+        ),
+        "concept_metrics.md": "generated",
+    }
+
+    with status_path.open("w", encoding="utf-8") as f:
+        json.dump(status, f, indent=4)
+        f.write("\n")
+
+    print(f"Wrote {status_path}")
+
+
 def main() -> None:
     args = get_args()
     run_name = args.run
@@ -584,23 +610,43 @@ def main() -> None:
             allowed_study_ids,
         )
 
+        has_concept_hits = False
+
+        for concept_data in concept_hits.values():
+            if concept_data[CONCEPT_STUDIES]:
+                has_concept_hits = True
+                break
+
+        if not has_concept_hits:
+            print(
+                f"WARNING: Run '{run_name}' has no concept hits. "
+                "The concept index will be skipped."
+            )
+
         indent = build_indents(indentation)
 
         concept_index_output_path = concept_index_path(run_name)
         concept_metrics_output_path = concept_metrics_path(run_name)
 
-        write_index(
-            run_name,
-            run,
-            concept_index_output_path,
-            concepts,
-            concept_hits,
-            alias_to_concept,
-            collections_by_name,
-            indent,
-        )
+        if has_concept_hits:
+            write_index(
+                run_name,
+                run,
+                concept_index_output_path,
+                concepts,
+                concept_hits,
+                alias_to_concept,
+                collections_by_name,
+                indent,
+            )
 
-        print(f"Wrote {concept_index_output_path}")
+            print(f"Wrote {concept_index_output_path}")
+
+        elif concept_index_output_path.is_file():
+            concept_index_output_path.unlink()
+            print(
+                f"Removed stale output: {concept_index_output_path}"
+            )
 
         write_concept_metrics(
             concept_metrics_output_path,
@@ -609,6 +655,12 @@ def main() -> None:
             variant_to_alias,
         )
         print(f"Wrote {concept_metrics_output_path}")
+
+
+        write_concept_index_status(
+            run_name,
+            has_concept_hits,
+        )
 
     except Exception as exc:
         print(f"Error: {exc}")
