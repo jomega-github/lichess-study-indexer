@@ -40,6 +40,7 @@ from lichess_study_indexer.infrastructure.repositories import (
     load_concepts,
     concept_index_path,
     concept_metrics_path,
+    load_runs,
 )
 
 from lichess_study_indexer.domain.concept_utils import (
@@ -63,8 +64,16 @@ from lichess_study_indexer.config.schema_concepts import (
     ConceptsSchema,
 )
 
+from lichess_study_indexer.config.schema_runs import (
+    RunsSchema,
+)
+
 from lichess_study_indexer.domain.pgn_tag import (
     PgnTagSchema,
+)
+
+from lichess_study_indexer.domain.visibility import (
+    Visibility,
 )
 
 # Internal keys for function returned values.
@@ -214,6 +223,7 @@ def build_concept_hits(
 
 def write_index(
         run_name: str,
+        run: dict[str, Any],
         output_path: Path,
         concepts: dict[str, Any],
         concept_hits: dict[str, Any],
@@ -221,9 +231,71 @@ def write_index(
         collections_by_name: dict[str, Any],
         indent: dict[str, str],
 ) -> None:
+    include_collections = run[
+        RunsSchema.Struct.INCLUDE_COLLECTIONS
+    ]
+    include_collection_types = run[
+        RunsSchema.Struct.INCLUDE_COLLECTION_TYPES
+    ]
+    include_study_labels = run[
+        RunsSchema.Struct.INCLUDE_STUDY_LABELS
+    ]
+    include_private = run[
+        RunsSchema.Struct.INCLUDE_PRIVATE
+    ]
+
+    # Select collections in the order specified by the run.
+    if include_collections:
+        selected_collections = [
+            collections_by_name[collection_name]
+            for collection_name in include_collections
+        ]
+    else:
+        selected_collections = list(collections_by_name.values())
+
+    # Apply the optional collection-type filter.
+    if include_collection_types:
+        selected_collections = [
+            collection
+            for collection in selected_collections
+            if collection[
+                CollectionsSchema.CollectionStruct.TYPE
+            ] in include_collection_types
+        ]
+
+    # Map each study ID to its collections in this run.
+    collections_by_study_id = {}
+
+    for collection in selected_collections:
+        collection_name = collection[
+            CollectionsSchema.CollectionStruct.COLLECTION_NAME
+        ]
+
+        study_ids = collection[
+            CollectionsSchema.CollectionStruct.STUDY_IDS
+        ]
+
+        for study_id in study_ids:
+            if study_id not in collections_by_study_id:
+                collections_by_study_id[study_id] = []
+
+            collections_by_study_id[study_id].append(
+                collection_name
+            )
+
     with output_path.open("w", encoding="utf-8") as f:
 
-        f.write(f"# Studies Index for run {run_name}\n\n")
+        f.write(f"# Concept Index for run {run_name}\n\n")
+
+        f.write("Filters:\n")
+        f.write(f"include_collections: {include_collections}\n")
+        f.write(
+            f"include_collection_types: {include_collection_types}\n"
+        )
+        f.write(
+            f"include_study_labels: {include_study_labels}\n"
+        )
+        f.write(f"include_private: {str(include_private).lower()}\n\n")
 
         for cname in sorted(concepts.keys()):
             hits = concept_hits[cname][CONCEPT_STUDIES]
@@ -248,98 +320,98 @@ def write_index(
                 f"Appears In:\n\n"
             )
 
-            for collection_name, collection_data in (
-                    collections_by_name.items()
-                    ):
+            sorted_study_ids = sorted(
+                hits,
+                key=lambda sid: hits[sid][CONCEPT_HIT_STUDY][
+                    StudyInfoConceptsSchema.Struct.NAME
+                ].casefold(),
+            )
 
-                study_ids = collection_data[
-                    CollectionsSchema.CollectionStruct.STUDY_IDS
+            for sid in sorted_study_ids:
+                study = hits[sid][CONCEPT_HIT_STUDY]
+                chapters = hits[sid][CONCEPT_HIT_CHAPTERS]
+
+                study_name = study[
+                    StudyInfoConceptsSchema.Struct.NAME
+                ]
+                visibility = study[
+                    StudyInfoConceptsSchema.Struct.VISIBILITY
                 ]
 
-                collection_studies = [
-                    sid
-                    for sid in study_ids
-                    if sid in hits
-                ]
+                study_heading = "Study"
 
-                if not collection_studies:
-                    continue
+                if visibility == Visibility.PRIVATE:
+                    study_heading += "[PRIVATE]"
+
+                if len(include_study_labels) > 1:
+                    study_type = study[
+                        StudyInfoConceptsSchema.Struct.STUDY_TYPE
+                    ]
+                    study_heading += f"[{study_type}]"
 
                 f.write(
-                    f"{indent[INDENT_COLLECTION]}"
-                    f"- Collection: {collection_name}\n"
+                    f"{indent[INDENT_STUDY]}"
+                    f"- {study_heading}: {study_name}\n"
                 )
 
-                for sid in collection_studies:
+                collection_names = collections_by_study_id.get(
+                    sid, []
+                )
 
-                    study = hits[sid][CONCEPT_HIT_STUDY]
-                    chapters = hits[sid][CONCEPT_HIT_CHAPTERS]
-
-                    study_url = (
-                        f"https://lichess.org/study/"
-                        f"{study[StudyInfoConceptsSchema.Struct.ID]}"
-                    )
-
-                    f.write(
-                        f"{indent[INDENT_STUDY]}"
-                        f"- Study: "
-                        f"{study[StudyInfoConceptsSchema.Struct.NAME]}\n"
-                    )
-
+                if len(selected_collections) > 1:
                     f.write(
                         f"{indent[INDENT_STUDY_ATTR]}"
-                        f"- Study URL: {study_url}\n"
+                        f"- collections: {', '.join(collection_names)}\n"
+                    )
+
+                study_url = f"https://lichess.org/study/{sid}"
+
+                f.write(
+                    f"{indent[INDENT_STUDY_ATTR]}"
+                    f"- Study URL: {study_url}\n"
+                )
+
+                for ch in sorted(
+                    chapters,
+                    key=lambda chapter: chapter[
+                        StudyInfoConceptsSchema.ChapterStruct.NUMBER
+                    ],
+                ):
+                    f.write(
+                        f"{indent[INDENT_CHAPTER]}"
+                        f"- Chapter: "
+                        f"{ch[PgnTagSchema.Tag.CHAPTERNAME]}\n"
                     )
 
                     f.write(
-                        f"{indent[INDENT_STUDY_ATTR]}"
-                        f"- Visibility: "
-                        f"{study[StudyInfoConceptsSchema.Struct.VISIBILITY]}\n"
+                        f"{indent[INDENT_CHAPTER_ATTR]}"
+                        f"- Chapter URL: "
+                        f"{ch[PgnTagSchema.Tag.CHAPTERURL]}\n"
                     )
 
-                    for ch in sorted(
-                        chapters,
-                        key=lambda c:
-                            c[StudyInfoConceptsSchema.ChapterStruct.NUMBER]
-                    ):
+                    chapter_aliases = ch[
+                        StudyInfoConceptsSchema.ChapterStruct.ALIAS_HITS
+                    ]
 
-                        f.write(
-                            f"{indent[INDENT_CHAPTER]}"
-                            f"- Chapter: "
-                            f"{ch[PgnTagSchema.Tag.CHAPTERNAME]}\n"
-                        )
+                    found_aliases = sorted(
+                        alias
+                        for alias in chapter_aliases
+                        if alias_to_concept.get(alias) == cname
+                    )
 
-                        f.write(
-                            f"{indent[INDENT_CHAPTER_ATTR]}"
-                            f"- Chapter URL: "
-                            f"{ch[PgnTagSchema.Tag.CHAPTERURL]}\n"
-                        )
+                    f.write(
+                        f"{indent[INDENT_CHAPTER_ATTR]}"
+                        f"- {alias_hit_label}: "
+                        f"{', '.join(found_aliases)}\n"
+                    )
 
-                        chapter_aliases = ch[
-                            StudyInfoConceptsSchema.ChapterStruct.ALIAS_HITS
-                        ]
+                    f.write(
+                        f"{indent[INDENT_CHAPTER_ATTR]}"
+                        f"- All found aliases: "
+                        f"{', '.join(sorted(chapter_aliases))}\n"
+                    )
 
-                        all_found_aliases = sorted(chapter_aliases)
-
-                        found_aliases = sorted(
-                            alias
-                            for alias in chapter_aliases
-                            if alias_to_concept.get(alias) == cname
-                        )
-
-                        f.write(
-                            f"{indent[INDENT_CHAPTER_ATTR]}"
-                            f"- {alias_hit_label}: "
-                            f"{', '.join(found_aliases)}\n"
-                        )
-
-                        f.write(
-                            f"{indent[INDENT_CHAPTER_ATTR]}"
-                            f"- All found aliases: "
-                            f"{', '.join(all_found_aliases)}\n"
-                        )
-
-                    f.write("\n")
+                f.write("\n")
 
             f.write("\n")
 
@@ -459,6 +531,20 @@ def main() -> None:
     try:
         check_cwd()
 
+        runs_root = load_runs()
+        runs = runs_root[RunsSchema.TopLevel.KEY]
+
+        run = None
+
+        for candidate_run in runs:
+            if candidate_run[RunsSchema.Struct.NAME] == run_name:
+                run = candidate_run
+                break
+
+        if run is None:
+            raise ValueError(f"Unknown run: {run_name}")
+
+
         collections_root = load_collections()
         collections = collections_root[
             CollectionsSchema.TopLevel.COLLECTIONS
@@ -505,6 +591,7 @@ def main() -> None:
 
         write_index(
             run_name,
+            run,
             concept_index_output_path,
             concepts,
             concept_hits,
