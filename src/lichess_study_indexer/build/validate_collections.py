@@ -29,6 +29,7 @@ from lichess_study_indexer.config.validation import (
     validate_type,
     validate_list_of_objects,
     validate_keys,
+    validate_studies_ids,
 )
 
 
@@ -149,6 +150,12 @@ def validate_invariants(
             CollectionsSchema.CollectionStruct.STUDY_IDS
         ]
 
+        validate_studies_ids(
+            study_ids,
+            f"collection '{collection_name}' study IDs",
+            path,
+        )
+
         if len(study_ids) == 0:
             raise RuntimeError(
                 f"In {path}, collection '{collection_name}' "
@@ -158,18 +165,6 @@ def validate_invariants(
         seen: set[str] = set()
 
         for sid in study_ids:
-            if not isinstance(sid, str):
-                raise RuntimeError(
-                    f"In {path}, study ID '{sid}' "
-                    f"must be a string."
-                )
-
-            validate_string(
-                sid,
-                f"study id '{sid}'",
-                path,
-            )
-
             if sid in seen:
                 raise RuntimeError(
                     f"In {path}, duplicate study ID '{sid}' in "
