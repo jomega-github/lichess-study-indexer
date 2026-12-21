@@ -51,6 +51,9 @@ from lichess_study_indexer.domain.visibility import (
     Visibility,
 )
 
+from lichess_study_indexer.domain.sort_utils import (
+    natural_sort_key,
+)
 
 # pylint: disable=too-many-locals
 def write_toc(
@@ -120,12 +123,14 @@ def write_toc(
                     collection_name
                 )
 
-    # Sort studies alphabetically by name.
+    # Sort studies naturally by name.
     sorted_study_ids = sorted(
         filtered_study_ids,
-        key=lambda study_id: studies_by_id[
-            study_id
-        ][StudyInfoSchema.Struct.NAME].casefold(),
+        key=lambda study_id: natural_sort_key(
+            studies_by_id[study_id][
+                StudyInfoSchema.Struct.NAME
+            ]
+        ),
     )
 
     with path.open("w", encoding="utf-8") as f:

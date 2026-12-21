@@ -50,6 +50,18 @@ from lichess_study_indexer.domain.concept_utils import (
     generate_alias_variants,
 )
 
+from lichess_study_indexer.domain.pgn_tag import (
+    PgnTagSchema,
+)
+
+from lichess_study_indexer.domain.visibility import (
+    Visibility,
+)
+
+from lichess_study_indexer.domain.sort_utils import (
+    natural_sort_key,
+)
+
 from lichess_study_indexer.config.schema_collections import (
     CollectionsSchema,
 )
@@ -68,14 +80,6 @@ from lichess_study_indexer.config.schema_concepts import (
 
 from lichess_study_indexer.config.schema_runs import (
     RunsSchema,
-)
-
-from lichess_study_indexer.domain.pgn_tag import (
-    PgnTagSchema,
-)
-
-from lichess_study_indexer.domain.visibility import (
-    Visibility,
 )
 
 # Internal keys for function returned values.
@@ -324,9 +328,11 @@ def write_index(
 
             sorted_study_ids = sorted(
                 hits,
-                key=lambda sid, hits=hits: hits[sid][CONCEPT_HIT_STUDY][
-                    StudyInfoConceptsSchema.Struct.NAME
-                ].casefold(),
+                key=lambda sid, hits=hits: natural_sort_key(
+                    hits[sid][CONCEPT_HIT_STUDY][
+                        StudyInfoConceptsSchema.Struct.NAME
+                    ]
+                ),
             )
 
             for sid in sorted_study_ids:
