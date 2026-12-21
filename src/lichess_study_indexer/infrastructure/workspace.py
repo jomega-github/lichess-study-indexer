@@ -41,6 +41,7 @@ from lichess_study_indexer.infrastructure.repositories import (
     auth_path,
     write_auth,
     run_path,
+    discover_working_directory,
 )
 
 from lichess_study_indexer.infrastructure.paths import (
@@ -83,7 +84,7 @@ def check_cwd() -> None:
 
 
 def create_workspace_dirs() -> None:
-    working_dir = Path.cwd()
+    working_dir = discover_working_directory(Path.cwd())
     try:
         print(f"Working directory is {working_dir}")
         (working_dir / USER_CONFIG_DIRNAME).mkdir(exist_ok=True)
