@@ -437,18 +437,18 @@ def write_player_index(
     with player_index_file.open("w", encoding="utf-8") as f:
         f.write(f"# Player Index for run {run_name}\n\n")
 
-        f.write("Filters:\n")
+        f.write("Filters:  \n")
         f.write(
             f"include_collections: "
-            f"{run[RunsSchema.Struct.INCLUDE_COLLECTIONS]}\n"
+            f"{run[RunsSchema.Struct.INCLUDE_COLLECTIONS]}  \n"
         )
         f.write(
             f"include_collection_types: "
-            f"{run[RunsSchema.Struct.INCLUDE_COLLECTION_TYPES]}\n"
+            f"{run[RunsSchema.Struct.INCLUDE_COLLECTION_TYPES]}  \n"
         )
         f.write(
             f"include_study_labels: "
-            f"{run[RunsSchema.Struct.INCLUDE_STUDY_LABELS]}\n"
+            f"{run[RunsSchema.Struct.INCLUDE_STUDY_LABELS]}  \n"
         )
         f.write(
             f"include_private: "
@@ -510,18 +510,18 @@ def write_opening_index(
     with opening_index_file.open("w", encoding="utf-8") as f:
         f.write(f"# Opening Index for run {run_name}\n\n")
 
-        f.write("Filters:\n")
+        f.write("Filters:  \n")
         f.write(
             f"include_collections: "
-            f"{run[RunsSchema.Struct.INCLUDE_COLLECTIONS]}\n"
+            f"{run[RunsSchema.Struct.INCLUDE_COLLECTIONS]}  \n"
         )
         f.write(
             f"include_collection_types: "
-            f"{run[RunsSchema.Struct.INCLUDE_COLLECTION_TYPES]}\n"
+            f"{run[RunsSchema.Struct.INCLUDE_COLLECTION_TYPES]}  \n"
         )
         f.write(
             f"include_study_labels: "
-            f"{run[RunsSchema.Struct.INCLUDE_STUDY_LABELS]}\n"
+            f"{run[RunsSchema.Struct.INCLUDE_STUDY_LABELS]}  \n"
         )
         f.write(
             f"include_private: "

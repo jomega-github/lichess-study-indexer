@@ -289,13 +289,13 @@ def write_index(
 
         f.write(f"# Concept Index for run {run_name}\n\n")
 
-        f.write("Filters:\n")
-        f.write(f"include_collections: {include_collections}\n")
+        f.write("Filters:  \n")
+        f.write(f"include_collections: {include_collections}  \n")
         f.write(
-            f"include_collection_types: {include_collection_types}\n"
+            f"include_collection_types: {include_collection_types}  \n"
         )
         f.write(
-            f"include_study_labels: {include_study_labels}\n"
+            f"include_study_labels: {include_study_labels}  \n"
         )
         f.write(f"include_private: {str(include_private).lower()}\n\n")
 
