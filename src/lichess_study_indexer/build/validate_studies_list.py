@@ -1,19 +1,13 @@
 #!/usr/bin/env python3
 
 """
-Create and validate studies_list.json.
+Validate studies_list.json.
 
 Reads:
-    - owned_studies_list.json
-    - studies_list.json (if present)
+    - studies_list.json
 
-Writes:
-    - studies_list.json (if missing)
-
-This module manages the study list used by the indexing
-pipeline. When missing, studies_list.json is initialized from
-owned_studies_list.json. When present, it is validated for
-schema conformance, valid study IDs, and duplicate entries.
+The studies list is validated for schema conformance, valid study IDs,
+and duplicate entries.
 
 Validation failures are fatal.
 """
@@ -26,20 +20,13 @@ from lichess_study_indexer.infrastructure.workspace import (
 )
 
 from lichess_study_indexer.infrastructure.repositories import (
-    load_owned_studies_list,
     load_studies_list,
     studies_list_path,
-    owned_studies_list_path,
-    write_studies_list,
 )
 
 from lichess_study_indexer.config.schema_studies_list import (
     StudiesListSchema,
     validate_studies_list_entries,
-)
-
-from lichess_study_indexer.config.schema_study_records import (
-    StudyRecordsSchema,
 )
 
 from lichess_study_indexer.config.validation import (
