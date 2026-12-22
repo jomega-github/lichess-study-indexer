@@ -50,14 +50,6 @@ def generate_alias_variants(alias: str) -> set[str]:
     base = normalize_text(alias)
     variants.add(base)
 
-    if "vs" in base:
-        variants.add(base.replace("vs", "vs."))
-        variants.add(base.replace("vs", "versus"))
-
-    if "versus" in base:
-        variants.add(base.replace("versus", "vs"))
-        variants.add(base.replace("versus", "vs."))
-
     variants.add(base.replace(".", ""))
     variants.add(base.replace(",", ""))
     variants.add(base.replace(":", ""))
