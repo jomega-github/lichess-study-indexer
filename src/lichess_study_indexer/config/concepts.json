@@ -26,6 +26,7 @@
       "alias_hit_label": "Found",
       "definition": "The technique of turning a positional or material edge into a win, including transforming one type of advantage into another.",
       "aliases": [
+        "advantage conversion",
         "advantage converted",
         "advantages converted",
         "convert the advantage",
@@ -167,6 +168,7 @@
       "alias_hit_label": "Found",
       "definition": "A short list of promising moves that a player considers for deeper analysis before making a decision.",
       "aliases": [
+        "candidate move",
         "candidate moves",
         "candidate",
         "candidates"
@@ -205,6 +207,7 @@
       "alias_hit_label": "Found",
       "definition": "The placement of pieces toward the center to maximize their power.",
       "aliases": [
+        "centralization",
         "centralize",
         "centralized",
         "centralizes",
@@ -218,7 +221,6 @@
       "alias_hit_label": "Found",
       "definition": "A style emphasizing central occupation, development, and long-term structural principles.",
       "aliases": [
-        "Classical School",
         "classical approach",
         "classical center",
         "classical chess",
@@ -276,12 +278,13 @@
       "type": "normal",
       "group": "None",
       "alias_hit_label": "Found",
-      "definition": "Positional or dynamic factors—such as initiative, activity, structure, or long‑term pressure—that offset a material deficit and justify a sacrifice.",
+      "definition": "Positional or dynamic factors—such as initiative, activity, structure, or long-term pressure—that offset a material deficit and justify a sacrifice.",
       "aliases": [
         "compensate",
         "compensated",
         "compensates",
         "compensating",
+        "compensation",
         "compensation",
         "dynamic compensation",
         "positional compensation"
@@ -351,6 +354,7 @@
         "cuts off the black king",
         "cuts off the king",
         "cuts off the white king",
+        "cutting off the king",
         "king cut off"
       ]
     },
@@ -364,6 +368,7 @@
         "develop",
         "developed",
         "developing",
+        "development",
         "develops",
         "undevelop",
         "undeveloped",
@@ -381,7 +386,8 @@
         "dominate",
         "dominated",
         "dominates",
-        "dominating"
+        "dominating",
+        "domination"
       ]
     },
     {
@@ -437,6 +443,7 @@
         "improving move",
         "improving moves",
         "improving the worst piece",
+        "improving the worst-placed piece",
         "improving the"
       ]
     },
@@ -512,6 +519,7 @@
         "liquidated",
         "liquidates",
         "liquidating",
+        "liquidation",
         "now simplify",
         "purposefully simplifying",
         "simplify into",
@@ -530,7 +538,7 @@
       "type": "normal",
       "group": "None",
       "alias_hit_label": "Found",
-      "definition": "A winning rook‑and‑pawn endgame setup involving bridge building.",
+      "definition": "A winning rook-and-pawn endgame setup involving bridge building.",
       "aliases": [
         "lucena position"
       ]
@@ -540,7 +548,7 @@
       "type": "normal",
       "group": "None",
       "alias_hit_label": "Found",
-      "definition": "Slow piece improvement in closed or semi‑closed positions.",
+      "definition": "Slow piece improvement in closed or semi-closed positions.",
       "aliases": [
         "maneuver",
         "maneuvered",
@@ -565,8 +573,9 @@
       "type": "normal",
       "group": "Named Pawn Feature",
       "alias_hit_label": "Feature",
-      "definition": "A far‑advanced pawn that severely restricts enemy pieces.",
+      "definition": "A far-advanced pawn that severely restricts enemy pieces.",
       "aliases": [
+        "monster pawn",
         "monster"
       ]
     },
@@ -1531,7 +1540,7 @@
       "type": "normal",
       "group": "None",
       "alias_hit_label": "Found",
-      "definition": "A king‑and‑pawn endgame concept where kings face each other to control key squares.",
+      "definition": "A king-and-pawn endgame concept where kings face each other to control key squares.",
       "aliases": [
         "opposition",
         "take the opposition",
@@ -1688,7 +1697,7 @@
       "type": "normal",
       "group": "None",
       "alias_hit_label": "Found",
-      "definition": "A defensive rook‑and‑pawn endgame setup that holds a draw.",
+      "definition": "A defensive rook-and-pawn endgame setup that holds a draw.",
       "aliases": [
         "philidor position"
       ]
@@ -1723,9 +1732,10 @@
       "alias_hit_label": "Found",
       "definition": "How well pieces work together.",
       "aliases": [
-        "coordination",
         "coordinate the pieces",
-        "coordinated pieces"
+        "coordinated pieces",
+        "coordination",
+        "piece coordination"
       ]
     },
     {
@@ -1743,6 +1753,7 @@
         "exchanges",
         "exchanging",
         "not exchange",
+        "piece trade",
         "reasonable exchange",
         "the exchanges",
         "trade",
@@ -1756,7 +1767,7 @@
       "type": "normal",
       "group": "None",
       "alias_hit_label": "Found",
-      "definition": "The difference between long‑term goals and individual moves.",
+      "definition": "The difference between long-term goals and individual moves.",
       "aliases": [
         "plan",
         "plans",
@@ -1841,7 +1852,7 @@
       "type": "normal",
       "group": "None",
       "alias_hit_label": "Found",
-      "definition": "A non‑forcing move that improves the position or sets up tactics.",
+      "definition": "A non-forcing move that improves the position or sets up tactics.",
       "aliases": [
         "quiet move",
         "quiet moves"
@@ -1999,7 +2010,7 @@
       "type": "normal",
       "group": "None",
       "alias_hit_label": "Found",
-      "definition": "Foundational principles that guide long‑term planning.",
+      "definition": "Foundational principles that guide long-term planning.",
       "aliases": [
         "strategic base"
       ]
@@ -2021,7 +2032,7 @@
       "type": "normal",
       "group": "None",
       "alias_hit_label": "Found",
-      "definition": "The contrast between long‑term structural edges and short‑term activity, including initiative, pressure, and shifts in activity.",
+      "definition": "The contrast between long-term structural edges and short-term activity, including initiative, pressure, and shifts in activity.",
       "aliases": [
         "dynamic advantage",
         "initiative",
@@ -2031,6 +2042,7 @@
         "pressuring",
         "seize the initiative",
         "static advantage",
+        "static vs dynamic advantage",
         "transfer the initiative",
         "transfers the initiative"
       ]
@@ -2094,7 +2106,7 @@
       "type": "normal",
       "group": "None",
       "alias_hit_label": "Found",
-      "definition": "A technique to lose a tempo in king‑and‑pawn endgames.",
+      "definition": "A technique to lose a tempo in king-and-pawn endgames.",
       "aliases": [
         "triangulate",
         "triangulated",
@@ -2107,7 +2119,7 @@
       "type": "normal",
       "group": "None",
       "alias_hit_label": "Found",
-      "definition": "A defensive rook‑and‑pawn endgame setup that holds a draw.",
+      "definition": "A defensive rook-and-pawn endgame setup that holds a draw.",
       "aliases": [
         "vancura position",
         "vančura position"
