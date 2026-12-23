@@ -29,6 +29,7 @@ from lichess_study_indexer.infrastructure.repositories import (
 
 from lichess_study_indexer.domain.concept_utils import (
     generate_alias_variants,
+    normalize_text,
 )
 
 from lichess_study_indexer.config.schema_concepts import (
@@ -36,6 +37,7 @@ from lichess_study_indexer.config.schema_concepts import (
 )
 
 from lichess_study_indexer.config.validation import (
+    report_validation_error,
     validate_type,
     validate_string,
     validate_string_list,
@@ -83,6 +85,15 @@ def validate_key_contents(
             path,
         )
 
+        name = concept[ConceptsSchema.Struct.NAME]
+
+        if not normalize_text(name):
+            report_validation_error(
+                path,
+                f"concept name {name!r}",
+                "is empty after normalization.",
+            )
+
         # Validate type.
         validate_string(
             concept[ConceptsSchema.Struct.TYPE],
@@ -95,9 +106,11 @@ def validate_key_contents(
         ctype = concept[ConceptsSchema.Struct.TYPE]
         if ctype not in ConceptsSchema.Types.ALLOWED:
             allowed = ", ".join(sorted(ConceptsSchema.Types.ALLOWED))
-            raise ValueError(
-                f"In {path}, concept key '{ConceptsSchema.Struct.TYPE}' must be "
-                f"one of: {allowed}."
+            report_validation_error(
+                path,
+                f"concept '{concept[ConceptsSchema.Struct.NAME]}'",
+                f"key '{ConceptsSchema.Struct.TYPE}' must be "
+                f"one of: {allowed}.",
             )
 
         # Validate group.
@@ -133,14 +146,39 @@ def validate_key_contents(
             path,
         )
 
+        for alias in concept[ConceptsSchema.Struct.ALIASES]:
+            if not normalize_text(alias):
+                report_validation_error(
+                    path,
+                    f"concept name '{concept[ConceptsSchema.Struct.NAME]}'",
+                    f"has alias {alias!r} which is empty "
+                    "after normalization.",
+                )
 
 def validate_no_duplicate_concept_names(
         concept_names: list[str],
 ) -> list[str]:
     errors: list[str] = []
-    concept_set = set(concept_names)
-    if len(concept_names) != len(concept_set):
-        errors.append("Duplicate concept names detected.")
+    normalized_names: dict[str, str] = {}
+
+    for name in concept_names:
+        normalized = normalize_text(name)
+
+        if normalized in normalized_names:
+            previous_name = normalized_names[normalized]
+
+            if name == previous_name:
+                errors.append(
+                    f"Duplicate concept name '{name}'."
+                )
+            else:
+                errors.append(
+                    f"Concept names '{previous_name}' and '{name}' "
+                    f"conflict after normalization."
+                )
+        else:
+            normalized_names[normalized] = name
+
     return errors
 
 
@@ -167,6 +205,16 @@ def validate_concept_semantic_checks(
     for concept in concepts:
         name = concept[ConceptsSchema.Struct.NAME]
 
+        if (
+                concept[ConceptsSchema.Struct.TYPE] == ConceptsSchema.Types.GROUPED
+                and concept[ConceptsSchema.Struct.GROUP]
+                != ConceptsSchema.GroupSentinel.NONE
+                ):
+            errors.append(
+                f"Grouped concept '{name}' must have "
+                f"group '{ConceptsSchema.GroupSentinel.NONE}'."
+            )
+
         # Group validity
         group = concept[ConceptsSchema.Struct.GROUP]
         if (
@@ -179,6 +227,7 @@ def validate_concept_semantic_checks(
                 f"Must be '{ConceptsSchema.GroupSentinel.NONE}' "
                 f"or the name of a grouped concept."
             )
+
     return errors
 
 
@@ -195,48 +244,24 @@ def validate_alias_uniqueness(
     return errors
 
 
-def validate_no_grouped_concept_alias_conflict(
-        concept_names: list[str],
-        concepts: list[dict[str, Any]],
-) -> list[str]:
-    errors: list[str] = []
-    concept_set = set(concept_names)
-    for concept in concepts:
-        name = concept[ConceptsSchema.Struct.NAME]
-        ctype = concept[ConceptsSchema.Struct.TYPE]
-        aliases = concept[ConceptsSchema.Struct.ALIASES]
-
-        if ctype == ConceptsSchema.Types.GROUPED:
-            for alias in aliases:
-                if alias in concept_set:
-                    errors.append(
-                        f"Grouped concept '{name}' has alias "
-                        f"'{alias}' "
-                        f"which conflicts with a concept name."
-                    )
-    return errors
-
-
-def validate_no_case_insensitive_alias_conflict(
+def validate_no_concept_name_alias_conflict(
         concept_names: list[str],
         alias_map: dict[str, set[str]],
 ) -> list[str]:
     errors: list[str] = []
-    concept_set = set(concept_names)
-    alias_lower_map: dict[str, set[str]] = {}
-    for alias, concept_set_for_alias in alias_map.items():
-        alias_lower_map[alias.lower()] = concept_set_for_alias
 
-    for cname in concept_set:
-        cname_lower = cname.lower()
-        if cname_lower in alias_lower_map:
-            for target in alias_lower_map[cname_lower]:
+    for cname in concept_names:
+        normalized_name = normalize_text(cname)
+
+        if normalized_name in alias_map:
+            for target in alias_map[normalized_name]:
                 if target != cname:
                     errors.append(
-                        f"Concept '{cname}' appears "
-                        f"(case-insensitive) as an alias for "
-                        f"concept '{target}', violating alias uniqueness."
+                        f"Alias '{normalized_name}' for concept '{target}' "
+                        f"conflicts with concept name '{cname}' "
+                        "after normalization."
                     )
+
     return errors
 
 
@@ -259,14 +284,8 @@ def validate_across_concepts(
     # Alias uniqueness.
     errors.extend(validate_alias_uniqueness(alias_map))
 
-    # No grouped concept alias conflict.
-    errors.extend(validate_no_grouped_concept_alias_conflict(
-        concept_names,
-        concepts,
-    ))
-
     # No case-insensitive alias conflict.
-    errors.extend(validate_no_case_insensitive_alias_conflict(
+    errors.extend(validate_no_concept_name_alias_conflict(
         concept_names,
         alias_map,
     ))
