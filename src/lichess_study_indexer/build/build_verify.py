@@ -249,6 +249,14 @@ def verify_file(
     with new_file.open(encoding="utf-8", newline="") as file:
         new_lines = file.readlines()
 
+    MAX_DIFF_LINES = 10000
+
+    if max(len(old_lines), len(new_lines)) > MAX_DIFF_LINES:
+        print("Files too large for detailed diff.")
+        print(f"Old file: {len(old_lines)} lines")
+        print(f"New file: {len(new_lines)} lines")
+        raise SystemExit(1)
+
     differences = difflib.unified_diff(
         old_lines,
         new_lines,
@@ -256,8 +264,12 @@ def verify_file(
         tofile=str(new_file),
     )
 
+    print("Starting diff generation...", flush=True)
+
     for line in differences:
-        print(line, end="")
+        print(line.encode(
+            "ascii", errors="backslashreplace").decode("ascii"), end=""
+              )
 
     raise SystemExit(1)
 
