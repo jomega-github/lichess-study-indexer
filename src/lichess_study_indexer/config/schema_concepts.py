@@ -28,19 +28,29 @@ class ConceptsSchema:
         }
 
     Invariants:
-        - top-level key must exist.
-        - the keys in the concepts object are required.
-        - all string values must not contain leading or trailing whitespace.
-        - all string values must be non empty.
-        - the type value must be one of ConceptSchema.Types.ALLOWED.
-        - the group value must be the name of a grouped concept or
+        - The top-level key must exist.
+        - All required concept keys must exist.
+        - All values must have their required types.
+        - String values must be non-empty and must not contain
+          leading or trailing whitespace.
+        - Concept names and aliases must not become empty after
+          normalization.
+        - Concept names must be unique after normalization.
+        - Concept names must start with a capital letter.
+        - The type must be one of ConceptsSchema.Types.ALLOWED.
+        - The group must be ConceptsSchema.GroupSentinel.NONE or
+          the name of an existing grouped concept.
+        - Grouped concepts must have group set to
           ConceptsSchema.GroupSentinel.NONE.
-        - aliases must be a non empty list of strings.
-        - each alias can belong to only one concept.
-        - a concept name cannot appear (case-insensitive) as an alias.
-        - grouped concept aliases cannot be the same as another concept name.
-        - the sentinel value for group = "None".
-        - the canonical concept name must start with a capital letter.
+        - Nested groups are not supported.
+        - Aliases must be a non-empty list of strings.
+        - Alias variants must not map to different concepts.
+        - An alias may match its own concept name, exactly or
+          after normalization.
+        - An alias must not match another concept's name
+          after normalization.
+        - Multiple aliases within the same concept may
+          normalize to the same value.
     """
 
     # ------------------------------------------------------------
