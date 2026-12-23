@@ -11,7 +11,10 @@ authors = [
 ]
 readme = "README.md"
 requires-python = ">=3.9"
-dependencies = []
+dependencies = [
+    "requests",
+    "python-chess",
+]
 
 [tool.setuptools.package-data]
 lichess_study_indexer = [

@@ -5,6 +5,7 @@ Build the entire pipeline and optionally compare it to a baseline.
 """
 # pylint: disable=too-few-public-methods,missing-class-docstring
 
+import sys
 import filecmp
 import subprocess
 import difflib
@@ -377,7 +378,15 @@ def run_step(
             status_path.unlink()
             print(f"Removed previous status: {status_path}")
 
-    command = [step.command]
+    command = [
+        sys.executable,
+        "-m",
+        f"lichess_study_indexer.build.{step.command}",
+    ]
+
+    if run_name is not None:
+        command.extend(["--run", run_name])
+
 
     if run_name is not None:
         command.extend(["--run", run_name])
