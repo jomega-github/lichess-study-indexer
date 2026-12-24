@@ -1,24 +1,28 @@
 #!/usr/bin/env python3
 
 """
-Generate study_metrics.md.
+Generate the study metrics report for a selected run.
 
 Reads:
-    - study_info_concepts.json
+    - ir/study_info_concepts.json
+    - runs/<run_name>/studies_list_filtered.json
 
 Writes:
-    - study_metrics.md
+    - runs/<run_name>/metrics/study_metrics.md
 
-This module generates the internal study metrics report used
-to analyze coverage and composition of the study corpus.
+This module generates study metrics describing the composition
+of the studies selected for a run.
+
 Metrics include study counts, chapter counts, chapter-type
 distributions, annotation statistics, clone-study counts,
 and player-type game metrics.
 
-Results are reported for public and private studies
-separately and include both raw and deduplicated
-(mainline-hash-based) measurements where applicable.
+Results distinguish public and private studies and include
+both raw and deduplicated (mainline-hash-based) measurements
+where applicable.
 """
+
+import argparse
 
 from pathlib import Path
 
@@ -27,8 +31,10 @@ from lichess_study_indexer.infrastructure.workspace import (
 )
 
 from lichess_study_indexer.infrastructure.repositories import (
+    load_studies_list_filtered,
     load_study_info_concepts,
     study_metrics_path,
+    load_runs,
 )
 
 from lichess_study_indexer.domain.visibility import (
@@ -45,6 +51,10 @@ from lichess_study_indexer.domain.player_utils import (
 
 from lichess_study_indexer.config.schema_study_info_concepts import (
     StudyInfoConceptsSchema,
+)
+
+from lichess_study_indexer.config.schema_runs import (
+    RunsSchema,
 )
 
 
@@ -625,9 +635,39 @@ def write_markdown_report(metrics, output_path: Path):
         f.write("\n_End of report._\n")
 
 
+def get_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Generate the study metrics for a run."
+    )
+
+    parser.add_argument(
+        "--run",
+        required=True,
+        help="Name of the run.",
+    )
+
+    return parser.parse_args()
+
+
 def main():
+    args = get_args()
+    run_name = args.run
+
     try:
         check_cwd()
+
+        runs_root = load_runs()
+        runs = runs_root[RunsSchema.TopLevel.KEY]
+
+        run = None
+
+        for candidate_run in runs:
+            if candidate_run[RunsSchema.Struct.NAME] == run_name:
+                run = candidate_run
+                break
+
+        if run is None:
+            raise ValueError(f"Unknown run: {run_name}")
 
         root = load_study_info_concepts()
 
@@ -635,9 +675,20 @@ def main():
             StudyInfoConceptsSchema.TopLevel.KEY
         ]
 
-        metrics = compute_metrics(studies)
+        filtered_study_ids = set(
+            load_studies_list_filtered(run_name)
+        )
 
-        metrics_path = study_metrics_path()
+        filtered_studies = [
+            study
+            for study in studies
+            if study[StudyInfoConceptsSchema.Struct.ID]
+            in filtered_study_ids
+        ]
+
+        metrics = compute_metrics(filtered_studies)
+        metrics_path = study_metrics_path(run_name)
+
         write_markdown_report(
             metrics,
             metrics_path,
