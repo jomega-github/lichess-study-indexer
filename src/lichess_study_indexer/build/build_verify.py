@@ -41,6 +41,9 @@ from lichess_study_indexer.domain.study_utils import (
 )
 
 
+# Max lines for performing a diff.
+MAX_DIFF_LINES = 10000
+
 class Step:
     def __init__(
             self,
@@ -250,8 +253,6 @@ def verify_file(
     with new_file.open(encoding="utf-8", newline="") as file:
         new_lines = file.readlines()
 
-    MAX_DIFF_LINES = 10000
-
     if max(len(old_lines), len(new_lines)) > MAX_DIFF_LINES:
         print("Files too large for detailed diff.")
         print(f"Old file: {len(old_lines)} lines")
@@ -354,68 +355,12 @@ def load_concept_index_status(run_rootdir: Path) -> dict[str, str]:
     return status
 
 
-def run_step(
+def check_step_outputs(
         step: Step,
         verify_outputs: bool,
         rootdir: Path,
-        run_name: Optional[str] = None,
+        output_status: Optional[dict[str, str]],
 ) -> None:
-
-    print(f"Running {step.command}...")
-
-    status_filename = None
-
-    if step.command == "write_player_index":
-        status_filename = "player_index_status.json"
-
-    elif step.command == "write_concept_index":
-        status_filename = "concept_index_status.json"
-
-    if status_filename is not None:
-        status_path = rootdir / "ir" / status_filename
-
-        if status_path.is_file():
-            status_path.unlink()
-            print(f"Removed previous status: {status_path}")
-
-    command = [
-        sys.executable,
-        "-m",
-        f"lichess_study_indexer.build.{step.command}",
-    ]
-
-    if run_name is not None:
-        command.extend(["--run", run_name])
-
-
-    if run_name is not None:
-        command.extend(["--run", run_name])
-
-    try:
-        result = subprocess.run(
-            command,
-            check=False
-        )
-    except FileNotFoundError:
-        print()
-        print("COMMAND NOT FOUND")
-        print(f"Step: {step.command}")
-        raise SystemExit(1) from None
-
-    if result.returncode:
-        print()
-        print("PROGRAM FAILED")
-        print(f"Step: {step.command}")
-        raise SystemExit(result.returncode)
-
-    output_status = None
-
-    if step.command == "write_player_index":
-        output_status = load_player_index_status(rootdir)
-
-    elif step.command == "write_concept_index":
-        output_status = load_concept_index_status(rootdir)
-
     for output_file in step.outputs:
         new_file = rootdir / output_file
 
@@ -453,6 +398,72 @@ def run_step(
                 rootdir,
             )
 
+
+def run_step(
+        step: Step,
+        verify_outputs: bool,
+        rootdir: Path,
+        run_name: Optional[str] = None,
+) -> None:
+
+    print(f"Running {step.command}...")
+
+    status_filename = None
+
+    if step.command == "write_player_index":
+        status_filename = "player_index_status.json"
+
+    elif step.command == "write_concept_index":
+        status_filename = "concept_index_status.json"
+
+    if status_filename is not None:
+        status_path = rootdir / "ir" / status_filename
+
+        if status_path.is_file():
+            status_path.unlink()
+            print(f"Removed previous status: {status_path}")
+
+    command = [
+        sys.executable,
+        "-m",
+        f"lichess_study_indexer.build.{step.command}",
+    ]
+
+    if run_name is not None:
+        command.extend(["--run", run_name])
+
+    try:
+        result = subprocess.run(
+            command,
+            check=False
+        )
+    except FileNotFoundError:
+        print()
+        print("COMMAND NOT FOUND")
+        print(f"Step: {step.command}")
+        raise SystemExit(1) from None
+
+    if result.returncode:
+        print()
+        print("PROGRAM FAILED")
+        print(f"Step: {step.command}")
+        raise SystemExit(result.returncode)
+
+    output_status = None
+
+    if step.command == "write_player_index":
+        output_status = load_player_index_status(rootdir)
+
+    elif step.command == "write_concept_index":
+        output_status = load_concept_index_status(rootdir)
+
+    check_step_outputs(
+        step,
+        verify_outputs,
+        rootdir,
+        output_status,
+    )
+
     print("  OK")
 
 
@@ -478,6 +489,26 @@ def do_corpus_steps() -> None:
     else:
         print("Corpus steps: Completed without verification.")
     print()
+
+
+def remove_empty_run_outputs(
+        run_name: str,
+        run_rootdir: Path,
+) -> None:
+    stale_paths = [
+        studies_list_filtered_path(run_name),
+    ]
+
+    for step in RUN_STEPS:
+        for relative_path in step.outputs:
+            stale_paths.append(
+                run_rootdir / relative_path
+            )
+
+    for stale_path in stale_paths:
+        if stale_path.is_file():
+            stale_path.unlink()
+            print(f"Removed stale output: {stale_path}")
 
 
 def do_runs_steps() -> None:
@@ -513,20 +544,10 @@ def do_runs_steps() -> None:
                 "Skipping this run."
             )
 
-            stale_paths = [
-                studies_list_filtered_path(run_name),
-            ]
-
-            for step in RUN_STEPS:
-                for relative_path in step.outputs:
-                    stale_paths.append(
-                        run_rootdir / relative_path
-                    )
-
-            for stale_path in stale_paths:
-                if stale_path.is_file():
-                    stale_path.unlink()
-                    print(f"Removed stale output: {stale_path}")
+            remove_empty_run_outputs(
+                run_name,
+                run_rootdir,
+            )
 
             continue
 
