@@ -31,51 +31,67 @@ reference documents generated from those files.
 
 ## Requirements
 
-- Python 3.9 or later.
-- A shell capable of running Python commands (PowerShell, Command Prompt,etc.)
+- Python 3.9 or later, with pip installed.
+- A command-line interface capable of running Python commands.
+- A Lichess account and API token.
+
+MSYS2, Git, and a GitHub account are not required.
 
 ## Installation
 
-Clone the repository:
+Obtain the project from its public GitHub repository using your
+preferred method, such as downloading a ZIP archive or cloning
+the repository.
+
+From the extracted project root, install the package:
 
 ```bash
-git clone https://github.com/yourname/lichess-study-indexer.git
-cd lichess-study-indexer
+python -m pip install .
 ```
 
-Install the package:
-```bash
-pip install -e .
-```
+Installation into a virtual environment may be necessary depending
+on your Python distribution.
 
 ## Workspace Requirements
 
-The workspace directory must be created outside of the cloned
-`lichess-study-indexer` repository.
+The workspace directory must be created outside of the
+`lichess-study-indexer` source directory tree.
 
 Pipeline commands will refuse to run from within the package
 directory tree.
 
-Example:
-
-```text
-C:\Projects\
-├── lichess-study-indexer\
-└── workspace\
-```
-
 ## Quick Start
 
+Create a workspace in a location of your choice:
+
 ```bash
+mkdir workspace
 cd workspace
 initialize_workspace
 ```
 
-Edit `config/auth.json` and provide your Lichess username and API token.
+Edit `config/auth.json` and provide your Lichess username and
+API token. Keep this file private.
+
+Run the pipeline:
 
 ```bash
 build_verify
 ```
+
+The package supplies a default `runs.json` configuration if no
+workspace override is provided.
+
+## Generated Reports
+
+The pipeline writes reports and metrics to the workspace:
+
+- `output/` - Corpus-wide reports.
+- `metrics/` - Corpus-wide metrics.
+- `runs/<run>/output/` - Reports for a selected run.
+- `runs/<run>/metrics/` - Metrics for a selected run.
+
+Users may define their own runs by providing `config/runs.json`.
 
 ## Design Principles
 
