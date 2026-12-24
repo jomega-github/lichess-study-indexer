@@ -1,8 +1,4 @@
-DEFAULT_ALIAS_HIT_LABEL  # unused variable (config/schema_concepts.py:65)
-ALIAS_ITEM_TYPE  # unused variable (config/schema_concepts.py:91)
 OpeningEpdMapSchema  # unused class (config/schema_openings_epd_map.py:10)
-EPD_TYPE  # unused variable (config/schema_openings_epd_map.py:26)
-OPENING_NAME_TYPE  # unused variable (config/schema_openings_epd_map.py:27)
 PGN_TAG_ITEM_TYPE  # unused variable (config/schema_pgn_blocks.py:103)
 AMATEUR_ITEM_TYPE  # unused variable (config/schema_player_identity.py:103)
 IGNORE_ITEM_TYPE  # unused variable (config/schema_player_identity.py:104)
