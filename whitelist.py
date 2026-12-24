@@ -1,7 +1,4 @@
 OpeningEpdMapSchema  # unused class (config/schema_openings_epd_map.py:10)
-PGN_TAG_ITEM_TYPE  # unused variable (config/schema_pgn_blocks.py:103)
-AMATEUR_ITEM_TYPE  # unused variable (config/schema_player_identity.py:103)
-IGNORE_ITEM_TYPE  # unused variable (config/schema_player_identity.py:104)
 validate_list_type  # unused function (config/validation.py:74)
 validate_non_empty_list  # unused function (config/validation.py:117)
 HTTP_HEADER_CONTENT_TYPE  # unused variable (infrastructure/constants.py:52)
