@@ -137,7 +137,7 @@ def validate_types(names: dict[str, Any], path: Path) -> None:
 
         validate_string(
             v,
-            f"in key '{PlayerIdentitySchema.Struct.VARIANTS}' "            
+            f"in key '{PlayerIdentitySchema.Struct.VARIANTS}' "
             f"key '{k}' value "
             f"'{v}'",
             path,
