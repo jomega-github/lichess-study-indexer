@@ -261,8 +261,8 @@ def concept_metrics_path(run_name: str) -> Path:
     return run_path(run_name) / USER_METRICS_DIRNAME / CONCEPT_METRICS_FILENAME
 
 
-def study_metrics_path() -> Path:
-    return metrics_path(STUDY_METRICS_FILENAME)
+def study_metrics_path(run_name:str) -> Path:
+    return run_path(run_name) / USER_METRICS_DIRNAME / STUDY_METRICS_FILENAME
 
 
 def lichess_openings_tsv_path() -> Path:
