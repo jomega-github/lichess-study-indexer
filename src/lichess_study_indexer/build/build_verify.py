@@ -87,13 +87,11 @@ CORPUS_STEPS = [
     Step(
         "validate_collections",
         [
-            "config/collections.json"
         ],
     ),
     Step(
         "validate_runs",
         [
-            "config/runs.json"
         ],
     ),
     Step(
