@@ -81,7 +81,6 @@ CORPUS_STEPS = [
     Step(
         "initialize_collections_file",
         [
-            "config/collections.json"
         ],
     ),
     Step(
