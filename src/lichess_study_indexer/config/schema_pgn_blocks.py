@@ -66,7 +66,7 @@ class PgnBlocksSchema:
     # Struct
     # ------------------------------------------------------------
     class Struct:
-        PGN_TAGS = "pgn_tags"           # a list of raw pgn tags.
+        PGN_TAGS = "pgn_tags"           # a list of raw pgn tags. list[str]
         COMMENT = "comment"             # all the *user* comments combined.
         HAS_MOVES = "has_moves"         # true if the chapter has moves.
         IS_ANNOTATED_CHAPTER = "is_annotated_chapter" # true if the chapter is
@@ -98,6 +98,3 @@ class PgnBlocksSchema:
             MAINLINE_NORMALIZED: str,
             MAINLINE_HASH: (str, type(None)),
         }
-
-        # Per-item type for pgn_tags
-        PGN_TAG_ITEM_TYPE = str
