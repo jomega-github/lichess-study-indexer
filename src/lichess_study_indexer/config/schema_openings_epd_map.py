@@ -22,6 +22,3 @@ class OpeningEpdMapSchema:
         - Every key must be unique.
         - Every value must be a non-empty string.
     """
-
-    EPD_TYPE = str
-    OPENING_NAME_TYPE = str
