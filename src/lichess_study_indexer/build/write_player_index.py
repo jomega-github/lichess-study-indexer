@@ -621,6 +621,67 @@ def write_player_index_status(
     print(f"Wrote {status_path}")
 
 
+def get_selected_collection_memberships(run):
+    collections_root = load_collections()
+    collections = collections_root[
+        CollectionsSchema.TopLevel.COLLECTIONS
+    ]
+
+    collections_by_name = {
+        collection[
+            CollectionsSchema.CollectionStruct.COLLECTION_NAME
+        ]: collection
+        for collection in collections
+    }
+
+    include_collections = run[
+        RunsSchema.Struct.INCLUDE_COLLECTIONS
+    ]
+    include_collection_types = run[
+        RunsSchema.Struct.INCLUDE_COLLECTION_TYPES
+    ]
+
+    # Select collections in run order.
+    if include_collections:
+        selected_collections = [
+            collections_by_name[collection_name]
+            for collection_name in include_collections
+        ]
+    else:
+        selected_collections = collections
+
+    # Apply the optional collection-type filter.
+    if include_collection_types:
+        selected_collections = [
+            collection
+            for collection in selected_collections
+            if collection[
+                CollectionsSchema.CollectionStruct.TYPE
+            ] in include_collection_types
+        ]
+
+    # Build study-to-collection membership mapping.
+    collections_by_study_id = {}
+
+    for collection in selected_collections:
+        collection_name = collection[
+            CollectionsSchema.CollectionStruct.COLLECTION_NAME
+        ]
+        study_ids = collection[
+            CollectionsSchema.CollectionStruct.STUDY_IDS
+        ]
+
+        for study_id in study_ids:
+            if study_id not in collections_by_study_id:
+                collections_by_study_id[study_id] = []
+
+            collections_by_study_id[study_id].append(
+                collection_name
+            )
+
+    return collections_by_study_id, len(selected_collections)
+
+
 # pylint: disable=too-many-locals
 def main():
     try:
@@ -645,64 +706,9 @@ def main():
         if run is None:
             raise ValueError(f"Unknown run: {run_name}")
 
-        collections_root = load_collections()
-        collections = collections_root[
-            CollectionsSchema.TopLevel.COLLECTIONS
-        ]
-
-        collections_by_name = {
-            collection[
-                CollectionsSchema.CollectionStruct.COLLECTION_NAME
-            ]: collection
-            for collection in collections
-        }
-
-
-        include_collections = run[
-            RunsSchema.Struct.INCLUDE_COLLECTIONS
-        ]
-        include_collection_types = run[
-            RunsSchema.Struct.INCLUDE_COLLECTION_TYPES
-        ]
-
-        # Select collections in run order.
-        if include_collections:
-            selected_collections = [
-                collections_by_name[collection_name]
-                for collection_name in include_collections
-            ]
-        else:
-            selected_collections = collections
-
-        # Apply the optional collection-type filter.
-        if include_collection_types:
-            selected_collections = [
-                collection
-                for collection in selected_collections
-                if collection[
-                    CollectionsSchema.CollectionStruct.TYPE
-                ] in include_collection_types
-            ]
-
-        # Build study-to-collection membership mapping.
-        collections_by_study_id = {}
-
-        for collection in selected_collections:
-            collection_name = collection[
-                CollectionsSchema.CollectionStruct.COLLECTION_NAME
-            ]
-
-            study_ids = collection[
-                CollectionsSchema.CollectionStruct.STUDY_IDS
-            ]
-
-            for study_id in study_ids:
-                if study_id not in collections_by_study_id:
-                    collections_by_study_id[study_id] = []
-
-                collections_by_study_id[study_id].append(
-                    collection_name
-                )
+        collections_by_study_id, selected_collection_count = (
+            get_selected_collection_memberships(run)
+        )
 
         # Load ignore list.
         identity_root = load_player_identity()
@@ -775,7 +781,7 @@ def main():
                 run,
                 studies_by_id,
                 collections_by_study_id,
-                len(selected_collections),
+                selected_collection_count,
             )
             print(f"Wrote {player_index_file}")
         elif player_index_file.is_file():
@@ -791,7 +797,7 @@ def main():
                 run,
                 studies_by_id,
                 collections_by_study_id,
-                len(selected_collections),
+                selected_collection_count,
             )
             print(f"Wrote {opening_index_file}")
         elif opening_index_file.is_file():
