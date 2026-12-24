@@ -67,12 +67,13 @@ class ConceptsSchema:
         NAME = "name"                  # canonical concept name
         TYPE = "type"                  # "normal" or "grouped"
         GROUP = "group"                # "None" or grouped concept name
-        ALIAS_HIT_LABEL = "alias_hit_label"  # label used in output
-        DEFINITION = "definition"      # concept definition
-        ALIASES = "aliases"            # alias variants
+        # ALIAS_HIT_LABEL is a label used in output. "Found"
+        # is recommended unless the concept is of type "grouped", when
+        # some other value might be appropriate.
+        ALIAS_HIT_LABEL = "alias_hit_label"
 
-        # Default alias hit label
-        DEFAULT_ALIAS_HIT_LABEL = "Found"
+        DEFINITION = "definition"      # concept definition
+        ALIASES = "aliases"            # alias variants. list[str]
 
         # Required keys
         REQUIRED_KEYS = {
@@ -96,9 +97,6 @@ class ConceptsSchema:
             DEFINITION: str,
             ALIASES: list,
         }
-
-        # Per-item type for aliases
-        ALIAS_ITEM_TYPE = str
 
     # ------------------------------------------------------------
     # Allowed concept types
