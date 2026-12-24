@@ -100,5 +100,3 @@ class PlayerIdentitySchema:
         CANONICAL_VALUE_TYPE = str
         VARIANT_KEY_TYPE = str
         VARIANT_VALUE_TYPE = str
-        AMATEUR_ITEM_TYPE = str
-        IGNORE_ITEM_TYPE = str
