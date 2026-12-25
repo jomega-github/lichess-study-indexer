@@ -376,14 +376,11 @@ would be
 
 You can see the generated files for this run here [ChessMastervsChessAmateur](https://github.com/jomega-github/Lichess-Study/tree/master/reference/jomega/runs/ChessMastervsChessAmateur).
 
-There is a corpus output `glossary.md` that is a glossary for all the
-concepts. See [glossary.md](https://github.com/jomega-github/Lichess-Study/blob/master/reference/jomega/output/glossary.md).
-
-
 ## 12. Further reference
 
 - [Project README](https://github.com/jomega-github/lichess-study-indexer)
 - [Configuration source directory](https://github.com/jomega-github/lichess-study-indexer/tree/main/src/lichess_study_indexer/config)
+- [Corpus concept glossary](https://github.com/jomega-github/Lichess-Study/blob/master/reference/jomega/output/glossary.md)
 - Pipeline entry point: `src/lichess_study_indexer/build/build_verify.py`
 - Validators: `src/lichess_study_indexer/build/validate_*.py`
 - Report generators: `src/lichess_study_indexer/build/write_*.py`
