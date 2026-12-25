@@ -141,7 +141,7 @@ CORPUS_STEPS = [
             "ir/study_info_baby.json",
             "input/all_studies.pgn"
         ],
-        enabled = False,
+        enabled = True,
     ),
     Step(
         "create_pgn_blocks",
