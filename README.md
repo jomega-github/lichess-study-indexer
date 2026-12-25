@@ -93,6 +93,9 @@ The pipeline writes reports and metrics to the workspace:
 
 Users may define their own runs by providing `config/runs.json`.
 
+For details on how you can customize the configuration see the
+[References Project Configuration Guide](https://github.com/jomega-github/lichess-study-indexer/blob/main/docs/configuration.md).
+
 ## Design Principles
 
 The project is built around several core principles:
