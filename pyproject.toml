@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lichess-study-indexer"
-version = "1.1.1"
+version = "1.1.2"
 description = "Tools for indexing, validating, and processing Lichess studies."
 authors = [
     { name = "Joe", email = "jomegaemail-github@yahoo.com" }
@@ -18,7 +18,7 @@ dependencies = [
 
 [tool.setuptools.package-data]
 lichess_study_indexer = [
-    "config_templates/*.json",
+    "config/*.json",
 ]
 
 [tool.pylint.messages_control]
