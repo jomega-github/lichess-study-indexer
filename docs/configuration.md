@@ -4,10 +4,6 @@ This guide introduces the configuration and workspace model for
 `lichess-study-indexer`. For installation instructions, see the
 project's `README.md`.
 
-> This is a first draft. Check exact JSON field names, required keys,
-and validation rules against the corresponding schema modules before
-publishing examples as authoritative.
-
 ## 1. Introduction
 
 `lichess-study-indexer` retrieves Lichess studies, processes their
