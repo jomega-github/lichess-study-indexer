@@ -24,15 +24,34 @@ import json
 from typing import Any
 
 
+def reject_duplicate_json_keys(pairs: list[tuple[str, Any]]) -> dict:
+    result = {}
+
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"Duplicate JSON key: '{key}'")
+        result[key] = value
+
+    return result
+
+
 def read_json(path: Path) -> Any:
     try:
         with path.open("r", encoding="utf-8") as f:
-            return json.load(f)
+            return json.load(
+                f,
+                object_pairs_hook=reject_duplicate_json_keys,
+            )
     except json.JSONDecodeError as e:
         raise RuntimeError(
             f"Malformed JSON in workspace file: {path}\n"
             f"Line {e.lineno}, column {e.colno}\n"
             "Fix the file and rerun the appropriate validator."
+        ) from e
+    except ValueError as e:
+        raise RuntimeError(
+            f"Invalid JSON in workspace file: {path}\n"
+            f"{e}"
         ) from e
 
 
