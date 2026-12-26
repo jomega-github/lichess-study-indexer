@@ -25,6 +25,7 @@ from pathlib import Path
 from typing import Any
 
 from lichess_study_indexer.infrastructure.serialization import (
+    reject_duplicate_json_keys,
     read_json,
     write_json,
     read_ndjson,
@@ -94,12 +95,20 @@ def load_json(path: Path) -> Any:
         )
     try:
         with path.open("r", encoding="utf-8") as f:
-            return json.load(f)
+            return json.load(
+                f,
+                object_pairs_hook=reject_duplicate_json_keys,
+            )
     except json.JSONDecodeError as e:
         raise RuntimeError(
             f"Malformed JSON in {path}\n"
             f"Line {e.lineno}, column {e.colno}\n"
             "Run the appropriate validator after you fix this file."
+        ) from e
+    except ValueError as e:
+        raise RuntimeError(
+            f"Invalid JSON in {path}\n"
+            f"{e}"
         ) from e
 
 
