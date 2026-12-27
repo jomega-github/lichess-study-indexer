@@ -97,7 +97,12 @@ def validate_levels(levels: dict[str, Any], path: Path) -> None:
 
 def validate_invariants(indentation: dict[str, Any], path: Path) -> None:
     indent_char = indentation[IndentationSchema.Struct.INDENT_CHAR]
-    if len(indent_char) != 1 or ord(indent_char) > ASCII_MAX:
+    if (
+            len(indent_char) != 1
+            or not indent_char.isprintable()
+            or ord(indent_char) > ASCII_MAX
+    ):
+
         raise ValueError(f"In {path}, indent_char must be a single ASCII character.")
 
     indent_space_after = indentation[IndentationSchema.Struct.INDENT_SPACE_AFTER]
