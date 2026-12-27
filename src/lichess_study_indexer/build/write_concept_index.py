@@ -243,8 +243,8 @@ def write_index(
     include_collection_types = run[
         RunsSchema.Struct.INCLUDE_COLLECTION_TYPES
     ]
-    include_study_labels = run[
-        RunsSchema.Struct.INCLUDE_STUDY_LABELS
+    include_study_types = run[
+        RunsSchema.Struct.INCLUDE_STUDY_TYPES
     ]
     include_private = run[
         RunsSchema.Struct.INCLUDE_PRIVATE
@@ -299,7 +299,7 @@ def write_index(
             f"include_collection_types: {include_collection_types}  \n"
         )
         f.write(
-            f"include_study_labels: {include_study_labels}  \n"
+            f"include_study_types: {include_study_types}  \n"
         )
         f.write(f"include_private: {str(include_private).lower()}\n\n")
 
@@ -351,7 +351,7 @@ def write_index(
                 if visibility == Visibility.PRIVATE:
                     study_heading += "[PRIVATE]"
 
-                if len(include_study_labels) > 1:
+                if len(include_study_types) > 1:
                     study_type = study[
                         StudyInfoConceptsSchema.Struct.STUDY_TYPE
                     ]
