@@ -126,12 +126,6 @@
         "wip_markers": [
             "WIP"
         ],
-        "clone_prefix": "CLONE:",
-        "study_type_labels": {
-            "book": "book",
-            "opening": "opening",
-            "instructional": "instructional",
-            "other": "other"
-        }
+        "clone_prefix": "CLONE:"
     }
 }
