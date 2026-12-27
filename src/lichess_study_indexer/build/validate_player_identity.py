@@ -153,6 +153,7 @@ def validate_types(names: dict[str, Any], path: Path) -> None:
         amateurs,
         "amateurs",
         path,
+        allow_empty=True,
     )
 
     # ignore: list[str]
@@ -160,6 +161,7 @@ def validate_types(names: dict[str, Any], path: Path) -> None:
         ignore,
         "ignore",
         path,
+        allow_empty=True,
     )
 
 
