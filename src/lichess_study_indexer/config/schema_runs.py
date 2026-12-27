@@ -4,7 +4,7 @@ Schema for runs.json.
 Purpose:
     Define the list of runs including their names, whether they are
     enabled, whether to include private studies, and lists of filters
-    including study_lables, collection_types, and collections.
+    including study_types, collection_types, and collections.
 """
 # pylint: disable=too-few-public-methods,missing-class-docstring
 
@@ -28,7 +28,7 @@ class RunsSchema:
                     "name": "public",
                     "enabled": true
                     "include_private": false
-                    "include_study_labels": [],
+                    "include_study_types": [],
                     "include_collection_types": [],
                     "include_collections": []
                 },
@@ -36,7 +36,7 @@ class RunsSchema:
                     "name": "all",
                     "enabled": true
                     "include_private": true
-                    "include_study_labels": [],
+                    "include_study_types": [],
                     "include_collection_types": [],
                     "include_collections": []
                 },
@@ -44,7 +44,7 @@ class RunsSchema:
                     "name": "endgames",
                     "enabled": true
                     "include_private": false,
-                    "include_study_labels": [],
+                    "include_study_types": [],
                     "include_collection_types": [],
                     "include_collections": [
                         "Endgames"
@@ -66,8 +66,8 @@ class RunsSchema:
           Also the followning names are forbidden whether upper or lower case:
           CON, PRN, AUX, NUL, COM1, COM2, ... COM9, LPT1, LPT2, ..., LPT9
         - run names must be unique.
-        - Any study label specified must be one of those from
-          the schema_study_classification.py class Labels.
+        - Any study type specified must be one of those from
+          the schema_study_classification.py class StudyTypes.
         - Any collection type specified must be one of those from
           the list of collection types defined in collections.json.
         - Any collection specified must be one of those from
@@ -92,10 +92,10 @@ class RunsSchema:
         # Process both PUBLIC and PRIVATE studies, if true, otherwise only
         # process PUBLIC.
         INCLUDE_PRIVATE = "include_private"
-        # List of system-defined study types labels.
-        # See schema_study_classification.py class Labels.
+        # List of system-defined study types.
+        # See schema_study_classification.py class StudyTypes.
         # Empty list means all study types.
-        INCLUDE_STUDY_LABELS = "include_study_labels"
+        INCLUDE_STUDY_TYPES = "include_study_types"
         # List of collection type names defined in collections.json.
         # Empty list means all collection types.
         INCLUDE_COLLECTION_TYPES = "include_collection_types"
@@ -108,7 +108,7 @@ class RunsSchema:
             NAME,
             ENABLED,
             INCLUDE_PRIVATE,
-            INCLUDE_STUDY_LABELS,
+            INCLUDE_STUDY_TYPES,
             INCLUDE_COLLECTION_TYPES,
             INCLUDE_COLLECTIONS,
         }
@@ -121,7 +121,7 @@ class RunsSchema:
             NAME: str,
             ENABLED: bool,
             INCLUDE_PRIVATE: bool,
-            INCLUDE_STUDY_LABELS: list,
+            INCLUDE_STUDY_TYPES: list,
             INCLUDE_COLLECTION_TYPES: list,
             INCLUDE_COLLECTIONS: list,
         }
@@ -139,7 +139,7 @@ class RunsSchema:
 # pylint: disable=too-many-arguments,too-many-positional-arguments
 def validate_runs_entry(
         run: dict[str, Any],
-        study_labels: list[str],
+        study_types: list[str],
         collection_types: list[str],
         collection_names: list[str],
         description: str,
@@ -166,12 +166,12 @@ def validate_runs_entry(
             ),
         )
 
-    for label in run[RunsSchema.Struct.INCLUDE_STUDY_LABELS]:
-        if label not in study_labels:
+    for study_type in run[RunsSchema.Struct.INCLUDE_STUDY_TYPES]:
+        if study_type not in study_types:
             report_validation_error(
                 path,
-                f"{description}.{RunsSchema.Struct.INCLUDE_STUDY_LABELS}",
-                f"Unknown study label '{label}'.",
+                f"{description}.{RunsSchema.Struct.INCLUDE_STUDY_TYPES}",
+                f"Unknown study type '{study_type}'.",
             )
 
     for collection_type in run[
@@ -196,7 +196,7 @@ def validate_runs_entry(
 # pylint: disable=too-many-arguments,too-many-positional-arguments
 def validate_runs_entries(
         runs: list[dict[str, Any]],
-        study_labels: list[str],
+        study_types: list[str],
         collection_types: list[str],
         collection_names: list[str],
         description: str,
@@ -205,7 +205,7 @@ def validate_runs_entries(
     for index, run in enumerate(runs):
         validate_runs_entry(
             run,
-            study_labels,
+            study_types,
             collection_types,
             collection_names,
             f"{description}[{index}]",
