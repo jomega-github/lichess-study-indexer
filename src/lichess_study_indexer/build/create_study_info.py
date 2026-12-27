@@ -139,7 +139,6 @@ def determine_study_type(
     book_titles = (
         study_classification[StudyClassificationSchema.TopLevel.BOOK_TITLES]
     )
-    study_rules = study_classification[StudyClassificationSchema.TopLevel.STUDY_RULES]
 
     if is_book_study(normalized_name, book_titles):
         return StudyClassificationSchema.StudyTypes.BOOK
