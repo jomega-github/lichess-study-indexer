@@ -7,15 +7,15 @@ Reads:
     - study_classification.json
 
 This module validates the configuration that controls study
-classification throughout the indexing pipeline. Validation
-includes schema structure, classification rules, naming
-conventions, study type labels, and classification patterns
-used to identify book, instructional, opening, and other
-study types.
+classification throughout the indexing pipeline. Validation includes
+schema structure, classification rules, naming conventions, and
+classification patterns used to identify book, instructional, opening,
+and other study types.
 
 Validation failures are fatal.
 """
 
+import re
 from pathlib import Path
 from typing import Any
 
@@ -86,6 +86,15 @@ def validate_structure(
         StudyClassificationSchema.TopLevel.OPENING_REGEXES,
         path,
     )
+
+    for pattern in root[
+            StudyClassificationSchema.TopLevel.OPENING_REGEXES]:
+        try:
+            re.compile(pattern)
+        except re.error as exc:
+            raise ValueError(
+                f"In {path}, invalid opening regex '{pattern}': {exc}"
+            ) from exc
 
     rules = root[
         StudyClassificationSchema.TopLevel.STUDY_RULES
