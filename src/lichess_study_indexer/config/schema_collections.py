@@ -38,7 +38,8 @@ class CollectionsSchema:
         }
 
     Invariants:
-        - collections are groups of studies from the corpus.
+        - collections are ordered groups of study IDs.
+        - studies need not be owned by the user.
         - both top-level keys must exist.
         - all required string values must not contain leading
           or trailing whitespace, nor be empty.
@@ -52,6 +53,9 @@ class CollectionsSchema:
             - "collection_name", "type", and "study_ids" are required.
             - "type" must be one of the collection types.
             - "comment" is optional.
+            - "comment" may be null, but if it is a string,
+              it must be nonempty and have no leading or
+              trailing whitespace.
             - there must be at least one study_id.
             - study_ids must not have duplicates in a collection.
         - it is permitted to have a study id in multiple collections.
