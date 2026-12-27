@@ -126,6 +126,6 @@
         "wip_markers": [
             "WIP"
         ],
-        "clone_prefix": "CLONE:"
+        "clone_prefix": "CLONE"
     }
 }
