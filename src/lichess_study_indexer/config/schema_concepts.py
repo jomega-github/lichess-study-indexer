@@ -33,13 +33,14 @@ class ConceptsSchema:
         - All values must have their required types.
         - String values must be non-empty and must not contain
           leading or trailing whitespace.
+        - There must be at least one concept.
         - Concept names and aliases must not become empty after
           normalization.
         - Concept names must be unique after normalization.
         - Concept names must start with a capital letter.
         - The type must be one of ConceptsSchema.Types.ALLOWED.
         - The group must be ConceptsSchema.GroupSentinel.NONE or
-          the name of an existing grouped concept.
+          exactly match the name of an existing grouped concept.
         - Grouped concepts must have group set to
           ConceptsSchema.GroupSentinel.NONE.
         - Nested groups are not supported.
