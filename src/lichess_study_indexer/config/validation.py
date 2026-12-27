@@ -185,7 +185,7 @@ def validate_keys(
 def validate_study_id(
         study_id: str,
         description: str,
-        path: str,
+        path: Path,
 ) -> None:
     validate_type(study_id, str, description, path)
 
