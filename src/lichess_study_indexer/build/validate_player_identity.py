@@ -69,6 +69,11 @@ def validate_types(names: dict[str, Any], path: Path) -> None:
     amateurs = names[PlayerIdentitySchema.Struct.AMATEURS]
     ignore = names[PlayerIdentitySchema.Struct.IGNORE]
 
+    if not canonical:
+        raise ValueError(
+            f"In {path}, canonical_full must not be empty."
+        )
+
     # canonical_full: dict[str,str]
     for k, v in canonical.items():
         if not isinstance(
@@ -161,7 +166,7 @@ def validate_types(names: dict[str, Any], path: Path) -> None:
 def validate_no_middle_initial_without_period(
         canonical_keys: set[str],
 ) -> list[str]:
-    warnings: list[str] = []
+    errors: list[str] = []
     for key in canonical_keys:
         parts = key.split(",", 1)
         if len(parts) == 2:
@@ -170,11 +175,11 @@ def validate_no_middle_initial_without_period(
             if len(tokens) >= 2:
                 middle = tokens[1]
                 if len(middle) == 1 and middle.isalpha():
-                    warnings.append(
+                    errors.append(
                         f"Canonical name '{key}' has middle initial "
                         "without period."
                     )
-    return warnings
+    return errors
 
 
 def validate_variant_target_is_canonical(
@@ -195,15 +200,15 @@ def validate_no_ambiguous_surname_mappings(
         variant_name: str,
         surname_map: dict[str, list[str]],
 ) -> list[str]:
-    warnings: list[str] = []
+    errors: list[str] = []
     variant_surname = variant_name.strip()
     if variant_surname in surname_map and len(surname_map[variant_surname]) > 1:
-        warnings.append(
+        errors.append(
             f"Variant '{variant_name}' maps bare surname '{variant_surname}' "
             f"but multiple canonical players share that surname: "
             f"{surname_map[variant_surname]}"
         )
-    return warnings
+    return errors
 
 
 def validate_identity_invariants(
@@ -215,7 +220,6 @@ def validate_identity_invariants(
     canonical_keys = set(canonical.keys())
 
     errors: list[str] = []
-    warnings: list[str] = []
 
     # surname -> list of canonical keys
     surname_map: dict[str, list[str]] = {}
@@ -224,7 +228,7 @@ def validate_identity_invariants(
         surname_map.setdefault(surname, []).append(key)
 
     # No middle initial without period.
-    warnings.extend(validate_no_middle_initial_without_period(canonical_keys))
+    errors.extend(validate_no_middle_initial_without_period(canonical_keys))
 
     # Variant target checks.
     for variant_name, canonical_target in variants.items():
@@ -235,17 +239,17 @@ def validate_identity_invariants(
         ))
 
         # Skip bare surname variant.
-        if "," in variant_name:
+        if variant_name not in surname_map:
             continue
 
         # Validate that there are no bare surname mappings if
         # multiple canonical players share that surname.
-        warnings.extend(validate_no_ambiguous_surname_mappings(
+        errors.extend(validate_no_ambiguous_surname_mappings(
             variant_name,
             surname_map,
         ))
 
-    return errors + warnings
+    return errors
 
 
 def main() -> None:
