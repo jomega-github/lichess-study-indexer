@@ -91,14 +91,16 @@ def validate_invariants(
     for run in runs:
         run_name = run[RunsSchema.Struct.NAME]
 
-        if run_name in seen:
+        normalized_run_name = run_name.casefold()
+
+        if normalized_run_name in seen:
             report_validation_error(
                 path,
                 RunsSchema.TopLevel.KEY,
                 f"Duplicate run name '{run_name}'.",
             )
 
-        seen.add(run_name)
+        seen.add(normalized_run_name)
 
     validate_runs_entries(
         runs,
