@@ -46,6 +46,7 @@ class CollectionsSchema:
         - there must be at least one collection type.
         - for each collection type:
             - "type" is required.
+        - there must be at least one collection.
         - collection names must be unique.
         - for each collection:
             - "collection_name", "type", and "study_ids" are required.
