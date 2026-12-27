@@ -116,51 +116,6 @@ def validate_structure(
         path,
     )
 
-    labels = rules[
-        StudyClassificationSchema.Rules.STUDY_TYPE_LABELS
-    ]
-
-    validate_keys(
-        labels,
-        StudyClassificationSchema.Labels.REQUIRED_KEYS,
-        StudyClassificationSchema.Labels.OPTIONAL_KEYS,
-        StudyClassificationSchema.Labels.KEY_TYPES,
-        StudyClassificationSchema.Rules.STUDY_TYPE_LABELS,
-        path,
-    )
-
-    validate_string(
-        labels[
-            StudyClassificationSchema.Labels.BOOK
-        ],
-        "book study type label",
-        path,
-    )
-
-    validate_string(
-        labels[
-            StudyClassificationSchema.Labels.OPENING
-        ],
-        "opening study type label",
-        path,
-    )
-
-    validate_string(
-        labels[
-            StudyClassificationSchema.Labels.INSTRUCTIONAL
-        ],
-        "instructional study type label",
-        path,
-    )
-
-    validate_string(
-        labels[
-            StudyClassificationSchema.Labels.OTHER
-        ],
-        "other study type label",
-        path,
-    )
-
 
 def main() -> None:
     try:
