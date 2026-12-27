@@ -447,8 +447,8 @@ def write_player_index(
             f"{run[RunsSchema.Struct.INCLUDE_COLLECTION_TYPES]}  \n"
         )
         f.write(
-            f"include_study_labels: "
-            f"{run[RunsSchema.Struct.INCLUDE_STUDY_LABELS]}  \n"
+            f"include_study_types: "
+            f"{run[RunsSchema.Struct.INCLUDE_STUDY_TYPES]}  \n"
         )
         f.write(
             f"include_private: "
@@ -476,11 +476,11 @@ def write_player_index(
             if visibility == Visibility.PRIVATE:
                 study_heading += "[PRIVATE]"
 
-            include_study_labels = run[
-                RunsSchema.Struct.INCLUDE_STUDY_LABELS
+            include_study_types = run[
+                RunsSchema.Struct.INCLUDE_STUDY_TYPES
             ]
 
-            if len(include_study_labels) > 1:
+            if len(include_study_types) > 1:
                 study_type = study[
                     StudyInfoConceptsSchema.Struct.STUDY_TYPE
                 ]
@@ -520,8 +520,8 @@ def write_opening_index(
             f"{run[RunsSchema.Struct.INCLUDE_COLLECTION_TYPES]}  \n"
         )
         f.write(
-            f"include_study_labels: "
-            f"{run[RunsSchema.Struct.INCLUDE_STUDY_LABELS]}  \n"
+            f"include_study_types: "
+            f"{run[RunsSchema.Struct.INCLUDE_STUDY_TYPES]}  \n"
         )
         f.write(
             f"include_private: "
@@ -550,11 +550,11 @@ def write_opening_index(
             if visibility == Visibility.PRIVATE:
                 study_heading += "[PRIVATE]"
 
-            include_study_labels = run[
-                RunsSchema.Struct.INCLUDE_STUDY_LABELS
+            include_study_types = run[
+                RunsSchema.Struct.INCLUDE_STUDY_TYPES
             ]
 
-            if len(include_study_labels) > 1:
+            if len(include_study_types) > 1:
                 study_type = study[
                     StudyInfoConceptsSchema.Struct.STUDY_TYPE
                 ]
