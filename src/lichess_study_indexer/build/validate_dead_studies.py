@@ -33,7 +33,6 @@ from lichess_study_indexer.config.schema_dead_studies import (
 from lichess_study_indexer.config.validation import (
     validate_type,
     validate_top_level_key,
-    validate_string_list,
     validate_studies_ids,
 )
 
@@ -49,13 +48,6 @@ def validate_structure(
         DeadStudiesSchema.TopLevel.KEY,
         DeadStudiesSchema.TopLevel.VALUE_TYPE,
         path,
-    )
-
-    validate_string_list(
-        dead_studies,
-        "dead study",
-        path,
-        allow_empty = True,
     )
 
     return dead_studies
