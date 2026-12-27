@@ -3,9 +3,9 @@ Schema for study_classification.json.
 
 Purpose:
 
-    Defines classification rules, naming conventions, study type
-    labels, and classification patterns used to identify book,
-    instructional, opening, and other study types.
+    Defines classification rules and naming conventions used
+    to identify WIP studies, clones, and the four fixed study
+    types: book, opening, instructional, and other.
 """
 # pylint: disable=too-few-public-methods,missing-class-docstring
 
@@ -45,15 +45,51 @@ class StudyClassificationSchema:
 
             "study_rules": {
                 "wip_markers": ["WIP"],
-                "clone_prefix": "CLONE:",
-                "study_type_labels": {
-                    "book": "book",
-                    "opening": "opening",
-                    "instructional": "instructional",
-                    "other": "other"
-                }
+                "clone_prefix": "CLONE",
             }
         }
+
+    Classification:
+        Study names are normalized before classification.
+
+        Clone marker:
+        - clone_prefix specifies the marker without separators,
+          for example "CLONE".
+        - Matching is case-insensitive.
+        - The marker must be followed by a colon, whitespace,
+          or both.
+        - The marker and separators are removed.
+        - "CLONE Beginner", "clone: Beginner", and
+          "CLONE:Beginner" all normalize to "Beginner".
+        - "CLONEfoo" does not match the clone marker.
+
+        Username prefix:
+        - The configured username must be followed by a colon.
+        - Whitespace after the colon is optional.
+        - Username matching is case-sensitive.
+        - "jomega:Chess" and "jomega: Chess" both normalize
+          to "Chess".
+        - "jomegaChess" does not match the username prefix.
+
+        The examples use jomega for illustration, but the
+        implementation uses the configured username. No username is
+        hard-coded.
+
+        Normalization:
+        - Strip surrounding whitespace.
+        - Remove either the clone marker or username prefix,
+          if present.
+        - Clone and username prefixes are mutually exclusive.
+        - Only one prefix is removed.
+
+        Study types are determined in this order:
+        1. Book titles.
+        2. Instructional prefixes.
+        3. Opening prefixes.
+        4. Opening regular expressions.
+        5. Other (default).
+
+        The first matching classification determines the study type.
 
     Invariants:
         - top-level keys must exist.
