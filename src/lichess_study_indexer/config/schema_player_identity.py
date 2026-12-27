@@ -60,7 +60,7 @@ class PlayerIdentitySchema:
         - variants: dict[str -> str], values must be keys in canonical_full.
         - amateurs: list[str].
         - ignore: list[str].
-        - no empty lists.
+        - amateurs and ignore may be empty lists.
         - no optional keys.
         - no extra keys.
     """
