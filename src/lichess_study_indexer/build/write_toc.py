@@ -71,8 +71,8 @@ def write_toc(
     include_collection_types = run[
         RunsSchema.Struct.INCLUDE_COLLECTION_TYPES
     ]
-    include_study_labels = run[
-        RunsSchema.Struct.INCLUDE_STUDY_LABELS
+    include_study_types = run[
+        RunsSchema.Struct.INCLUDE_STUDY_TYPES
     ]
     include_private = run[
         RunsSchema.Struct.INCLUDE_PRIVATE
@@ -144,7 +144,7 @@ def write_toc(
             f"include_collection_types: {include_collection_types}  \n"
         )
         f.write(
-            f"include_study_labels: {include_study_labels}  \n"
+            f"include_study_types: {include_study_types}  \n"
         )
         f.write(f"include_private: {str(include_private).lower()}\n\n")
 
@@ -166,7 +166,7 @@ def write_toc(
             if visibility == Visibility.PRIVATE:
                 study_heading += "[PRIVATE]"
 
-            if len(include_study_labels) > 1:
+            if len(include_study_types) > 1:
                 study_heading += f"[{study_type}]"
 
             f.write(f"{study_heading}: {study_name}\n")
