@@ -4,7 +4,7 @@
             "name": "MyPublicStudies",
             "include_collections": ["My Studies"],
             "include_collection_types": [],
-            "include_study_labels": [],
+            "include_study_types": [],
             "enabled": true,
             "include_private": false
         }
