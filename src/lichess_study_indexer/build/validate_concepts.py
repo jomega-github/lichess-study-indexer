@@ -59,6 +59,11 @@ def validate_structure(
         path,
     )
 
+    if not concepts:
+        raise ValueError(
+            f"In {path}, at least one concept is required."
+        )
+
     validate_list_of_objects(
         concepts,
         ConceptsSchema.Struct.REQUIRED_KEYS,
