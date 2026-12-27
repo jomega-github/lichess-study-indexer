@@ -53,7 +53,10 @@ class PlayerIdentitySchema:
         - all strings must be non empty.
         - canonical_full: dict[str -> str].
         - canonical_full must not be empty.
-        - A canonical_full name with a middle initial must have a period.
+        - every single-letter alphabetic token after the first
+          token in a canonical name must end with a period.
+        - canonical_full keys must contain a comma separating
+          the surname and given-name portions.
         - variants may be empty.
         - A variant should not have a bare surname shared by
           multiple canonical_full names.
