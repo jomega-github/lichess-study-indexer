@@ -80,6 +80,16 @@ def validate_invariants(
         CollectionsSchema.TopLevel.COLLECTIONS
     ]
 
+    if not collection_types:
+        raise ValueError(
+            f"In {path}, at least one collection type is required."
+        )
+
+    if not collections:
+        raise ValueError(
+            f"In {path}, at least one collection is required."
+        )
+
     # ------------------------------------------------------------
     # Collection types
     # ------------------------------------------------------------
@@ -98,7 +108,7 @@ def validate_invariants(
         )
 
         if type_name in valid_types:
-            raise RuntimeError(
+            raise ValueError(
                 f"In {path}, duplicate collection type '{type_name}'."
             )
 
@@ -123,7 +133,7 @@ def validate_invariants(
         )
 
         if collection_name in collection_names:
-            raise RuntimeError(
+            raise ValueError(
                 f"In {path}, duplicate collection name '{collection_name}'."
             )
 
@@ -141,7 +151,7 @@ def validate_invariants(
         )
 
         if type_name not in valid_types:
-            raise RuntimeError(
+            raise ValueError(
                 f"In {path}, unknown collection type '{type_name}' "
                 f"in collection '{collection_name}'."
             )
@@ -157,7 +167,7 @@ def validate_invariants(
         )
 
         if len(study_ids) == 0:
-            raise RuntimeError(
+            raise ValueError(
                 f"In {path}, collection '{collection_name}' "
                 f"must contain at least one study ID."
             )
@@ -166,7 +176,7 @@ def validate_invariants(
 
         for sid in study_ids:
             if sid in seen:
-                raise RuntimeError(
+                raise ValueError(
                     f"In {path}, duplicate study ID '{sid}' in "
                     f"collection '{collection_name}'."
                 )
