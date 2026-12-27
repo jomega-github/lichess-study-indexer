@@ -77,8 +77,8 @@ def get_studies_list_filtered(
     include_private = run[
         RunsSchema.Struct.INCLUDE_PRIVATE
     ]
-    include_study_labels = run[
-        RunsSchema.Struct.INCLUDE_STUDY_LABELS
+    include_study_types = run[
+        RunsSchema.Struct.INCLUDE_STUDY_TYPES
     ]
     include_collection_types = run[
         RunsSchema.Struct.INCLUDE_COLLECTION_TYPES
@@ -134,15 +134,15 @@ def get_studies_list_filtered(
 
             study = studies_by_id[study_id]
 
-            study_label = study[
+            study_type = study[
                 StudyInfoSchema.Struct.STUDY_TYPE
             ]
             study_visibility = study[
                 StudyInfoSchema.Struct.VISIBILITY
             ]
 
-            if (include_study_labels
-                    and study_label not in include_study_labels):
+            if (include_study_types
+                    and study_type not in include_study_types):
                 continue
 
             if (not include_private
