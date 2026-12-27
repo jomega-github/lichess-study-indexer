@@ -69,6 +69,22 @@ DEBUG_DUMP = False
 # ---------------------------------------------------------------------------
 
 
+def has_clone_prefix(
+        name: str,
+        clone_prefix: str,
+) -> bool:
+    name = name.strip()
+
+    if not name.lower().startswith(clone_prefix.lower()):
+        return False
+
+    remainder = name[len(clone_prefix):]
+
+    return bool(remainder) and (
+        remainder[0] == ":" or remainder[0].isspace()
+    )
+
+
 def normalize_name(
         name: str,
         clone_prefix: str,
@@ -76,13 +92,15 @@ def normalize_name(
 ) -> str:
     name = name.strip()
 
-    if name.lower().startswith(clone_prefix.lower()):
+    if has_clone_prefix(name, clone_prefix):
         remainder = name[len(clone_prefix):]
         return remainder.lstrip(": ").strip()
 
-    if name.startswith(username):
-        remainder = name[len(username):]
-        return remainder.lstrip(": ").strip()
+    username_prefix = f"{username}:"
+
+    if name.startswith(username_prefix):
+        remainder = name[len(username_prefix):]
+        return remainder.strip()
 
     return name
 
@@ -143,11 +161,11 @@ def determine_study_type(
     if is_book_study(normalized_name, book_titles):
         return StudyClassificationSchema.StudyTypes.BOOK
 
-    if is_opening_study(normalized_name, opening_prefixes, opening_regexes):
-        return StudyClassificationSchema.StudyTypes.OPENING
-
     if is_instructional_study(normalized_name, instructional_prefixes):
         return StudyClassificationSchema.StudyTypes.INSTRUCTIONAL
+
+    if is_opening_study(normalized_name, opening_prefixes, opening_regexes):
+        return StudyClassificationSchema.StudyTypes.OPENING
 
     return StudyClassificationSchema.StudyTypes.OTHER
 
@@ -156,7 +174,7 @@ def is_clone_study(
         name: str,
         clone_prefix: str,
 ) -> bool:
-    return name.strip().lower().startswith(clone_prefix.lower())
+    return has_clone_prefix(name, clone_prefix)
 
 
 def is_wip_study(
