@@ -7,7 +7,7 @@ This module validates the structure and invariants of runs.json.
 
 Validation includes:
 - Run names and run-specific settings.
-- Referenced study labels from study_classification.json.
+- Referenced study types from StudyClassificationSchema.
 - Referenced collection types from collections.json.
 - Referenced collection names from collections.json.
 
@@ -24,7 +24,6 @@ from lichess_study_indexer.infrastructure.workspace import (
 from lichess_study_indexer.infrastructure.repositories import (
     load_runs,
     load_collections,
-    load_study_classification,
     runs_path,
 )
 
@@ -39,7 +38,7 @@ from lichess_study_indexer.config.schema_collections import (
 )
 
 from lichess_study_indexer.config.schema_study_classification import (
-    get_study_type_label_names,
+    StudyClassificationSchema,
 )
 
 from lichess_study_indexer.config.validation import (
@@ -77,7 +76,7 @@ def validate_structure(
 
 def validate_invariants(
         runs: list[dict[str, Any]],
-        study_labels: list[str],
+        study_types: list[str],
         collection_types: list[str],
         collection_names: list[str],
         path: Path,
@@ -103,7 +102,7 @@ def validate_invariants(
 
     validate_runs_entries(
         runs,
-        study_labels,
+        study_types,
         collection_types,
         collection_names,
         "runs",
@@ -118,7 +117,6 @@ def main() -> None:
         path = runs_path()
         root = load_runs()
         collections_root = load_collections()
-        classification_root = load_study_classification()
 
         collection_types = get_collections_type_names(
             collections_root
@@ -126,14 +124,14 @@ def main() -> None:
         collection_names = get_collections_collection_names(
             collections_root
         )
-        study_labels = get_study_type_label_names(
-            classification_root
+        study_types = list(
+            StudyClassificationSchema.StudyTypes.VALUES
         )
 
         runs = validate_structure(root, path)
         validate_invariants(
             runs,
-            study_labels,
+            study_types,
             collection_types,
             collection_names,
             path,
