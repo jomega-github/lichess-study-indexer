@@ -103,6 +103,15 @@ def validate_types(names: dict[str, Any], path: Path) -> None:
             path,
         )
 
+        parts = k.split(",", 1)
+
+        if len(parts) != 2 or not parts[0].strip() or not parts[1].strip():
+            raise ValueError(
+                f"In {path}, canonical name '{k}' "
+                "must contain a nonempty surname and given-name portion "
+                "separated by a comma."
+            )
+
         validate_string(
             v,
             f"in key '{PlayerIdentitySchema.Struct.CANONICAL_FULL}' "
@@ -165,22 +174,21 @@ def validate_types(names: dict[str, Any], path: Path) -> None:
     )
 
 
-def validate_no_middle_initial_without_period(
+def validate_canonical_initials(
         canonical_keys: set[str],
 ) -> list[str]:
     errors: list[str] = []
+
     for key in canonical_keys:
-        parts = key.split(",", 1)
-        if len(parts) == 2:
-            given = parts[1].strip()
-            tokens = given.split()
-            if len(tokens) >= 2:
-                middle = tokens[1]
-                if len(middle) == 1 and middle.isalpha():
-                    errors.append(
-                        f"Canonical name '{key}' has middle initial "
-                        "without period."
-                    )
+        tokens = key.replace(",", " ").split()
+
+        for token in tokens[1:]:
+            if len(token) == 1 and token.isalpha():
+                errors.append(
+                    f"Canonical name '{key}' has initial "
+                    f"'{token}' without period."
+                )
+
     return errors
 
 
@@ -230,7 +238,7 @@ def validate_identity_invariants(
         surname_map.setdefault(surname, []).append(key)
 
     # No middle initial without period.
-    errors.extend(validate_no_middle_initial_without_period(canonical_keys))
+    errors.extend(validate_canonical_initials(canonical_keys))
 
     # Variant target checks.
     for variant_name, canonical_target in variants.items():
