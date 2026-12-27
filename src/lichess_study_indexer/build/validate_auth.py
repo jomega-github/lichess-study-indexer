@@ -8,7 +8,7 @@ This script validates the structure and contents of auth.json.
 Validation includes:
 
 - Schema validation against AuthSchema.
-- Username format validation.
+- Username string validation.
 - API token format validation.
 - Verification that the configured Lichess username exists.
 - Verification that the configured API token is valid.
