@@ -140,17 +140,17 @@ def determine_study_type(
         study_classification[StudyClassificationSchema.TopLevel.BOOK_TITLES]
     )
     study_rules = study_classification[StudyClassificationSchema.TopLevel.STUDY_RULES]
-    study_type_labels = study_rules[StudyClassificationSchema.Rules.STUDY_TYPE_LABELS]
-
-    labels = study_type_labels
 
     if is_book_study(normalized_name, book_titles):
-        return labels[StudyClassificationSchema.Labels.BOOK]
+        return StudyClassificationSchema.StudyTypes.BOOK
+
     if is_opening_study(normalized_name, opening_prefixes, opening_regexes):
-        return labels[StudyClassificationSchema.Labels.OPENING]
+        return StudyClassificationSchema.StudyTypes.OPENING
+
     if is_instructional_study(normalized_name, instructional_prefixes):
-        return labels[StudyClassificationSchema.Labels.INSTRUCTIONAL]
-    return labels[StudyClassificationSchema.Labels.OTHER]
+        return StudyClassificationSchema.StudyTypes.INSTRUCTIONAL
+
+    return StudyClassificationSchema.StudyTypes.OTHER
 
 
 def is_clone_study(
