@@ -183,6 +183,15 @@ def validate_invariants(
 
             seen.add(sid)
 
+        comment_key = CollectionsSchema.CollectionStruct.COMMENT
+
+        if comment_key in coll and coll[comment_key] is not None:
+            validate_string(
+                coll[comment_key],
+                f"collection '{collection_name}' comment",
+                path,
+            )
+
 
 def main() -> None:
     try:
