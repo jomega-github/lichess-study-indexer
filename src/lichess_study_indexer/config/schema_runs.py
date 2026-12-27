@@ -53,7 +53,6 @@ class RunsSchema:
             ]
         }
 
-
     Invariants:
         - top-level key must exist.
         - there must be at least one run.
@@ -65,13 +64,15 @@ class RunsSchema:
           they contain only alphanumeric characters or "_" or "-".
           Also the followning names are forbidden whether upper or lower case:
           CON, PRN, AUX, NUL, COM1, COM2, ... COM9, LPT1, LPT2, ..., LPT9
-        - run names must be unique.
+        - run names must be unique, ignoring case, because
+          they are used as directory names on Windows.
         - Any study type specified must be one of those from
           the schema_study_classification.py class StudyTypes.
         - Any collection type specified must be one of those from
           the list of collection types defined in collections.json.
         - Any collection specified must be one of those from
           the list of collection names in collections.json.
+        - filter lists must not contain duplicate values.
     """
 
     # ------------------------------------------------------------
@@ -191,6 +192,26 @@ def validate_runs_entry(
                 f"{description}.{RunsSchema.Struct.INCLUDE_COLLECTIONS}",
                 f"Unknown collection '{collection_name}'.",
             )
+
+    filter_keys = (
+        RunsSchema.Struct.INCLUDE_STUDY_TYPES,
+        RunsSchema.Struct.INCLUDE_COLLECTION_TYPES,
+        RunsSchema.Struct.INCLUDE_COLLECTIONS,
+    )
+
+    for filter_key in filter_keys:
+        values = run[filter_key]
+        seen = set()
+
+        for value in values:
+            if value in seen:
+                report_validation_error(
+                    path,
+                    f"{description}.{filter_key}",
+                    f"Duplicate value '{value}'.",
+                )
+
+            seen.add(value)
 
 
 # pylint: disable=too-many-arguments,too-many-positional-arguments
