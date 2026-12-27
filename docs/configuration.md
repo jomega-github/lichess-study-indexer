@@ -118,8 +118,14 @@ Important selection fields include:
 | --- | --- |
 | `include_collections` | Select named collections, in the specified order |
 | `include_collection_types` | Restrict selected collections by type |
-| `include_study_labels` | Restrict studies by label |
+| `include_study_types` | Restrict studies by type |
 | `include_private` | Control inclusion of private studies |
+
+Collection types may be defined by you in the collections.json file as
+described in `schema_collections.py`.
+
+Study types are defined in `schema_study_classification.py` as
+"book", "opening", "instructional", and "other".
 
 Runs also have identifying and enablement fields, defined in `schema_runs.py`.
 
@@ -286,7 +292,7 @@ and a runs.json file from the packaging install as this:
             "name": "MyPublicStudies",
             "include_collections": ["My Studies"],
             "include_collection_types": [],
-            "include_study_labels": [],
+            "include_study_types": [],
             "enabled": true,
             "include_private": false
         }
@@ -345,7 +351,7 @@ You could now create a runs.json that adds a run for the new collection.
             "name": "Public",
             "enabled": true,
             "include_private": false,
-            "include_study_labels": [],
+            "include_study_types": [],
             "include_collection_types": [],
             "include_collections": []
         },
@@ -353,7 +359,7 @@ You could now create a runs.json that adds a run for the new collection.
             "name": "ChessMastervsChessAmateur",
             "enabled": true,
             "include_private": false,
-            "include_study_labels": [],
+            "include_study_types": [],
             "include_collection_types": [],
             "include_collections": [
                 "Chess Master vs. Chess Amateur: Euwe and Meiden"
