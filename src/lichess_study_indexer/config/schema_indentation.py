@@ -34,7 +34,7 @@ class IndentationSchema:
         - top-level key must exist.
         - the keys in the indentation object are required.
         - value of top-level key must be a dict.
-        - the indent char must be an ASCII char.
+        - the indent char must be a single printable ASCII character.
         - indent_space_after must be a non-negative int - usually 0 or 1.
         - the level keys must be "0" through "10", and have
           non-decreasing non-negative integer values.
