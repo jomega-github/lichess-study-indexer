@@ -9,8 +9,6 @@ Purpose:
 """
 # pylint: disable=too-few-public-methods,missing-class-docstring
 
-from typing import Any
-
 
 class StudyClassificationSchema:
     """
@@ -100,12 +98,10 @@ class StudyClassificationSchema:
     class Rules:
         WIP_MARKERS = "wip_markers"
         CLONE_PREFIX = "clone_prefix"
-        STUDY_TYPE_LABELS = "study_type_labels"
 
         REQUIRED_KEYS = {
             WIP_MARKERS,
             CLONE_PREFIX,
-            STUDY_TYPE_LABELS,
         }
 
         OPTIONAL_KEYS = set()
@@ -113,40 +109,20 @@ class StudyClassificationSchema:
         KEY_TYPES = {
             WIP_MARKERS: list,
             CLONE_PREFIX: str,
-            STUDY_TYPE_LABELS: dict,
         }
 
     # ------------------------------------------------------------
-    # study_type_labels sub-object
+    # Study Types
     # ------------------------------------------------------------
-    class Labels:
+    class StudyTypes:
         BOOK = "book"
         OPENING = "opening"
         INSTRUCTIONAL = "instructional"
         OTHER = "other"
 
-        REQUIRED_KEYS = {
+        VALUES = {
             BOOK,
             OPENING,
             INSTRUCTIONAL,
             OTHER,
         }
-
-        OPTIONAL_KEYS = set()
-
-        KEY_TYPES = {
-            BOOK: str,
-            OPENING: str,
-            INSTRUCTIONAL: str,
-            OTHER: str,
-        }
-
-
-def get_study_type_label_names(root: dict[str, Any]) -> list[str]:
-    labels = root[
-        StudyClassificationSchema.TopLevel.STUDY_RULES
-    ][
-        StudyClassificationSchema.Rules.STUDY_TYPE_LABELS
-    ]
-
-    return list(labels.values())
