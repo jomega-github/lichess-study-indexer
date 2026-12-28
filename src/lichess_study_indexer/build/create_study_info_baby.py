@@ -76,7 +76,7 @@ from lichess_study_indexer.config.schema_study_info_baby import (
 
 def fetch_study_metadata(
         study_id: str, api_token: str
-)-> tuple[dict[str, Any], int]:
+) -> tuple[dict[str, Any], int]:
     url = f"{LICHESS_STUDIES_ENDPOINT}{study_id}"
     headers = {
         HTTP_HEADER_AUTHORIZATION: f"{TOKEN_HEADER_PREFIX}{api_token}",

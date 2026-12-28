@@ -37,16 +37,15 @@ class AuthSchema:
         KEY = "auth"
         VALUE_TYPE = dict
 
-
     # ------------------------------------------------------------
     # Struct
     # ------------------------------------------------------------
     class Struct:
-        USERNAME = "username"   # the user's Lichess name.
-        API_TOKEN = "api_token" # an API token for reading studies.
+        USERNAME = "username"    # the user's Lichess name.
+        API_TOKEN = "api_token"  # an API token for reading studies.
 
         # Required keys
-        REQUIRED_KEYS =  {
+        REQUIRED_KEYS = {
             USERNAME,
             API_TOKEN,
         }

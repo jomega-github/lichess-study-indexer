@@ -148,7 +148,7 @@ def opening_sort_key(entry):
     parts = opening_name.split()
     eco = parts[0] if parts else ""
 
-    return (eco, opening_name.lower(), header.lower())
+    return eco, opening_name.lower(), header.lower()
 
 
 def chapter_is_eligible(
@@ -496,6 +496,7 @@ def write_player_index(
                 )
 
             f.write("\n")
+
 
 def write_opening_index(
         opening_entries: list[IndexEntry],

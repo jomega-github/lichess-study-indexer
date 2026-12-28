@@ -207,7 +207,6 @@ def parse_movetext( # pylint: disable=too-many-branches
     while start_index < line_count:
         line = lines[start_index]
 
-
         # If we see a real tag line here, block is over
         if is_tag_line(line) and not inside_comment:
             break

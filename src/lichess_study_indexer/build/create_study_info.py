@@ -243,7 +243,7 @@ def finalize_pgn_tags(
     )
 
     chapter_dict[
-        StudyInfoSchema.ChapterStruct.NONOCCURING_PGN_TAGS
+        StudyInfoSchema.ChapterStruct.NONOCCURRING_PGN_TAGS
     ] = sorted(nonoccurring_tags)
 
     return chapter_dict
@@ -282,7 +282,6 @@ def build_chapters_by_study(
             chapter_counter = 1
         else:
             chapter_counter += 1
-
 
         chapter_dict = finalize_pgn_tags(tag_fields_items)
 

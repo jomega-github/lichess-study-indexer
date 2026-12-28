@@ -72,8 +72,8 @@ def classify_opening_epd(
 
     for ply, san in enumerate(san_moves, start=1):
         try:
-#            print(f"PLY {ply}: applying SAN '{san}'")
-#            print(f"Position before move: {board.fen()}")
+            # print(f"PLY {ply}: applying SAN '{san}'")
+            # print(f"Position before move: {board.fen()}")
             board.push_san(san)
         except ValueError as e:
             if chapter_url:
@@ -280,7 +280,7 @@ def main():
             print("  WARNING: mismatch between expected and "
                   "classifier result!")
         else:
-            number_passed +=1
+            number_passed += 1
 
     failed = idx - number_passed
     print(f"Number of tests: {idx}")

@@ -53,8 +53,6 @@ from lichess_study_indexer.config.schema_study_info_concepts import (
 # ---------------------------------------------------------------------------
 # Load concepts -> alias_map_single
 # ---------------------------------------------------------------------------
-
-
 def load_alias_map_single(concepts_root: dict[str, Any]) -> dict[str, str]:
     entries = concepts_root[ConceptsSchema.TopLevel.KEY]
     alias_map: dict[str, set[str]] = {}

@@ -7,6 +7,7 @@ Purpose:
 """
 # pylint: disable=too-few-public-methods,missing-class-docstring
 
+
 class StudyInfoBabySchema:
     """
     Structure:
@@ -45,12 +46,12 @@ class StudyInfoBabySchema:
     # Struct
     # ------------------------------------------------------------
     class Struct:
-        ID = "id"                 # study id.
-        NAME = "name"             # name of the study.
-        CREATED_AT = "createdAt"  # Unix ms timestamp for created time.
-        UPDATED_AT = "updatedAt"  # Unix ms timestamp for last update time.
-        OWNER = "owner"           # lichess owner of the study.
-        VISIBILITY = "visibility" # PUBLIC or PRIVATE.
+        ID = "id"                  # study id.
+        NAME = "name"              # name of the study.
+        CREATED_AT = "createdAt"   # Unix ms timestamp for created time.
+        UPDATED_AT = "updatedAt"   # Unix ms timestamp for last update time.
+        OWNER = "owner"            # lichess owner of the study.
+        VISIBILITY = "visibility"  # PUBLIC or PRIVATE.
 
         REQUIRED_KEYS = {
             ID,

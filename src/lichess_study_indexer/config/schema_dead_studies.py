@@ -7,6 +7,7 @@ Purpose:
 """
 # pylint: disable=too-few-public-methods,missing-class-docstring
 
+
 class DeadStudiesSchema:
     """
     Structure:

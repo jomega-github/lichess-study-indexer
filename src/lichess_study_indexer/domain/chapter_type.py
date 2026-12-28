@@ -22,8 +22,8 @@ class ChapterType:
     # A game fragment is a chapter with moves that begins from a PGN-defined
     # starting position (Setup == "1"), excluding odds games and Lichess variants.
     GAME_FRAGMENT = "game_fragment"
-    ODDS_GAME = "odds_game"           # a chapter whose starting position is
-                                      # one of the ones in odds_game_fens.json.
+    # a chapter whose starting position is one of the ones in odds_game_fens.json.
+    ODDS_GAME = "odds_game"
     NO_MOVES = "no_moves"             # a chapter that contains no moves.
 
     # These are the Lichess variant types.

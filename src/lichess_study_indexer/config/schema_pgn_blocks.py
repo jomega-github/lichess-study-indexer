@@ -7,6 +7,7 @@ Purpose:
 """
 # pylint: disable=too-few-public-methods,missing-class-docstring
 
+
 class PgnBlocksSchema:
     """
     Structure:
@@ -69,12 +70,12 @@ class PgnBlocksSchema:
         PGN_TAGS = "pgn_tags"           # a list of raw pgn tags. list[str]
         COMMENT = "comment"             # all the *user* comments combined.
         HAS_MOVES = "has_moves"         # true if the chapter has moves.
-        IS_ANNOTATED_CHAPTER = "is_annotated_chapter" # true if the chapter is
-                                                      # *user* annotated.
-        CHAPTER_TYPE = "chapter_type"   # the type of the chapter.
-                                        # See chapter_type.py.
+        # true if the chapter is *user* annotated.
+        IS_ANNOTATED_CHAPTER = "is_annotated_chapter"
+        # the type of the chapter. See chapter_type.py.
+        CHAPTER_TYPE = "chapter_type"
+        # the mainline SAN moves normalized.
         MAINLINE_NORMALIZED = "mainline_normalized"
-                                        # the mainline SAN moves normalized.
         MAINLINE_HASH = "mainline_hash" # SHA-1 digest or null if no moves.
 
         REQUIRED_KEYS = {

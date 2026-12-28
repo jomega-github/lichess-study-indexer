@@ -62,7 +62,7 @@ class RunsSchema:
           run names are required. The three lists may be empty.
         - the run names will become directory names so it is required that
           they contain only alphanumeric characters or "_" or "-".
-          Also the followning names are forbidden whether upper or lower case:
+          Also the following names are forbidden whether upper or lower case:
           CON, PRN, AUX, NUL, COM1, COM2, ... COM9, LPT1, LPT2, ..., LPT9
         - run names must be unique, ignoring case, because
           they are used as directory names on Windows.
@@ -241,6 +241,7 @@ def get_runs_name_list(root: dict[str,Any]) -> list[str]:
         run[RunsSchema.Struct.NAME]
         for run in runs
     ]
+
 
 def get_runs_enabled_list(root: dict[str,Any]) -> list[dict[str, Any]]:
     runs = root[RunsSchema.TopLevel.KEY]

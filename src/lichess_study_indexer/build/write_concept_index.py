@@ -576,7 +576,6 @@ def main() -> None:
         if run is None:
             raise ValueError(f"Unknown run: {run_name}")
 
-
         collections_root = load_collections()
         collections = collections_root[
             CollectionsSchema.TopLevel.COLLECTIONS
@@ -661,7 +660,6 @@ def main() -> None:
             variant_to_alias,
         )
         print(f"Wrote {concept_metrics_output_path}")
-
 
         write_concept_index_status(
             run_name,

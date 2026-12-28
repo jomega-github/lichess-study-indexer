@@ -44,6 +44,7 @@ from lichess_study_indexer.domain.study_utils import (
 # Max lines for performing a diff.
 MAX_DIFF_LINES = 10000
 
+
 class Step:
     def __init__(
             self,
@@ -141,7 +142,7 @@ CORPUS_STEPS = [
             "ir/study_info_baby.json",
             "input/all_studies.pgn"
         ],
-        enabled = True,
+        enabled=True,
     ),
     Step(
         "create_pgn_blocks",
@@ -187,7 +188,7 @@ RUN_STEPS = [
         [
             "output/toc.md",
         ],
-        enabled = True,
+        enabled=True,
     ),
     Step(
         "write_concept_index",
@@ -195,7 +196,7 @@ RUN_STEPS = [
             "output/concept_index.md",
             "metrics/concept_metrics.md",
         ],
-        enabled = True,
+        enabled=True,
     ),
     Step(
         "write_player_index",
@@ -203,14 +204,14 @@ RUN_STEPS = [
             "output/player_index.md",
             "output/opening_index.md",
         ],
-        enabled = True,
+        enabled=True,
     ),
     Step(
         "write_study_metrics",
         [
             "metrics/study_metrics.md",
         ],
-        enabled = True,
+        enabled=True,
     ),
 ]
 

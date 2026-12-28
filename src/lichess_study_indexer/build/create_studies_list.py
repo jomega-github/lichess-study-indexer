@@ -32,6 +32,7 @@ from lichess_study_indexer.config.schema_collections import (
     get_collections_study_ids_list,
 )
 
+
 def create_studies_list() -> None:
     collections_data = load_collections()
     study_ids = get_collections_study_ids_list(collections_data)
@@ -46,6 +47,7 @@ def create_studies_list() -> None:
     }
 
     write_studies_list(data)
+
 
 def main() -> None:
     try:

@@ -6,6 +6,7 @@ Purpose:
 """
 # pylint: disable=too-few-public-methods,missing-class-docstring
 
+
 class IndentationSchema:
     """
     Structure:
@@ -52,8 +53,8 @@ class IndentationSchema:
     # ------------------------------------------------------------
     class Struct:
         INDENT_CHAR = "indent_char"    # the indentation char. usually a space.
-        INDENT_SPACE_AFTER = "indent_space_after" # the amount of space after
-                                                  # the indent char.
+        # the amount of space after the indent char.
+        INDENT_SPACE_AFTER = "indent_space_after"
         LEVELS = "levels"              # amounts of indentation for each level.
 
         # Required keys

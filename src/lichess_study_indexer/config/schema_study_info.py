@@ -7,6 +7,7 @@ Purpose:
 """
 # pylint: disable=too-few-public-methods,missing-class-docstring
 
+
 class StudyInfoSchema:
     """
     Structure:
@@ -59,7 +60,7 @@ class StudyInfoSchema:
                 "WhiteFideId": "",
                 "WhiteTeam": "",
                 "WhiteTitle": "",
-                "nonoccuring_pgn_tags": [
+                "nonoccurring_pgn_tags": [
                   "BlackCountry",
                   "BlackElo",
                   "BlackFideId",
@@ -122,33 +123,32 @@ class StudyInfoSchema:
         # Every PGN tag and value from the chapter block becomes
         # a key/value pair in this struct. If a PGN tag does not
         # actually occur in the chapter, then it is set to "",
-        # and the tag name is added to NONOCCURING_PGN_TAGS.
-        # Special handline is given to the "Event" tag.
+        # and the tag name is added to NONOCCURRING_PGN_TAGS.
+        # Special handling is given to the "Event" tag.
         # If it is not actually set in the chapter, then Lichess
         # sets it in the download to StudyName + ": " + ChapterName.
-        # We leave that alone but add "Event" to the NONOCCURING_PGN_TAGS.
+        # We leave that alone but add "Event" to the NONOCCURRING_PGN_TAGS.
         NUMBER = "chapter_number"             # Lichess chapter number.
         PGN_BLOCK_INDEX = "pgn_block_index"   # pgn block index. 0 indexed.
-
         COMMENT = "comment"                   # all the comments combined.
         HAS_MOVES = "has_moves"               # true if the chapter has moves.
-        IS_ANNOTATED_CHAPTER = "is_annotated_chapter" # true if the chapter is
-                                                      # annotated.
-        CHAPTER_TYPE = "chapter_type"   # the type of the chapter.
-                                        # "game", "game_fragment", "no_moves",
-                                        # "odds_game", or Lichess variant name.
+        # true if the chapter is annotated.
+        IS_ANNOTATED_CHAPTER = "is_annotated_chapter"
+        # the type of the chapter. "game", "game_fragment", "no_moves",
+        # "odds_game", or Lichess variant name.
+        CHAPTER_TYPE = "chapter_type"
+        # the mainline SAN moves normalized.
         MAINLINE_NORMALIZED = "mainline_normalized"
-                                        # the mainline SAN moves normalized.
-        MAINLINE_HASH = "mainline_hash" # SHA-1 digest or null if no moves.
+        MAINLINE_HASH = "mainline_hash"  # SHA-1 digest or null if no moves.
 
-        # PGN tags not occuring.
+        # PGN tags not occurring.
         # NOTE WELL: "Event" always occurs in the download, but it may
         #            be a Lichess generated value if "Event" did not
         #            get set in the chapter. Hence, "Event" is considered
-        #            not occuring if Lichess set it. In this way we
+        #            not occurring if Lichess set it. In this way we
         #            can later warn the user of actual missing tags in the
         #            chapter.
-        NONOCCURING_PGN_TAGS = "nonoccuring_pgn_tags"
+        NONOCCURRING_PGN_TAGS = "nonoccurring_pgn_tags"
 
         KEY_TYPES = {
             NUMBER: int,
@@ -159,26 +159,25 @@ class StudyInfoSchema:
             CHAPTER_TYPE: str,
             MAINLINE_NORMALIZED: str,
             MAINLINE_HASH: (str, type(None)),
-            NONOCCURING_PGN_TAGS: list[str],
+            NONOCCURRING_PGN_TAGS: list[str],
         }
 
     # ------------------------------------------------------------
     # Struct for a study
     # ------------------------------------------------------------
     class Struct:
-        ID = "id"                 # study id.
-        NAME = "name"             # name of the study.
-        CREATED_AT = "createdAt"  # Unix ms timestamp for created time.
-        UPDATED_AT = "updatedAt"  # Unix ms timestamp for last update time.
-        OWNER = "owner"           # lichess owner of the study.
-        VISIBILITY = "visibility" # PUBLIC or PRIVATE.
-
-        IS_ANNOTATED_STUDY = "is_annotated_study" # true if an annotated study.
-                   # a study is annotated if any of its chapters are annotated.
-        IS_WIP_STUDY = "is_wip_study" # true if the study is a WIP study.
-        STUDY_TYPE = "study_type"     # defined by study_classification.
-        IS_CLONE_STUDY = "is_clone_study" # true if the study is a clone.
-
+        ID = "id"                  # study id.
+        NAME = "name"              # name of the study.
+        CREATED_AT = "createdAt"   # Unix ms timestamp for created time.
+        UPDATED_AT = "updatedAt"   # Unix ms timestamp for last update time.
+        OWNER = "owner"            # lichess owner of the study.
+        VISIBILITY = "visibility"  # PUBLIC or PRIVATE.
+        # true if an annotated study.
+        # a study is annotated if any of its chapters are annotated.
+        IS_ANNOTATED_STUDY = "is_annotated_study"
+        IS_WIP_STUDY = "is_wip_study"  # true if the study is a WIP study.
+        STUDY_TYPE = "study_type"      # defined by study_classification.
+        IS_CLONE_STUDY = "is_clone_study"  # true if the study is a clone.
         CHAPTERS = "chapters"    # a list of all the chapters in the study.
 
         REQUIRED_KEYS = {

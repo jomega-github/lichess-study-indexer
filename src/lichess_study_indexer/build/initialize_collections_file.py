@@ -81,7 +81,6 @@ def main() -> None:
         print(f"Wrote {collections_file}")
         return
 
-
     except Exception as exc:
         print(f"Error: {exc}")
         raise SystemExit(1) # pylint: disable=raise-missing-from

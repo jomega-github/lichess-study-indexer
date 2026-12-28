@@ -65,8 +65,8 @@ class CollectionsSchema:
     # Top-level keys
     # ------------------------------------------------------------
     class TopLevel:
-        COLLECTION_TYPES = "collection_types" # list[CollectionTypeStruct]
-        COLLECTIONS = "collections"           # list[CollectionStruct]
+        COLLECTION_TYPES = "collection_types"  # list[CollectionTypeStruct]
+        COLLECTIONS = "collections"            # list[CollectionStruct]
         REQUIRED_KEYS = {
             COLLECTION_TYPES,
             COLLECTIONS,
@@ -125,6 +125,7 @@ class CollectionsSchema:
             COMMENT: (str, type(None)),
         }
 
+
 def get_collections_study_ids_list(root: dict[str,Any]) -> list[str]:
     study_ids = []
     seen = set()
@@ -151,6 +152,7 @@ def get_collections_type_names(root: dict[str, Any]) -> list[str]:
         collection_type[CollectionsSchema.CollectionTypeStruct.TYPE]
         for collection_type in collection_types
     ]
+
 
 def get_collections_collection_names(root: dict[str, Any]) -> list[str]:
     collections = root[CollectionsSchema.TopLevel.COLLECTIONS]

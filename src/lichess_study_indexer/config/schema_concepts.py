@@ -7,6 +7,7 @@ Purpose:
 """
 # pylint: disable=too-few-public-methods,missing-class-docstring
 
+
 class ConceptsSchema:
     """
     Structure:
@@ -17,7 +18,7 @@ class ConceptsSchema:
                     "name": "Fork",
                     "type": "normal",
                     "group": "Named Tactical Pattern",
-                    "alias_hit_label": "Tactical Morif",
+                    "alias_hit_label": "Tactical Motif",
                     "definition": 
           "A tactic where one piece attacks two or more targets simultaneously."
                     "aliases": ["fork", "forkable", "forked", "forking", "forks",

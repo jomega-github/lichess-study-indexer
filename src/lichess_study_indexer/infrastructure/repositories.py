@@ -85,8 +85,6 @@ from lichess_study_indexer.infrastructure.paths import (
 # ---------------------------------------------------------------------------
 # Local helper functions
 # ---------------------------------------------------------------------------
-
-
 def load_json(path: Path) -> Any:
     if not path.exists():
         raise FileNotFoundError(
@@ -150,8 +148,6 @@ def downloads_path(dirname: str) -> Path:
 # ---------------------------------------------------------------------------
 # Functions that return user dir paths
 # ---------------------------------------------------------------------------
-
-
 def downloads_dir_path() -> Path:
     return downloads_path("")
 
@@ -159,8 +155,6 @@ def downloads_dir_path() -> Path:
 # -----------------------------------------------------------------------
 # Discover the working directory
 # -----------------------------------------------------------------------
-
-
 def discover_working_directory(start: Path) -> Path:
     current = start.resolve()
 
@@ -177,8 +171,6 @@ def discover_working_directory(start: Path) -> Path:
 # -----------------------------------------------------------------------
 # Paths with fallbacks to the References Project versions
 # -----------------------------------------------------------------------
-
-
 def indentation_path() -> Path:
     user_path = config_path(INDENTATION_FILENAME)
     if user_path.exists():
@@ -231,8 +223,6 @@ def runs_path() -> Path:
 # -----------------------------------------------------------------------
 # Paths with no fallbacks to the GitHub versions
 # -----------------------------------------------------------------------
-
-
 def auth_path() -> Path:
     return config_path(AUTH_FILENAME)
 
@@ -337,8 +327,6 @@ def opening_epd_map_path() -> Path:
 # Paths that have fallbacks use load_json(), which checks for existence,
 # and those that do not have fallbacks use read_json() or read_ndjson.
 # ---------------------------------------------------------------------------
-
-
 def load_runs() -> Any:
     return load_json(runs_path())
 
@@ -422,8 +410,6 @@ def load_owned_public_studies_list() -> Any:
 # ---------------------------------------------------------------------------
 # Text loaders
 # ---------------------------------------------------------------------------
-
-
 def load_owned_studies_pgn() -> str:
     return read_text(owned_studies_pgn_path())
 
@@ -435,8 +421,6 @@ def load_all_studies_pgn() -> str:
 # ---------------------------------------------------------------------------
 # Write functions
 # ---------------------------------------------------------------------------
-
-
 def write_auth(data: Any) -> None:
     write_json(auth_path(), data)
 

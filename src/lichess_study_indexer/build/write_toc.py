@@ -55,6 +55,7 @@ from lichess_study_indexer.domain.sort_utils import (
     natural_sort_key,
 )
 
+
 # pylint: disable=too-many-locals
 def write_toc(
     run_name: str,

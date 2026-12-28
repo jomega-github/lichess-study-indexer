@@ -278,7 +278,7 @@
             "type": "normal",
             "group": "None",
             "alias_hit_label": "Found",
-            "definition": "Positional or dynamic factors\u2014such as initiative, activity, structure, or long-term pressure\u2014that offset a material deficit and justify a sacrifice.",
+            "definition": "Positional or dynamic factors - such as initiative, activity, structure, or long-term pressure - that offset a material deficit and justify a sacrifice.",
             "aliases": [
                 "compensate",
                 "compensated",
@@ -305,7 +305,7 @@
             "type": "normal",
             "group": "None",
             "alias_hit_label": "Found",
-            "definition": "An attack launched in response to the opponent\u2019s threats.",
+            "definition": "An attack launched in response to the opponent's threats.",
             "aliases": [
                 "counter-attack",
                 "counter-attacked",
@@ -345,7 +345,7 @@
             "type": "normal",
             "group": "None",
             "alias_hit_label": "Found",
-            "definition": "Restricting the enemy king\u2019s movement, often with a rook or piece.",
+            "definition": "Restricting the enemy king's movement, often with a rook or piece.",
             "aliases": [
                 "cut off the black king",
                 "cut off the king",
@@ -583,7 +583,7 @@
             "type": "grouped",
             "group": "None",
             "alias_hit_label": "Feature",
-            "definition": "Specific, recognizable pawn-related imbalances\u2014like backward, isolated, doubled, or passed pawns. These consistently shape plans and tactical possibilities.",
+            "definition": "Specific, recognizable pawn-related imbalances - like backward, isolated, doubled, or passed pawns. These consistently shape plans and tactical possibilities.",
             "aliases": [
                 "pawn feature",
                 "pawn features",
@@ -759,8 +759,7 @@
             "aliases": [
                 "anastasia mate",
                 "anastasia",
-                "anastasia's mate",
-                "anastasia\u2019s mate"
+                "anastasia's mate"
             ]
         },
         {
@@ -841,8 +840,7 @@
             "alias_hit_label": "Named Mate",
             "definition": "A diagonal mating pattern using two bishops to trap the king.",
             "aliases": [
-                "boden's mate",
-                "boden\u2019s mate"
+                "boden's mate"
             ]
         },
         {
@@ -922,7 +920,7 @@
             "type": "normal",
             "group": "Named Checkmate Pattern",
             "alias_hit_label": "Named Mate",
-            "definition": "A mating pattern where two pieces cover the king\u2019s escape squares in a dovetail shape.",
+            "definition": "A mating pattern where two pieces cover the king's escape squares in a dovetail shape.",
             "aliases": [
                 "dovetail mate"
             ]
@@ -1325,7 +1323,7 @@
             "type": "normal",
             "group": "Named Tactical Pattern",
             "alias_hit_label": "Tactical Motif",
-            "definition": "A tactic that blocks a defender\u2019s line of communication.",
+            "definition": "A tactic that blocks a defender's line of communication.",
             "aliases": [
                 "interfere",
                 "interfered",
@@ -1549,7 +1547,7 @@
             "type": "normal",
             "group": "None",
             "alias_hit_label": "Found",
-            "definition": "A maneuver where the king bypasses the opponent\u2019s defensive front to gain access.",
+            "definition": "A maneuver where the king bypasses the opponent's defensive front to gain access.",
             "aliases": [
                 "outflank",
                 "outflanked",
@@ -1587,7 +1585,7 @@
             "type": "normal",
             "group": "None",
             "alias_hit_label": "Found",
-            "definition": "A pawn move or sacrifice that challenges the opponent\u2019s structure, opens lines, or creates a passed pawn.",
+            "definition": "A pawn move or sacrifice that challenges the opponent's structure, opens lines, or creates a passed pawn.",
             "aliases": [
                 "pawn break",
                 "pawn breaks",
@@ -1827,7 +1825,7 @@
             "type": "normal",
             "group": "None",
             "alias_hit_label": "Found",
-            "definition": "Moves that restrict the opponent\u2019s ideas.",
+            "definition": "Moves that restrict the opponent's ideas.",
             "aliases": [
                 "closing down",
                 "prophylactic move",
@@ -1839,7 +1837,7 @@
             "type": "normal",
             "group": "None",
             "alias_hit_label": "Found",
-            "definition": "Anticipating and preventing the opponent\u2019s plans.",
+            "definition": "Anticipating and preventing the opponent's plans.",
             "aliases": [
                 "prophylaxis"
             ]
