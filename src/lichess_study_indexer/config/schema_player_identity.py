@@ -56,7 +56,8 @@ class PlayerIdentitySchema:
         - every single-letter alphabetic token after the first
           token in a canonical name must end with a period.
         - canonical_full keys must contain a comma separating
-          the surname and given-name portions.
+          the surname and given-name portions. Both portions
+          must be non empty.
         - variants may be empty.
         - A variant should not have a bare surname shared by
           multiple canonical_full names.
