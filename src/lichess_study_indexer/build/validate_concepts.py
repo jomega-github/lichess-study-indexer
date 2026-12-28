@@ -160,6 +160,7 @@ def validate_key_contents(
                     "after normalization.",
                 )
 
+
 def validate_no_duplicate_concept_names(
         concept_names: list[str],
 ) -> list[str]:
