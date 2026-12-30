@@ -5,25 +5,55 @@ Build the entire pipeline and optionally compare it to a baseline.
 """
 # pylint: disable=too-few-public-methods,missing-class-docstring
 
+import argparse
 import sys
 import filecmp
 import subprocess
 import difflib
 import json
 from pathlib import Path
-from typing import Optional, Union
+from typing import Optional, Union, Callable
 
 from lichess_study_indexer.infrastructure.workspace import (
+    check_cwd,
     create_runs_dirs,
+    discover_working_directory,
 )
 
 from lichess_study_indexer.infrastructure.repositories import (
+    indentation_path,
+    dead_studies_path,
+    odds_game_fens_path,
+    concepts_path,
+    player_identity_path,
+    study_classification_path,
+    runs_path,
+    auth_path,
     run_path,
+    studies_list_path,
+    studies_list_filtered_path,
+    collections_path,
+    glossary_path,
+    toc_path,
+    concept_index_path,
+    concept_metrics_path,
+    study_metrics_path,
+    lichess_openings_tsv_path,
+    owned_studies_list_path,
+    owned_public_studies_list_path,
+    player_index_path,
+    all_studies_pgn_path,
+    opening_index_path,
+    study_info_baby_path,
+    study_info_path,
+    study_info_concepts_path,
+    pgn_blocks_path,
+    lichess_openings_path,
+    opening_epd_map_path,
     load_runs,
     load_study_info,
     load_collections,
     load_studies_list,
-    studies_list_filtered_path,
     write_studies_list_filtered,
 )
 
@@ -45,171 +75,277 @@ from lichess_study_indexer.domain.study_utils import (
 MAX_DIFF_LINES = 10000
 
 
+# Pipeline step metadata.
+#
+# inputs:
+#     Repository path functions for files read or consulted by the step.
+#     Inputs may be conditional and need not exist before execution.
+#     Each distinct file is listed only once.
+#
+# outputs:
+#     Repository path functions for generated files tracked by
+#     build_verify. Tracked outputs are checked for existence and,
+#     when verification is enabled, compared against baselines.
+#     Not every file created by a step is necessarily tracked.
+#
+# Path functions are stored without calling them. Corpus functions
+# take no arguments; run-specific functions take a run name.
+#
+# enabled:
+#     Controls whether the step executes. Defaults to True.
 class Step:
     def __init__(
             self,
             command: str,
-            outputs: list[str],
+            *,
+            inputs: list[Callable[..., Path]],
+            outputs: list[Callable[..., Path]],
             enabled: bool = True,
+
     ):
         self.command = command
+        self.inputs = inputs
         self.outputs = outputs
         self.enabled = enabled
+
+
+def resolve_step_outputs(
+        step: Step,
+        run_name: Optional[str] = None,
+) -> list[Path]:
+    outputs = []
+
+    for path_function in step.outputs:
+        if run_name is None:
+            output_path = path_function()
+        else:
+            output_path = path_function(run_name)
+
+        outputs.append(output_path)
+
+    return outputs
 
 
 CORPUS_STEPS = [
     Step(
         "initialize_workspace",
-        [
-        ],
+        inputs=[],
+        outputs=[],
     ),
     Step(
         "validate_auth",
-        [
-        ],
+        inputs=[auth_path,],
+        outputs=[],
     ),
     Step(
         "validate_study_classification",
-        [
-        ],
+        inputs=[study_classification_path,],
+        outputs=[],
     ),
     Step(
         "fetch_owned_studies_list",
-        [
-            "input/owned_studies_list.ndjson",
+        inputs=[
+            auth_path,
+            owned_studies_list_path,
         ],
+        outputs=[owned_studies_list_path,],
     ),
     Step(
         "initialize_collections_file",
-        [
+        inputs=[
+            collections_path,
+            owned_studies_list_path,
         ],
+        outputs=[],
     ),
     Step(
         "validate_collections",
-        [
-        ],
+        inputs=[collections_path,],
+        outputs=[],
     ),
     Step(
         "validate_runs",
-        [
+        inputs=[
+            runs_path,
+            collections_path,
         ],
+        outputs=[],
     ),
     Step(
         "create_studies_list",
-        [
-            "ir/studies_list.json",
-        ],
+        inputs=[collections_path,],
+        outputs=[studies_list_path,],
     ),
     Step(
         "validate_indentation",
-        [
-        ],
+        inputs=[indentation_path],
+        outputs=[],
     ),
     Step(
         "validate_dead_studies",
-        [
-        ],
+        inputs=[dead_studies_path],
+        outputs=[],
     ),
     Step(
         "validate_concepts",
-        [
-        ],
+        inputs=[concepts_path],
+        outputs=[],
     ),
     Step(
         "validate_odds_game_fens",
-        [
-        ],
+        inputs=[odds_game_fens_path],
+        outputs=[],
     ),
     Step(
         "validate_player_identity",
-        [
-        ],
+        inputs=[player_identity_path,],
+        outputs=[],
     ),
     Step(
         "fetch_lichess_openings_tsv",
-        [
-        ],
+        inputs=[],
+        outputs=[],
     ),
     Step(
         "fetch_owned_public_studies_list",
-        [
-            "input/owned_public_studies_list.ndjson",
+        inputs=[
+            auth_path,
+            owned_public_studies_list_path,
         ],
+        outputs=[owned_public_studies_list_path,],
     ),
     Step(
         "create_study_info_baby",
-        [
-            "ir/study_info_baby.json",
-            "input/all_studies.pgn"
+        inputs=[
+            auth_path,
+            owned_studies_list_path,
+            owned_public_studies_list_path,
+            dead_studies_path,
+            studies_list_path,
         ],
-        enabled=True,
+        outputs=[
+            study_info_baby_path,
+            all_studies_pgn_path,
+        ],
+        enabled=False,
     ),
     Step(
         "create_pgn_blocks",
-        [
-            "ir/pgn_blocks.json",
+        inputs=[
+            odds_game_fens_path,
+            all_studies_pgn_path,
         ],
+        outputs=[pgn_blocks_path,],
     ),
     Step(
         "create_study_info",
-        [
-            "ir/study_info.json",
+        inputs=[
+            auth_path,
+            pgn_blocks_path,
+            study_classification_path,
+            study_info_baby_path,
         ],
+        outputs=[study_info_path,],
     ),
     Step(
         "create_study_info_concepts",
-        [
-            "ir/study_info_concepts.json",
+        inputs=[
+            study_info_path,
+            pgn_blocks_path,
+            concepts_path,
         ],
+        outputs=[study_info_concepts_path,],
     ),
     Step(
         "create_lichess_openings",
-        [
-            "ir/lichess_openings.json",
+        inputs=[
+            lichess_openings_tsv_path,
         ],
+        outputs=[lichess_openings_path,],
     ),
     Step(
         "create_opening_epd_map",
-        [
-            "ir/opening_epd_map.json",
+        inputs=[
+            lichess_openings_path,
         ],
+        outputs=[opening_epd_map_path,],
     ),
     Step(
         "write_glossary",
-        [
-            "output/glossary.md",
+        inputs=[
+            auth_path,
+            concepts_path,
         ],
+        outputs=[glossary_path,],
     ),
 ]
+
+FILTER_STUDIES_STEP = Step(
+    "write_studies_list_filtered",
+    inputs=[
+        runs_path,
+        collections_path,
+        studies_list_path,
+        study_info_path,
+    ],
+    outputs=[
+        studies_list_filtered_path,
+    ],
+)
 
 RUN_STEPS = [
     Step(
         "write_toc",
-        [
-            "output/toc.md",
+        inputs=[
+            collections_path,
+            studies_list_filtered_path,
+            study_info_path,
+            runs_path,
         ],
+        outputs=[toc_path,],
         enabled=True,
     ),
     Step(
         "write_concept_index",
-        [
-            "output/concept_index.md",
-            "metrics/concept_metrics.md",
+        inputs=[
+            collections_path,
+            studies_list_filtered_path,
+            study_info_concepts_path,
+            indentation_path,
+            concepts_path,
+            runs_path,
+        ],
+        outputs=[
+            concept_index_path,
+            concept_metrics_path,
         ],
         enabled=True,
     ),
     Step(
         "write_player_index",
-        [
-            "output/player_index.md",
-            "output/opening_index.md",
+        inputs=[
+            player_identity_path,
+            opening_epd_map_path,
+            study_info_concepts_path,
+            studies_list_filtered_path,
+            runs_path,
+            collections_path,
+        ],
+        outputs=[
+            player_index_path,
+            opening_index_path,
         ],
         enabled=True,
     ),
     Step(
         "write_study_metrics",
-        [
-            "metrics/study_metrics.md",
+        inputs=[
+            studies_list_filtered_path,
+            study_info_concepts_path,
+            runs_path,
+        ],
+        outputs=[
+            study_metrics_path,
         ],
         enabled=True,
     ),
@@ -221,8 +357,11 @@ def verify_file(
         output_file: Union[str, Path],
         rootdir: Path,
 ) -> None:
-    old_file = rootdir / "old" / output_file
-    new_file = rootdir / output_file
+    output_file = Path(output_file)
+    relative_path = output_file.relative_to(rootdir)
+
+    old_file = rootdir / "old" / relative_path
+    new_file = output_file
 
     if not old_file.is_file():
         print(f"WARNING: No baseline for {new_file}")
@@ -359,9 +498,10 @@ def check_step_outputs(
         verify_outputs: bool,
         rootdir: Path,
         output_status: Optional[dict[str, str]],
+        run_name: Optional[str] = None,
 ) -> None:
-    for output_file in step.outputs:
-        new_file = rootdir / output_file
+    for output_file in resolve_step_outputs(step, run_name):
+        new_file = output_file
 
         if output_status is not None:
             output_name = Path(output_file).name
@@ -376,7 +516,8 @@ def check_step_outputs(
                     raise SystemExit(1)
 
                 if verify_outputs:
-                    old_file = rootdir / "old" / output_file
+                    relative_path = output_file.relative_to(rootdir)
+                    old_file = rootdir / "old" / relative_path
 
                     if old_file.is_file():
                         print(
@@ -405,7 +546,7 @@ def run_step(
         run_name: Optional[str] = None,
 ) -> None:
 
-    print(f"Running {step.command}...")
+    print(f"Running {step.command}...", flush=True)
 
     status_filename = None
 
@@ -461,15 +602,19 @@ def run_step(
         verify_outputs,
         rootdir,
         output_status,
+        run_name,
     )
 
     print("  OK")
 
 
-def do_corpus_steps() -> None:
-    verify_outputs = Path("old").is_dir()
+def do_corpus_steps(no_verify: bool) -> None:
+    rootdir = discover_working_directory(Path.cwd())
+    verify_outputs = not no_verify and (rootdir / "old").is_dir()
 
-    if not verify_outputs:
+    if no_verify:
+        print("Skipping verification for corpus steps.")
+    elif not verify_outputs:
         print(
             "No old directory found. "
             "Output verification disabled for corpus steps."
@@ -480,7 +625,7 @@ def do_corpus_steps() -> None:
             print(f"Skipping step {step.command}")
             continue
 
-        run_step(step, verify_outputs, Path("."))
+        run_step(step, verify_outputs, rootdir)
 
     print()
     if verify_outputs:
@@ -492,17 +637,14 @@ def do_corpus_steps() -> None:
 
 def remove_empty_run_outputs(
         run_name: str,
-        run_rootdir: Path,
 ) -> None:
     stale_paths = [
         studies_list_filtered_path(run_name),
     ]
 
     for step in RUN_STEPS:
-        for relative_path in step.outputs:
-            stale_paths.append(
-                run_rootdir / relative_path
-            )
+        for output_path in resolve_step_outputs(step, run_name):
+            stale_paths.append(output_path)
 
     for stale_path in stale_paths:
         if stale_path.is_file():
@@ -510,7 +652,7 @@ def remove_empty_run_outputs(
             print(f"Removed stale output: {stale_path}")
 
 
-def do_runs_steps() -> None:
+def do_runs_steps(no_verify: bool) -> None:
     runs_root = load_runs()
     study_info_root = load_study_info()
     collections_root = load_collections()
@@ -523,9 +665,11 @@ def do_runs_steps() -> None:
         print()
         print(f"Doing {run_name} steps.")
         run_rootdir = run_path(run_name)
-        verify_outputs = (run_rootdir / Path("old")).is_dir()
+        verify_outputs = not no_verify and (run_rootdir / Path("old")).is_dir()
 
-        if not verify_outputs:
+        if no_verify:
+            print(f"Skipping verification for run '{run_name}'.")
+        elif not verify_outputs:
             print(
                 f"No {run_rootdir}/old directory found. "
                 f"Output verification disabled for {run_name} steps."
@@ -543,10 +687,7 @@ def do_runs_steps() -> None:
                 "Skipping this run."
             )
 
-            remove_empty_run_outputs(
-                run_name,
-                run_rootdir,
-            )
+            remove_empty_run_outputs(run_name)
 
             continue
 
@@ -558,14 +699,14 @@ def do_runs_steps() -> None:
             print(f"Missing output file: {filtered_path}")
             raise SystemExit(1)
 
-        output_file = (
-            studies_list_filtered_path(run_name)
-            .relative_to(run_rootdir)
-        )
+        output_file = resolve_step_outputs(
+            FILTER_STUDIES_STEP,
+            run_name,
+        )[0]
 
         if verify_outputs:
             verify_file(
-                "write_studies_list_filtered",
+                FILTER_STUDIES_STEP.command,
                 output_file,
                 run_rootdir,
             )
@@ -585,13 +726,35 @@ def do_runs_steps() -> None:
             print(f"{run_name}: Completed without verification.")
 
 
+def get_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Build and verify the indexer pipeline."
+    )
+
+    parser.add_argument(
+        "--no-verify",
+        action="store_true",
+        help="Skip baseline comparison of generated files.",
+    )
+    return parser.parse_args()
+
+
 def main() -> None:
+    args = get_args()
+    no_verify = args.no_verify
 
-    do_corpus_steps()
-    do_runs_steps()
+    try:
+        check_cwd()
 
-    print()
-    print("Pipeline completed successfully.")
+        do_corpus_steps(no_verify)
+        do_runs_steps(no_verify)
+
+        print()
+        print("Pipeline completed successfully.")
+
+    except Exception as exc:
+        print(f"Error: {exc}")
+        raise SystemExit(1) # pylint: disable=raise-missing-from
 
 
 if __name__ == "__main__":
