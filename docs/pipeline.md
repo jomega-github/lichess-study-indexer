@@ -129,14 +129,18 @@ for each run.
 
 **Optional verification**
 
-The pipeline can compare generated files against previously saved
-baseline versions. This helps detect unexpected changes in the
+The pipeline can compare generated files against a previously saved
+baseline version. This helps detect unexpected changes in the
 results.
 
-By default, baseline comparisons are performed when baseline
-directories are available. The --no-verify option allows the pipeline
-to complete without comparing generated files against baselines, which
+By default, a baseline comparison is performed when a baseline
+directory is available. The --no-verify option allows the pipeline to
+complete without comparing generated files against the baseline, which
 is useful when intentional changes to the output are expected.
+
+Refer to the [Baseline Verification
+Guide](https://github.com/jomega-github/lichess-study-indexer/blob/main/docs/baseline.md)
+for details.
 
 ## 3. Workspace organization
 
@@ -151,25 +155,28 @@ Guide](https://github.com/jomega-github/lichess-study-indexer/blob/main/docs/con
 describes the workspace layout, including the names and purposes of
 its directories and files.
 
-## 4. Further information
+## 4. Further reference
 
 The following resources provide additional information about using and
 configuring the Lichess Study Indexer.
 
-[Project
-README](https://github.com/jomega-github/lichess-study-indexer):
-Installation instructions, workspace initialization, and getting
-started.
-
-[References Project Configuration
+- [Project README](https://github.com/jomega-github/lichess-study-indexer):
+Installation instructions, workspace initialization, and getting started.
+- [References Project Configuration
 Guide](https://github.com/jomega-github/lichess-study-indexer/blob/main/docs/configuration.md):
 Workspace organization, configuration files, collections, runs,
 filtering rules, and examples.
-
-[Configuration
+- [Baseline Verification
+Guide](https://github.com/jomega-github/lichess-study-indexer/blob/main/docs/baseline.md): An explanation of how the pipeline can compare generated files
+against a previously saved baseline version.
+- [Configuration
 Schemas](https://github.com/jomega-github/lichess-study-indexer/tree/main/src/lichess_study_indexer/config):
 Definitions of configuration file structures, accepted values, and
 validation rules.
+- [Corpus concept glossary](https://github.com/jomega-github/Lichess-Study/blob/master/reference/jomega/output/glossary.md): The chess concepts glossary.
+- Pipeline entry point: `src/lichess_study_indexer/build/build_verify.py`
+- Validators: `src/lichess_study_indexer/build/validate_*.py`
+- Report generators: `src/lichess_study_indexer/build/write_*.py`
 
 For readers interested in the implementation,
 src/lichess_study_indexer/build/build_verify.py defines the pipeline's

@@ -274,3 +274,31 @@ Once the stale file has been removed, output validation can succeed.
 Baseline verification will then report the file as `MISSING` if it
 exists in the approved baseline. The user can review and accept
 that difference using `update_baseline`.
+
+## 6. Further reference
+
+The following resources provide additional information about using and
+configuring the Lichess Study Indexer.
+
+- [Project README](https://github.com/jomega-github/lichess-study-indexer):
+Installation instructions, workspace initialization, and getting started.
+- [References Project Configuration
+Guide](https://github.com/jomega-github/lichess-study-indexer/blob/main/docs/configuration.md):
+Workspace organization, configuration files, collections, runs,
+filtering rules, and examples.
+- [Understanding the Lichess Study Indexer Pipeline](https://github.com/jomega-github/lichess-study-indexer/blob/main/docs/pipeline.md): A high-level overview of how the Lichess Study
+Indexer processes studies and produces indexes, reports, and
+metrics.
+- [Configuration
+Schemas](https://github.com/jomega-github/lichess-study-indexer/tree/main/src/lichess_study_indexer/config):
+Definitions of configuration file structures, accepted values, and
+validation rules.
+- [Corpus concept glossary](https://github.com/jomega-github/Lichess-Study/blob/master/reference/jomega/output/glossary.md): The chess concepts glossary.
+- Pipeline entry point: `src/lichess_study_indexer/build/build_verify.py`
+- Validators: `src/lichess_study_indexer/build/validate_*.py`
+- Report generators: `src/lichess_study_indexer/build/write_*.py`
+
+For readers interested in the implementation,
+src/lichess_study_indexer/build/build_verify.py defines the pipeline's
+processing sequence and records the input and output file dependencies
+of its steps.

@@ -26,8 +26,8 @@ Running `build_verify` orchestrates the pipeline. At a high level, it:
 3. Processes studies, chapters, annotations, and related metadata.
 4. Applies collection membership and run selection rules.
 5. Generates corpus-wide and run-specific reports and metrics.
-6. Optionally compares generated outputs with stored baselines when
-verification is requested.
+6. Optionally compares generated outputs with a stored baseline when
+verification is requested. See the [Baseline Verification Guide](https://github.com/jomega-github/lichess-study-indexer/blob/main/docs/baseline.md).
 
 **Corpus-wide outputs** describe the processed study
 corpus. **Run-specific outputs** describe the studies selected by
@@ -384,9 +384,27 @@ You can see the generated files for this run here [ChessMastervsChessAmateur](ht
 
 ## 12. Further reference
 
-- [Project README](https://github.com/jomega-github/lichess-study-indexer)
-- [Configuration source directory](https://github.com/jomega-github/lichess-study-indexer/tree/main/src/lichess_study_indexer/config)
-- [Corpus concept glossary](https://github.com/jomega-github/Lichess-Study/blob/master/reference/jomega/output/glossary.md)
+The following resources provide additional information about using and
+configuring the Lichess Study Indexer.
+
+- [Project README](https://github.com/jomega-github/lichess-study-indexer):
+Installation instructions, workspace initialization, and getting started.
+- [Understanding the Lichess Study Indexer Pipeline](https://github.com/jomega-github/lichess-study-indexer/blob/main/docs/pipeline.md): A high-level overview of how the Lichess Study
+Indexer processes studies and produces indexes, reports, and
+metrics.
+- [Baseline Verification
+Guide](https://github.com/jomega-github/lichess-study-indexer/blob/main/docs/baseline.md): An explanation of how the pipeline can compare generated files
+against a previously saved baseline version.
+- [Configuration
+Schemas](https://github.com/jomega-github/lichess-study-indexer/tree/main/src/lichess_study_indexer/config):
+Definitions of configuration file structures, accepted values, and
+validation rules.
+- [Corpus concept glossary](https://github.com/jomega-github/Lichess-Study/blob/master/reference/jomega/output/glossary.md): The chess concepts glossary.
 - Pipeline entry point: `src/lichess_study_indexer/build/build_verify.py`
 - Validators: `src/lichess_study_indexer/build/validate_*.py`
 - Report generators: `src/lichess_study_indexer/build/write_*.py`
+
+For readers interested in the implementation,
+src/lichess_study_indexer/build/build_verify.py defines the pipeline's
+processing sequence and records the input and output file dependencies
+of its steps.
