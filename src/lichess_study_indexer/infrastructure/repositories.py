@@ -42,6 +42,7 @@ from lichess_study_indexer.infrastructure.paths import (
     USER_OUTPUT_DIRNAME,
     USER_DOWNLOADS_DIRNAME,
     USER_RUNS_DIRNAME,
+    USER_BASELINE_DIRNAME,
     AUTH_FILENAME,
     INDENTATION_FILENAME,
     INDENTATION_PATH,
@@ -150,6 +151,17 @@ def downloads_path(dirname: str) -> Path:
 # ---------------------------------------------------------------------------
 def downloads_dir_path() -> Path:
     return downloads_path("")
+
+
+def baseline_dir_path() -> Path:
+    working_dir = discover_working_directory(Path.cwd())
+    return working_dir / USER_BASELINE_DIRNAME
+
+
+def baseline_file_path(generated_path: Path) -> Path:
+    working_dir = discover_working_directory(Path.cwd())
+    relative_path = generated_path.relative_to(working_dir)
+    return baseline_dir_path() / relative_path
 
 
 # -----------------------------------------------------------------------
