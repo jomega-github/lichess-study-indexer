@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lichess-study-indexer"
-version = "1.1.2"
+version = "1.2.0"
 description = "Tools for indexing, validating, and processing Lichess studies."
 authors = [
     { name = "Joe", email = "jomegaemail-github@yahoo.com" }
@@ -64,3 +64,4 @@ build_verify = "lichess_study_indexer.build.build_verify:main"
 initialize_collections_file = "lichess_study_indexer.build.initialize_collections_file:main"
 create_studies_list = "lichess_study_indexer.build.create_studies_list:main"
 validate_runs = "lichess_study_indexer.build.validate_runs:main"
+update_baseline = "lichess_study_indexer.build.update_baseline:main"
