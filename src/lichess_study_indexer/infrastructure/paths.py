@@ -46,6 +46,7 @@ USER_METRICS_DIRNAME = "metrics"
 USER_OUTPUT_DIRNAME = "output"
 USER_DOWNLOADS_DIRNAME = "downloads"
 USER_RUNS_DIRNAME = "runs"
+USER_BASELINE_DIRNAME = "baseline"
 
 # Filenames
 AUTH_FILENAME = "auth.json"
