@@ -9,10 +9,9 @@ import argparse
 import sys
 import filecmp
 import subprocess
-import difflib
 import json
 from pathlib import Path
-from typing import Optional, Union, Callable
+from typing import Optional, Callable
 
 from lichess_study_indexer.infrastructure.workspace import (
     check_cwd,
@@ -20,7 +19,13 @@ from lichess_study_indexer.infrastructure.workspace import (
     discover_working_directory,
 )
 
+from lichess_study_indexer.infrastructure.publication import (
+    get_published_files,
+)
+
 from lichess_study_indexer.infrastructure.repositories import (
+    baseline_dir_path,
+    baseline_file_path,
     indentation_path,
     dead_studies_path,
     odds_game_fens_path,
@@ -71,8 +76,11 @@ from lichess_study_indexer.domain.study_utils import (
 )
 
 
-# Max lines for performing a diff.
-MAX_DIFF_LINES = 10000
+# Baseline status constants
+BASELINE_MATCH = "MATCH"
+BASELINE_CHANGED = "CHANGED"
+BASELINE_NEW = "NEW"
+BASELINE_MISSING = "MISSING"
 
 
 # Pipeline step metadata.
@@ -352,66 +360,91 @@ RUN_STEPS = [
 ]
 
 
-def verify_file(
-        step_name: str,
-        output_file: Union[str, Path],
-        rootdir: Path,
-) -> None:
-    output_file = Path(output_file)
-    relative_path = output_file.relative_to(rootdir)
+def baseline_files_match(generated_file: Path) -> bool:
+    baseline_file = baseline_file_path(generated_file)
 
-    old_file = rootdir / "old" / relative_path
-    new_file = output_file
+    if not baseline_file.is_file():
+        return False
 
-    if not old_file.is_file():
-        print(f"WARNING: No baseline for {new_file}")
-        print("Output verification skipped for this file.")
-        return
+    if not generated_file.is_file():
+        return False
 
-    if not new_file.is_file():
-        print(f"Missing output file: {new_file}")
-        raise SystemExit(1)
-
-    if filecmp.cmp(
-        old_file,
-        new_file,
+    return filecmp.cmp(
+        baseline_file,
+        generated_file,
         shallow=False,
-    ):
-        return
-
-    print()
-    print("DIFFERENCE FOUND")
-    print(f"Step: {step_name}")
-    print(f"File: {output_file}")
-    print()
-
-    with old_file.open(encoding="utf-8", newline="") as file:
-        old_lines = file.readlines()
-
-    with new_file.open(encoding="utf-8", newline="") as file:
-        new_lines = file.readlines()
-
-    if max(len(old_lines), len(new_lines)) > MAX_DIFF_LINES:
-        print("Files too large for detailed diff.")
-        print(f"Old file: {len(old_lines)} lines")
-        print(f"New file: {len(new_lines)} lines")
-        raise SystemExit(1)
-
-    differences = difflib.unified_diff(
-        old_lines,
-        new_lines,
-        fromfile=str(old_file),
-        tofile=str(new_file),
     )
 
-    print("Starting diff generation...", flush=True)
 
-    for line in differences:
-        print(line.encode(
-            "ascii", errors="backslashreplace").decode("ascii"), end=""
-              )
+def baseline_file_status(generated_file: Path) -> str:
+    baseline_file = baseline_file_path(generated_file)
 
-    raise SystemExit(1)
+    if not generated_file.is_file():
+        return BASELINE_MISSING
+
+    if not baseline_file.is_file():
+        return BASELINE_NEW
+
+    if baseline_files_match(generated_file):
+        return BASELINE_MATCH
+
+    return BASELINE_CHANGED
+
+
+def get_baseline_files() -> set[Path]:
+    baseline_dir = baseline_dir_path()
+    return get_published_files(baseline_dir)
+
+
+def get_comparison_paths(rootdir: Path) -> list[Path]:
+    baseline_dir = baseline_dir_path()
+    relative_paths: set[Path] = set()
+
+    for path in get_published_files(rootdir):
+        relative_paths.add(path.relative_to(rootdir))
+
+    for path in get_baseline_files():
+        relative_paths.add(path.relative_to(baseline_dir))
+
+    return sorted(relative_paths)
+
+
+def compare_baseline(rootdir: Path) -> list[tuple[Path, str]]:
+    results = []
+
+    for relative_path in get_comparison_paths(rootdir):
+        generated_file = rootdir / relative_path
+        status = baseline_file_status(generated_file)
+        results.append((relative_path, status))
+
+    return results
+
+
+def report_baseline_comparison(
+        results: list[tuple[Path, str]],
+) -> bool:
+    differences = []
+
+    print()
+    print("Baseline verification")
+    print("=====================")
+
+    for relative_path, status in results:
+        if status == BASELINE_MATCH:
+            continue
+
+        differences.append((relative_path, status))
+        print(f"{status:8} {relative_path}")
+
+    print()
+
+    if not differences:
+        print("All published files match the baseline.")
+        return True
+
+    print(f"Baseline differences: {len(differences)}")
+    print("BASELINE VERIFICATION FAILED")
+    return False
 
 
 def load_player_index_status(run_rootdir: Path) -> dict[str, str]:
@@ -495,8 +528,6 @@ def load_concept_index_status(run_rootdir: Path) -> dict[str, str]:
 
 def check_step_outputs(
         step: Step,
-        verify_outputs: bool,
-        rootdir: Path,
         output_status: Optional[dict[str, str]],
         run_name: Optional[str] = None,
 ) -> None:
@@ -514,34 +545,15 @@ def check_step_outputs(
                         f"{new_file}"
                     )
                     raise SystemExit(1)
-
-                if verify_outputs:
-                    relative_path = output_file.relative_to(rootdir)
-                    old_file = rootdir / "old" / relative_path
-
-                    if old_file.is_file():
-                        print(
-                            f"WARNING: Baseline exists for "
-                            f"intentionally skipped report: {old_file}"
-                        )
-
                 continue
 
         if not new_file.is_file():
             print(f"Missing output file: {new_file}")
             raise SystemExit(1)
 
-        if verify_outputs:
-            verify_file(
-                step.command,
-                output_file,
-                rootdir,
-            )
-
 
 def run_step(
         step: Step,
-        verify_outputs: bool,
         rootdir: Path,
         run_name: Optional[str] = None,
 ) -> None:
@@ -599,8 +611,6 @@ def run_step(
 
     check_step_outputs(
         step,
-        verify_outputs,
-        rootdir,
         output_status,
         run_name,
     )
@@ -608,31 +618,18 @@ def run_step(
     print("  OK")
 
 
-def do_corpus_steps(no_verify: bool) -> None:
+def do_corpus_steps() -> None:
     rootdir = discover_working_directory(Path.cwd())
-    verify_outputs = not no_verify and (rootdir / "old").is_dir()
-
-    if no_verify:
-        print("Skipping verification for corpus steps.")
-    elif not verify_outputs:
-        print(
-            "No old directory found. "
-            "Output verification disabled for corpus steps."
-        )
 
     for step in CORPUS_STEPS:
         if not step.enabled:
             print(f"Skipping step {step.command}")
             continue
 
-        run_step(step, verify_outputs, rootdir)
+        run_step(step, rootdir)
 
     print()
-    if verify_outputs:
-        print("Corpus steps: All outputs match.")
-    else:
-        print("Corpus steps: Completed without verification.")
-    print()
+    print("Corpus steps: Completed.")
 
 
 def remove_empty_run_outputs(
@@ -652,7 +649,7 @@ def remove_empty_run_outputs(
             print(f"Removed stale output: {stale_path}")
 
 
-def do_runs_steps(no_verify: bool) -> None:
+def do_runs_steps() -> None:
     runs_root = load_runs()
     study_info_root = load_study_info()
     collections_root = load_collections()
@@ -665,15 +662,6 @@ def do_runs_steps(no_verify: bool) -> None:
         print()
         print(f"Doing {run_name} steps.")
         run_rootdir = run_path(run_name)
-        verify_outputs = not no_verify and (run_rootdir / Path("old")).is_dir()
-
-        if no_verify:
-            print(f"Skipping verification for run '{run_name}'.")
-        elif not verify_outputs:
-            print(
-                f"No {run_rootdir}/old directory found. "
-                f"Output verification disabled for {run_name} steps."
-            )
 
         studies_list_filtered = get_studies_list_filtered(
             studies_list,
@@ -699,31 +687,15 @@ def do_runs_steps(no_verify: bool) -> None:
             print(f"Missing output file: {filtered_path}")
             raise SystemExit(1)
 
-        output_file = resolve_step_outputs(
-            FILTER_STUDIES_STEP,
-            run_name,
-        )[0]
-
-        if verify_outputs:
-            verify_file(
-                FILTER_STUDIES_STEP.command,
-                output_file,
-                run_rootdir,
-            )
-
         for step in RUN_STEPS:
             if not step.enabled:
                 print(f"Skipping step {step.command}")
                 continue
 
-            run_step(step, verify_outputs, run_rootdir, run_name)
+            run_step(step, run_rootdir, run_name)
 
         print()
-
-        if verify_outputs:
-            print(f"{run_name}: All outputs match.")
-        else:
-            print(f"{run_name}: Completed without verification.")
+        print(f"{run_name}: Completed.")
 
 
 def get_args() -> argparse.Namespace:
@@ -746,8 +718,20 @@ def main() -> None:
     try:
         check_cwd()
 
-        do_corpus_steps(no_verify)
-        do_runs_steps(no_verify)
+        do_corpus_steps()
+        do_runs_steps()
+
+        if not no_verify:
+            baseline_dir = baseline_dir_path()
+
+            if baseline_dir.is_dir():
+                rootdir = discover_working_directory(Path.cwd())
+                results = compare_baseline(rootdir)
+
+                if not report_baseline_comparison(results):
+                    raise SystemExit(1)
+            else:
+                print("No baseline directory found. Verification skipped.")
 
         print()
         print("Pipeline completed successfully.")
