@@ -179,6 +179,6 @@ validation rules.
 - Report generators: `src/lichess_study_indexer/build/write_*.py`
 
 For readers interested in the implementation,
-src/lichess_study_indexer/build/build_verify.py defines the pipeline's
-processing sequence and records the input and output file dependencies
-of its steps.
+`src/lichess_study_indexer/build/build_verify.py` defines the
+pipeline's processing sequence and records the input and output file
+dependencies of its steps.
